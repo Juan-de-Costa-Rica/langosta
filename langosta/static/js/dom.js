@@ -2,7 +2,13 @@
 
 export const data = JSON.parse(document.getElementById("data").textContent);
 
-export const topics = data.topics || [];
+export const topics = [...data.topics || []];
+
+/** Take in newer data from the server, before the page is drawn anew. */
+export function renew(fresh) {
+  Object.assign(data, fresh);
+  topics.splice(0, topics.length, ...data.topics || []);
+}
 
 /** The topic of a sub, ignoring case; "news", then the first topic, when unknown. */
 export function topicOf(sub) {

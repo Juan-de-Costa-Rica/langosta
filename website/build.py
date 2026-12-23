@@ -103,6 +103,7 @@ def save_demo(out):
         assets = re.search(r"/demo(/assets/\w+)/", save_page("/")).group(1)
         save_page("/settings")
         save(out / "settings/backup.json", get("/settings/backup.json"))
+        save(out / "settings.json", get("/settings.json"))
         shown = app.feed.current().posts
         told = [other for post in shown for other in app.feed.story_of(post["id"])]
         for post in {post["id"]: post for post in shown + told}.values():

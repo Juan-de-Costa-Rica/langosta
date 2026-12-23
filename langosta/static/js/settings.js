@@ -1,32 +1,60 @@
 // The Settings page. Each change saves at once.
 
-import { data, el, mastMark, topics } from "./dom.js";
+import { data, el, mastMark, renew, topics } from "./dom.js";
 import { sessionPart } from "./session.js";
 import { backupControl, hiddenWords, paperMeter, readSwitch, segmented, stepper, themePicker, toggle } from "./settings-controls.js";
-import { save, saveInPlace } from "./settings-save.js";
-import { celebrate, celebratePending, savedReload } from "./settings-toast.js";
+import { drawWith, refresh, save, saveNumber } from "./settings-save.js";
+import { celebrate } from "./settings-toast.js";
 import { topicsPart } from "./settings-topics.js";
 
 export function settingsPage() {
+  drawWith(redraw);
+  document.body.append(page());
+  document.getElementById(location.hash.slice(1))?.scrollIntoView();
+}
+
+function page(redrawn = false) {
   const { places } = data;
   const saving = (key) => (value) => save({ [key]: value });
-  const counts = [placesCount(), pickySetting(saving)];
+  const counts = [placesCount(redrawn), pickySetting(saving)];
   const redrawCounts = () => {
     const fresh = [placesCount(true), pickySetting(saving)];
     fresh.forEach((element, i) => counts[i].replaceWith(element));
     counts.splice(0, counts.length, ...fresh);
-    celebrate();
   };
-  const saveNumber = (change) => saveInPlace(change, redrawCounts);
+  const saveCount = (part) => saveNumber(part, () => { redrawCounts(); celebrate(); });
   // A topic without a number of its own keeps learning how many places it deserves.
   const rows = topics.map((topic) => ({ key: topic.key, name: topic.name, slots: places.chosen[topic.key], subs: [...topic.subs] }));
   const sections = [
-    listSection(places, saving, counts[0]), cutSection(places, saving, saveNumber, counts[1]), combineSection(places, saving), lookSection(), systemSection(),
-    topicsSection(rows, (topicRows) => save({ topics: topicRows }), () => saveNumber({ topics: rows })),
+    listSection(places, saving, counts[0]), cutSection(places, saving, saveCount, counts[1]), combineSection(places, saving), lookSection(), systemSection(),
+    topicsSection(rows, (topicRows) => save({ topics: topicRows }), () => saveCount({ topics: rows }), redrawCounts),
   ];
-  document.body.append(el("main", { class: "home-wrap set-page" }, header(), jumpRow(sections), ...sections));
-  document.getElementById(location.hash.slice(1))?.scrollIntoView();
-  celebratePending();
+  return el("main", { class: "home-wrap set-page" }, header(), jumpRow(sections), ...sections);
+}
+
+/** The page anew in its place: the scroll, the search and the focus stay. */
+function redraw(fresh, word, focused) {
+  const old = document.querySelector("main");
+  const top = scrollY;
+  const search = old.querySelector(".find-sub input").value;
+  const name = nameOf(focused);
+  renew(fresh);
+  const main = page(true);
+  old.replaceWith(main);
+  if (search) {
+    const box = main.querySelector(".find-sub input");
+    box.value = search;
+    box.dispatchEvent(new Event("input"));
+  }
+  scrollTo({ top, behavior: "instant" });
+  [...main.querySelectorAll("button, select, input")].find((element) => name && nameOf(element) === name)?.focus({ preventScroll: true });
+  if (word) celebrate(word);
+}
+
+/** What tells a control apart: its section and its label. "" for none. */
+function nameOf(control) {
+  const label = control?.matches?.("button, select, input") && (control.getAttribute("aria-label") || control.placeholder || control.textContent);
+  return label ? `${control.closest("section[id]")?.id} ${label}` : "";
 }
 
 function header() {
@@ -61,9 +89,9 @@ function setting(label, control, help, tag) {
     el("div", { class: "set-ctl" }, control, help ? el("p", { class: "set-help" }, help) : ""));
 }
 
-function topicsSection(rows, save, savePlaces) {
+function topicsSection(...parts) {
   return section("Topics and subs", "#d9412b",
-    "Click a topic to see its subs. Places set how many of its posts the list holds. Off pauses a sub.", "set-topics", ...topicsPart(rows, save, savePlaces));
+    "Click a topic to see its subs. Places set how many of its posts the list holds. Off pauses a sub.", "set-topics", ...topicsPart(...parts));
 }
 
 /** The number of places, and a dot for each. A `redrawn` one does not play its entrance again. */
@@ -93,11 +121,11 @@ function pickySetting(saving) {
     `How much a post must stand out in its sub. A place stays empty when nothing does.${effect}`);
 }
 
-function cutSection(places, saving, saveNumber, picky) {
+function cutSection(places, saving, saveCount, picky) {
   return card("What makes the cut", "#7c3aed", "Which posts may take a place.",
     picky,
-    setting("Per sub", stepper(places.per_sub, 1, 5, (per_sub) => saveNumber({ per_sub })), "At most this many posts of one sub in a topic."),
-    setting("From Popular", stepper(places.popular, 0, 10, (popular) => saveNumber({ popular })), "Posts from Reddit's Popular page, outside your subs."),
+    setting("Per sub", stepper(places.per_sub, 1, 5, (per_sub) => saveCount({ per_sub })), "At most this many posts of one sub in a topic."),
+    setting("From Popular", stepper(places.popular, 0, 10, (popular) => saveCount({ popular })), "Posts from Reddit's Popular page, outside your subs."),
     setting("Hidden words", hiddenWords(places.hidden_words, saving("hidden_words")), "Posts with one of these words in the title stay off the list."),
     setting("Adult posts", toggle(places.adult, saving("adult"), "Adult posts"), "Show posts marked as adult content on the list. A link to one always opens."));
 }
@@ -120,6 +148,6 @@ function lookSection() {
 function systemSection() {
   return card("Reddit and backup", "#475569", "What this Langosta reads with, and a copy of your settings.",
     el("div", { class: "set-row" }, el("div", { class: "set-label" }, "Reddit session"),
-      el("div", { class: "set-ctl" }, ...sessionPart(() => savedReload("Reddit session saved")))),
+      el("div", { class: "set-ctl" }, ...sessionPart(() => refresh("Reddit session saved")))),
     setting("Backup", backupControl(), "Your topics, subs and settings in one file. The Reddit session is not in it."));
 }

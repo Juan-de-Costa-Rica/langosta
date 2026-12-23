@@ -1,12 +1,13 @@
 // The list page: the top stories, a section per topic, Popular, and the posts already read.
 
-import { chip, data, el, mastMark, setTabIcon, topicOf, topics, until } from "./dom.js";
+import { chip, data, el, mastMark, renew, setTabIcon, topicOf, topics, until } from "./dom.js";
 import { postRow } from "./list-row.js";
+import { getJson } from "./requests.js";
 import { sessionPart, wantsSession } from "./session.js";
 import { local } from "./storage.js";
 
-const RELOAD_LOADING_MS = 5000;
-const RELOAD_ERROR_MS = 30000;
+const ASK_LOADING_MS = 5000;
+const ASK_ERROR_MS = 30000;
 
 export function listPage() {
   draw();
@@ -17,13 +18,10 @@ export function listPage() {
 
 /** Bring a list that was left a while ago up to date, touching as little as possible. */
 async function update() {
-  const response = await fetch("/list.json").catch(() => null);
-  if (!response?.ok) return;
-  const fresh = await response.json();
-  if (fresh.loading) return;
+  const fresh = await getJson("/list.json");
+  if (!fresh || fresh.loading) return;
   const same = (part) => JSON.stringify(part(fresh)) === JSON.stringify(part(data));
-  if (!same((list) => list.topics)) return location.reload();
-  if (data.loading || !isGray() || !drawnGray || !same((list) => [list.note, list.posts.map((post) => post.id)])) return redraw(fresh);
+  if (data.loading || !isGray() || !drawnGray || !same((list) => [list.topics, list.note, list.posts.map((post) => post.id)])) return redraw(fresh);
   for (const post of fresh.posts.filter((other) => other.how)) document.querySelector(`.row[data-id="${post.id}"]`)?.classList.add("read");
   for (const section of document.querySelectorAll(".topic[data-counts]")) countIn(section).textContent = ` · ${section.querySelectorAll(".row:not(.read, .skipped-line)").length}`;
   const unread = fresh.posts.filter((post) => !post.how).length;
@@ -34,7 +32,7 @@ async function update() {
 /** Both lists stand in the page for a moment, so it keeps its place. */
 function redraw(fresh) {
   const old = document.querySelector("main");
-  Object.assign(data, fresh);
+  renew(fresh);
   draw();
   old.remove();
 }
@@ -72,20 +70,30 @@ function askForSession(wrap) {
   wrap.append(head(),
     el("section", { class: "welcome" }, el("h2", {}, data.session.missing ? "Reddit asks for a login" : "Reddit does not let us in yet"),
       el("p", { class: "notice" }, data.error),
-      ...sessionPart(() => location.reload())));
-  // Reddit may let us in again by itself.
-  setInterval(() => { if (!wrap.querySelector("input")?.value) location.reload(); }, RELOAD_ERROR_MS);
+      ...sessionPart(async () => redraw(await getJson("/list.json") || {}))));
+  askAgain(wrap, ASK_ERROR_MS); // Reddit may let us in again by itself
 }
 
-/** Before the first posts: wait for the fetch, and reload. */
+/** Look every `pause` ms whether something changed, and draw that. A session being typed is left alone. */
+function askAgain(wrap, pause) {
+  setTimeout(async () => {
+    const fresh = await getJson("/list.json");
+    if (!wrap.isConnected) return;
+    const state = (list) => JSON.stringify([list.loading, list.error, list.session]);
+    if (fresh && state(fresh) !== state(data) && !wrap.querySelector("input")?.value) redraw(fresh);
+    else askAgain(wrap, pause);
+  }, pause);
+}
+
+/** Before the first posts: wait for the fetch. */
 function waiting(wrap) {
   if (data.error && wantsSession()) return askForSession(wrap);
   wrap.append(head(),
     el("section", { class: "finished" }, el("div", { class: "fin-rule" }),
       el("h2", {}, data.error ? "Your posts are not here yet." : "Getting your first posts…"),
       data.error ? el("p", { class: "notice" }, el("code", {}, data.error)) : "",
-      el("p", { class: "muted" }, data.error ? "It tries again by itself. This page reloads on its own." : "This takes a minute. This page reloads on its own.")));
-  setTimeout(() => location.reload(), data.error ? RELOAD_ERROR_MS : RELOAD_LOADING_MS);
+      el("p", { class: "muted" }, data.error ? "It tries again by itself, and they show up here." : "This takes a minute. They show up here.")));
+  askAgain(wrap, data.error ? ASK_ERROR_MS : ASK_LOADING_MS);
 }
 
 function troubleNote() {

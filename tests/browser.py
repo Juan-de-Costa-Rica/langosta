@@ -151,6 +151,8 @@ PROBED = [
     Check("settings topics", "/settings", "settings-topics"),
     Check("settings numbers", "/settings", "settings-numbers"),
     Check("settings rename", "/settings", "settings-rename"),
+    Check("settings in place", "/settings", "settings-in-place"),
+    Check("first posts", "/", "first-posts", prepare=empty_pool),
     Check("top story on a phone", "/", "lead-row", prepare=lead_clip, size="390,844"),
     Check("two layouts", "/posts/bridge1", "layouts"),
     Check("page width", "/posts/bridge1", "page-width", storage={"layout": "stack"}),

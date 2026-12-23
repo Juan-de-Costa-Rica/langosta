@@ -2,7 +2,8 @@
 
 import { el, topics } from "./dom.js";
 import { post } from "./requests.js";
-import { celebrate, savedReload } from "./settings-toast.js";
+import { change } from "./settings-save.js";
+import { celebrate } from "./settings-toast.js";
 import { local } from "./storage.js";
 
 /** A row of choices: [[value, label, hint]]. */
@@ -35,9 +36,8 @@ export function backupControl() {
     let backup = null;
     try { backup = JSON.parse(await file.files[0].text()); } catch { /* the server says what is wrong */ }
     if (backup && !confirm("Replace your topics, subs and settings with this backup?")) return;
-    const answer = await post("/settings/restore", backup || {});
+    const answer = await change(() => post("/settings/restore", backup || {}), "Backup restored");
     if (answer.error) alert(answer.error);
-    else savedReload("Backup restored");
   } });
   return el("div", { class: "backup" }, el("a", { class: "tool", href: "/settings/backup.json", download: "langosta-settings.json" }, "Save a backup"),
     el("button", { class: "tool", onclick: () => file.click() }, "Restore one…"), file);

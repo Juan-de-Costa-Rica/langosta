@@ -3,10 +3,11 @@
 import { data, el, topics } from "./dom.js";
 import { stepper } from "./settings-controls.js";
 import { post } from "./requests.js";
-import { celebrate, savedReload } from "./settings-toast.js";
+import { change, renewCounts } from "./settings-save.js";
+import { celebrate } from "./settings-toast.js";
 import { session } from "./storage.js";
 
-// The open topics stay open over the reload that follows a change.
+// The open topics stay open when the page is drawn anew, and over a visit elsewhere.
 const opened = new Set((session.getItem("open-topics") || "").split(" ").filter(Boolean));
 
 function keepOpen(key, open) {
@@ -15,9 +16,10 @@ function keepOpen(key, open) {
   session.setItem("open-topics", [...opened].join(" "));
 }
 
-/** The search box, the add-a-sub form, a card per topic and the new-topic form. `rows` are the topics as the server takes them; `save` stores a new version, `savePlaces` the places set in `rows`. */
-export function topicsPart(rows, save, savePlaces) {
-  const cards = topics.map((topic) => topicCard(topic, rows, save, savePlaces));
+/** The search box, the add-a-sub form, a card per topic and the new-topic form. `rows` are the topics as the server takes them; `save` stores a new version, `savePlaces` the places set in `rows`, and
+    `redrawCounts` shows new counts. */
+export function topicsPart(rows, save, savePlaces, redrawCounts) {
+  const cards = topics.map((topic) => topicCard(topic, rows, save, savePlaces, redrawCounts));
   return [addSubForm(), findBox(cards), ...cards.map((card) => card.element), addTopicForm(rows, save)];
 }
 
@@ -40,11 +42,13 @@ function addSubForm() {
   const add = async (e) => {
     e.preventDefault();
     say.textContent = "Checking…";
-    const answer = await post("/subs", { sub: name.value, topic: topic.value });
-    if (answer.error) { say.textContent = answer.error; return; }
-    keepOpen(topic.value, true);
-    say.textContent = `r/${answer.sub} added. Its posts join your list in a minute or two.`;
-    setTimeout(() => savedReload(`r/${answer.sub} added`), 1200);
+    const request = async () => {
+      const added = await post("/subs", { sub: name.value, topic: topic.value });
+      if (!added.error) keepOpen(topic.value, true);
+      return added;
+    };
+    const answer = await change(request, ({ sub }) => `r/${sub} added. Its posts come in a minute or two.`);
+    if (answer.error) say.textContent = answer.error;
   };
   return el("form", { class: "set-form add-sub", onsubmit: add }, name, topic, el("button", { class: "tool", type: "submit" }, "Add"), say);
 }
@@ -60,11 +64,11 @@ function addTopicForm(rows, save) {
     el("span", { class: "muted" }, "Then move subs into it."));
 }
 
-function topicCard(topic, rows, save, savePlaces) {
+function topicCard(topic, rows, save, savePlaces, redrawCounts) {
   const subs = data.subs.filter((sub) => sub.topic === topic.key);
   const entry = rows.find((t) => t.key === topic.key);
-  const change = (part) => save(rows.map((row) => (row === entry ? { ...row, ...part } : row)));
-  let places = data.places.slots[topic.key];
+  const edit = (part) => save(rows.map((row) => (row === entry ? { ...row, ...part } : row)));
+  let places = entry.slots ?? data.places.slots[topic.key];
   const setPlaces = (slots) => {
     entry.slots = places = slots;
     savePlaces();
@@ -79,10 +83,17 @@ function topicCard(topic, rows, save, savePlaces) {
   const remove = () => {
     save(rows.filter((other) => other !== entry));
   };
-  const lines = subs.map((sub) => ({ name: sub.sub.toLowerCase(), element: subLine(sub, subMenu(sub, topic.key, move), () => drawState()) }));
+  const switched = async () => {
+    drawState();
+    await renewCounts();
+    redrawCounts();
+    places = entry.slots ?? data.places.slots[topic.key];
+    drawState();
+  };
+  const lines = subs.map((sub) => ({ name: sub.sub.toLowerCase(), element: subLine(sub, subMenu(sub, topic.key, move), switched) }));
   const body = el("div", { class: "set-subs", id: `subs-${topic.key}` }, ...lines.map((line) => line.element));
   const fold = el("button", { class: "topic-name", "aria-controls": body.id }, topic.name);
-  const rename = renameButton(topic, fold, (name) => change({ name }));
+  const rename = renameButton(topic, fold, (name) => edit({ name }));
   const show = (open) => {
     fold.setAttribute("aria-expanded", String(open));
     body.hidden = rename.hidden = !open;
@@ -163,9 +174,8 @@ function subMenu(sub, topicKey, move) {
     if (menu.value !== REMOVE) {
       if (!byKey || confirm(`Move r/${sub.sub} to ${menu.selectedOptions[0].textContent}?`)) await move(sub.sub, menu.value);
     } else if (confirm(`Remove r/${sub.sub} from your subs? Its posts leave your list. You can add it again any time.`)) {
-      const error = await changeSub(sub.sub, "remove");
+      const { error } = await change(async () => ({ error: await changeSub(sub.sub, "remove") }), `r/${sub.sub} removed`);
       if (error) alert(error);
-      else savedReload(`r/${sub.sub} removed`);
     }
     menu.value = topicKey;
   } },

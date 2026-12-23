@@ -47,6 +47,10 @@
 .set-page .seg .tool.on { background: var(--h, var(--accent)); border-color: transparent; color: #fff; font-weight: 650; box-shadow: 0 2px 8px -2px color-mix(in srgb, var(--h, var(--accent)) 70%, transparent); }
 .set-page .seg .tool:active { transform: scale(.95); }
 
+/* While a change is saved the page takes no clicks; when that takes a moment, it shows. */
+.set-page { transition: opacity .2s; }
+.set-page[inert] { opacity: .55; transition-delay: .4s; }
+
 /* The − n + stepper */
 .stepper { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 99px; background: color-mix(in srgb, var(--ink) 7%, transparent); }
 .stepper .tool { touch-action: manipulation; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: var(--card); font-size: 15px; line-height: 1;

@@ -406,6 +406,7 @@ class SettingsPage(AppTest):
         self.assertEqual(self.call("/settings", {"topics": topics, "popular": 0})[0], 200)
         data = self.page("/settings")
         self.assertEqual((data["topics"][0]["name"], data["places"]["popular"], data["places"]["fixed"]), ("Machines", 0, True))
+        self.assertEqual(json.loads(self.call("/settings.json")[2]), data)
         status, _, body = self.call("/settings", {"topics": topics, "per_sub": 99})
         self.assertEqual((status, json.loads(body)["error"]), (400, "Posts per sub go from 1 to 5."))
         self.assertEqual(self.call("/settings", [1])[0], 400)

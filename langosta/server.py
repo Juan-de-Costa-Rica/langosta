@@ -37,6 +37,7 @@ class Handler(BaseHTTPRequestHandler):
         (r"/posts/([a-z0-9]+)/(comments|media|article|speech)\.json", "send_part"),
         (r"/posts/([a-z0-9]+)/speech/(\d{1,4})\.mp3", "send_speech"),
         (r"/settings", "show_settings"),
+        (r"/settings\.json", "send_settings"),
         (r"/settings/backup\.json", "send_backup"),
         (r"/healthz", "send_health"),
         (r"/assets/[0-9a-f]+/(.+)", "send_asset"),
@@ -129,6 +130,9 @@ class Handler(BaseHTTPRequestHandler):
 
     def show_settings(self):
         self.send_page(200, "settings", "Settings", self.app.settings_data())
+
+    def send_settings(self):
+        self.send_json(200, self.app.settings_data())
 
     def show_failure(self, reason, refused=False):
         self.send_page(502, "error", "Could not load", dict(self.app.shared_data(), error=reason, retry=self.route, refused=refused))
