@@ -85,7 +85,7 @@ class AppTest(unittest.TestCase):
 class FirstVisit(AppTest):
     def test_the_date_is_the_browsers_unless_the_owner_set_a_zone(self):
         self.assertEqual(self.app.list_data()["today"], "")
-        self.assertEqual([Config.from_env({"TZ": zone}).time_zone for zone in ("", "UTC", "Europe/Madrid")], ["", "", "Europe/Madrid"])
+        self.assertEqual([Config.from_env({"TZ": zone}).time_zone for zone in ("", "UTC", "Etc/UTC", "Europe/Madrid")], ["", "", "", "Europe/Madrid"])
 
     def test_list_waits_for_the_first_posts(self):
         self.assertTrue(self.page("/")["loading"])

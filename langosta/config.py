@@ -2,6 +2,8 @@
 import os
 from dataclasses import dataclass
 
+UTC = ("", "UTC", "Etc/UTC", "GMT", "Etc/GMT")  # what servers are set to when nobody chose a zone
+
 
 @dataclass(frozen=True)
 class Config:
@@ -25,6 +27,6 @@ class Config:
             allowed_hosts=tuple(host.strip().lower() for host in env.get("ALLOWED_HOSTS", "").split(",") if host.strip()),
             session_file=env.get("REDDIT_SESSION_FILE", cls.session_file),
             kokoro_url=env.get("KOKORO_URL", cls.kokoro_url).rstrip("/"),
-            time_zone=env.get("TZ", "").replace("UTC", ""),
+            time_zone="" if env.get("TZ", "") in UTC else env["TZ"],
             use_removepaywall=env.get("USE_REMOVEPAYWALL", "").lower() in ("1", "on", "true", "yes"),
         )
