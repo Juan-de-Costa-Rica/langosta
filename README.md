@@ -27,14 +27,20 @@ It runs on your own machine. No account, no ads, no tracking.
 
 ## Install
 
-You need [Docker](https://docs.docker.com/get-started/get-docker/) and a computer that's on when you want to read: your
-home server, or just the one you're using now. It only takes about 100 MB of memory. Run it at home, because Reddit
-blocks most data centers and a VPS probably won't work.
+You need Docker and a computer that's on when you want to read: your home server, a Raspberry Pi with a 64-bit system, or
+just the one you're using now. It only takes about 100 MB of memory. Run it at home, because Reddit blocks most data
+centers and a VPS probably won't work.
 
-1. Start Docker, open a terminal (PowerShell on Windows) and run:
+**Never used Docker?** It runs apps like this one in their own little box. Get
+[Docker Desktop](https://docs.docker.com/get-started/get-docker/) for Windows or a Mac, or
+[Docker Engine](https://docs.docker.com/engine/install/) for Linux. Start it and wait until it says it's running.
 
-       git clone https://github.com/Juan-de-Costa-Rica/langosta
+1. Open a terminal (PowerShell on Windows, Terminal on a Mac) and run these four lines. On Windows, type `curl.exe`
+   instead of `curl`.
+
+       mkdir langosta
        cd langosta
+       curl -O https://raw.githubusercontent.com/Juan-de-Costa-Rica/langosta/main/compose.yaml
        docker compose up -d
 
 2. Open <http://localhost:8080>. Give it about a minute to make the first list.
@@ -73,7 +79,7 @@ Run these in the `langosta` folder:
 
 | To | Run |
 |---|---|
-| Update | `git pull`, then `docker compose up -d --build` |
+| Update | the `curl` line again, then `docker compose pull`, then `docker compose up -d` |
 | Stop it, and keep your data | `docker compose down` |
 | Start it again, or use a changed `.env` | `docker compose up -d` |
 | See what it is doing | `docker compose logs -f` |
@@ -136,6 +142,9 @@ Langosta reads its pages, so big thanks to the people who make it. Videos play w
 | `refresher.py` | Fetch new posts and save copies in the background |
 | `store.py`, `settings.py` | What is remembered |
 | `app.py`, `server.py`, `pages.py` | Serve the pages |
+
+To run your own version of the code, clone it and run `docker build -t ghcr.io/juan-de-costa-rica/langosta .` before
+`docker compose up -d`.
 
 If you want to play with the code without hitting Reddit, there are made-up posts:
 

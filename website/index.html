@@ -74,7 +74,7 @@ footer { margin-top: clamp(56px, 9vw, 104px); padding: 20px 0 40px; border-top: 
     <h1>Read Reddit like a morning paper.</h1>
     <p>A feed never ends. Langosta gives you one list of the posts that stand out in the subs you follow, and then you are done. It runs on your own machine, with no account, no ads and no tracking.</p>
     <div class="actions"><a class="button first" href="/demo/">Try the demo</a><a class="button" href="#install">Install it</a></div>
-    <p class="small">Free for personal use. One Docker command, and your first list is there in about a minute.</p>
+    <p class="small">Free for personal use. One small file and Docker, and your first list is there in about a minute.</p>
   </section>
   <picture class="shot hero-shot">
     <source srcset="/shots/phone-dark.png" media="(max-width: 600px) and (prefers-color-scheme: dark)" width="585" height="1200">
@@ -101,15 +101,18 @@ footer { margin-top: clamp(56px, 9vw, 104px); padding: 20px 0 40px; border-top: 
   <section class="part" id="install">
     <div>
       <h2>Install</h2>
-      <p>You need Docker and a home internet connection. Reddit blocks most data centers.</p>
+      <p>Langosta runs in Docker, on any computer that is on when you want to read: a home server, a Raspberry Pi, or the one you are using now. It needs a home internet connection, because Reddit blocks most data centers.</p>
+      <p>New to Docker? Install <a href="https://docs.docker.com/get-started/get-docker/">Docker Desktop</a> first, and start it.</p>
     </div>
     <ol>
-      <li>Get the files and start:<pre>git clone {{REPO}}
+      <li>Open a terminal (PowerShell on Windows) and run these lines. On Windows, write <b>curl.exe</b> in place of curl.<pre>mkdir langosta
 cd langosta
+curl -O https://raw.githubusercontent.com/Juan-de-Costa-Rica/langosta/main/compose.yaml
 docker compose up -d</pre></li>
       <li>Open <b>http://localhost:8080</b>. The first list takes about a minute.</li>
       <li>Click Settings and make the topics and subs your own.</li>
     </ol>
+    <p>It starts again whenever Docker does. The <a href="{{REPO}}#day-to-day">guide</a> shows how to update it, use another port or remove it.</p>
   </section>
 
   <section class="part">

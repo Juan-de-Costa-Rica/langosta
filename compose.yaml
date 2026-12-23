@@ -3,7 +3,7 @@ name: langosta
 
 services:
   langosta:
-    build: .
+    image: ghcr.io/juan-de-costa-rica/langosta
     init: true
     restart: unless-stopped
     ports:
