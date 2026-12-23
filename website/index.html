@@ -17,8 +17,8 @@
 <style>
 @font-face { font-family: "Newsreader"; src: url("/fonts/Newsreader.var.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
 @font-face { font-family: "InterVar"; src: url("/fonts/Inter.var.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
-:root { --bg: #f7f7f5; --card: #fff; --ink: #1c1c1e; --muted: #5f5f65; --line: #dededa; --accent: #cf3a25; color-scheme: light dark; }
-@media (prefers-color-scheme: dark) { :root { --bg: #121214; --card: #1a1a1e; --ink: #e8e8ec; --muted: #a0a0aa; --line: #2e2e35; --accent: #ff6a4d; } }
+:root { --bg: #f1e9db; --card: #fffdf8; --ink: #1c1c1e; --muted: #5e564c; --line: #dccfba; --accent: #b9301c; --shadow: rgb(70 45 20 / .38); color-scheme: light dark; }
+@media (prefers-color-scheme: dark) { :root { --bg: #211d19; --card: #2b2621; --ink: #ece8e1; --muted: #aea599; --line: #3d362f; --accent: #ff6a4d; --shadow: rgb(0 0 0 / .6); } }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 1.0625rem/1.55 "InterVar", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
 main, header, footer { width: min(1080px, 100% - 40px); margin-inline: auto; }
@@ -49,7 +49,7 @@ nav a:hover { color: var(--accent); }
 .button { padding: 12px 20px; border-radius: 10px; font-weight: 600; text-decoration: none; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
 .button.first { background: var(--accent); border-color: var(--accent); color: var(--bg); }
 .button:hover { border-color: var(--ink); }
-.shot { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--card); box-shadow: 0 24px 60px -30px rgb(0 0 0 / .35); }
+.shot { border-radius: 6px; overflow: hidden; background: var(--card); box-shadow: 0 2px 4px rgb(70 45 20 / .12), 0 30px 70px -14px var(--shadow); }
 .shot img { width: 100%; }
 .hero-shot { display: block; }
 .hero .small { font-size: 1rem; }
