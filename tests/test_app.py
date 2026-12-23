@@ -344,6 +344,14 @@ class Articles(AppTest):
         self.assertEqual(json.loads(self.call("/posts/bridge1/article.json")[2]), first)
         self.assertEqual(self.page("/posts/bridge1")["article_state"], "ok")
 
+    def test_the_list_shows_small_pictures_and_a_gallery_opens_in_place(self):
+        self.fake.posts.append(Post("boats1", "space", "Boats", 5000, gallery=("/img/a.jpg", "/img/b.jpg")))
+        self.app.refresher.refresh()
+        rows = self.rows()
+        self.assertTrue(rows["picture1"]["pic"].startswith("/preview/pre/lighthouses.svg?width=140"))
+        self.assertTrue(rows["boats1"]["media"])
+        self.assertEqual(json.loads(self.call("/posts/boats1/media.json")[2])["gallery"], ["/img/a.jpg", "/img/b.jpg"])
+
     def test_a_top_story_shows_the_picture_of_its_article(self):
         self.web[self.url] = '<meta property="og:image" content="/bridge.jpg">' + ARTICLE
         self.app.refresher.refresh()

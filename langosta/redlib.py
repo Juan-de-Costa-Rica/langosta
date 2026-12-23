@@ -13,6 +13,7 @@ from .web_client import HEADERS, read_text, request
 
 # Adult posts open from their own link, and videos come with their stream.
 SHOW_ADULT = "show_nsfw=on"
+COMPACT = "layout=compact"  # listings with small pictures; the usual ones hold each picture in full size
 PREFERENCES = f"{SHOW_ADULT}; use_hls=on"
 PAGES = 3  # listing pages read per topic
 PAUSE = 2.0  # seconds between background requests, so Reddit sees a calm reader
@@ -103,7 +104,7 @@ class Redlib:
         """For background work: one request at a time, with a pause after each."""
         with self._turn:
             try:
-                return self._get(path, cookie=SHOW_ADULT if adult else "")
+                return self._get(path, cookie=f"{COMPACT}; {SHOW_ADULT}" if adult else COMPACT)
             finally:
                 time.sleep(self.pause)
 
@@ -173,7 +174,7 @@ class Redlib:
 
     def find_sub(self, name):
         """Reddit's own spelling of a sub, or "" when it has no posts to show."""
-        posts = parse.listing(self._get("/r/" + name, cookie=SHOW_ADULT))
+        posts = parse.listing(self._get("/r/" + name, cookie=f"{COMPACT}; {SHOW_ADULT}"))
         return next((p["sub"] for p in posts if p["sub"].lower() == name.lower()), name) if posts else ""
 
     def thread(self, pid, calmly=False):

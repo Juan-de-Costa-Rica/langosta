@@ -61,5 +61,5 @@ def is_outside(url):
 def is_media(post):
     """Whether the list can show the post's picture or video in place."""
     link = post.get("link") or ""
-    return bool(post.get("image") or post.get("video") or post.get("poster") or "gallery" in link
-                or (post.get("domain") or "").lower() in ("i.redd.it", "v.redd.it") or YOUTUBE_VIDEO.match(link))
+    return bool(post.get("image") or post.get("video") or post.get("poster")
+                or (post.get("domain") or "").lower() in ("gallery", "i.redd.it", "v.redd.it") or YOUTUBE_VIDEO.match(link))

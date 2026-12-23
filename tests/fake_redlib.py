@@ -33,6 +33,7 @@ class Post:
     link: str = ""
     image: str = ""
     video: str = ""
+    gallery: tuple = ()
     body: str = ""
     flair: str = ""
     score: int = 100
@@ -78,7 +79,17 @@ def _flair(post):
     return f'<a href="/r/{post.sub}/search" class="post_flair"><span>{html.escape(post.flair)}</span></a>' if post.flair else ""
 
 
-def listing_page(posts):
+def _small_media(post):
+    """A post's own media in the compact layout: a small picture with a label."""
+    kind = "video" if post.video else "image" if post.image else "gallery" if post.gallery else ""
+    if not kind:
+        return ""
+    picture = f"/preview/external-pre/{post.id}.svg" if post.video else f"/preview/pre/{(post.image or post.gallery[0]).rsplit('/', 1)[1]}"
+    return f"""<a class="post_thumbnail" href="{post.path}" rel="nofollow"><div style="max-width:140px;max-height:78px;">
+        <img width="100%" height="100%" loading="lazy" alt="Thumbnail" src="{picture}?width=140&#38;height=78&#38;s=x"/></div><span>{kind}</span></a>"""
+
+
+def listing_page(posts, compact=True):
     rows = []
     for post in posts:
         host = re.sub(r"https?://(www\.)?([^/]+).*", r"\2", post.link)
@@ -86,7 +97,7 @@ def listing_page(posts):
         rows.append(f"""<div class="post" id="{post.id}">{_header(post)}
             <h2 class="post_title">{_flair(post)}<a href="{post.path}">{html.escape(post.title)}</a>
             {'<small class="nsfw">NSFW</small>' if post.nsfw else ''}</h2>
-            {_media(post, ' short')}{thumbnail}
+            {_small_media(post) if compact else _media(post, ' short')}{thumbnail}
             <div class="post_score" title="{post.score}">{short(post.score)}<span class="label"> Upvotes</span></div>
             <div class="post_body post_preview">{post.body}</div>
             <div class="post_footer"><a href="{post.path}" class="post_comments" title="{post.comments_n} comments">{short(post.comments_n)} comments</a></div>
@@ -102,11 +113,16 @@ def _comment(post, comment, number):
         <blockquote class="replies">{replies}</blockquote></details></div>"""
 
 
+def _gallery(post):
+    figures = "".join(f'<figure><a href="{picture}"><img src="{picture}"/></a></figure>' for picture in post.gallery)
+    return f'<div class="gallery">{figures}</div>' if figures else ""
+
+
 def post_page(post):
     link = f'<a id="post_url" href="{post.link}" rel="nofollow">{post.link}</a>' if post.link else ""
     comments = "".join(f'<div class="thread">{_comment(post, c, f"{post.id}c{i}")}</div>' for i, c in enumerate(post.comments))
     return f"""<title>{html.escape(post.title)} - r/{post.sub}</title><div class="post highlighted">{_header(post)}
-        <h1 class="post_title">{_flair(post)} {html.escape(post.title)}</h1>{link}{_media(post)}
+        <h1 class="post_title">{_flair(post)} {html.escape(post.title)}</h1>{link}{_media(post)}{_gallery(post)}
         <div class="post_body"><div class="md">{post.body}</div></div>
         <div class="post_score" title="{post.score}">{short(post.score)}<span class="label"> Upvotes</span></div></div>
         <p id="comment_count">{short(post.comments_n)} comments <span id="sorted_by">sorted by </span></p>
@@ -176,8 +192,9 @@ class FakeRedlib:
         for start, (status, title) in self.errors.items():
             if path.startswith(start):
                 return status, f"<title>{title}</title>", "text/html"
+        compact = "layout=compact" in cookie
         if path.startswith("/r/popular"):
-            return 200, listing_page(self.popular), "text/html"
+            return 200, listing_page(self.popular, compact), "text/html"
         comments = re.match(r"(?:/r/\w+)?/comments/(\w+)", path)
         if comments:
             post = next((p for p in self.posts + self.popular + self.elsewhere if p.id == comments.group(1)), None)
@@ -188,11 +205,11 @@ class FakeRedlib:
             return 200, post_page(post), "text/html"
         if path.startswith("/search?"):
             page = re.search(r'url:"([^"]+)"', urllib.parse.unquote_plus(path)).group(1)
-            return 200, listing_page([p for p in self.elsewhere + self.posts if page in p.link]), "text/html"
+            return 200, listing_page([p for p in self.elsewhere + self.posts if page in p.link], compact), "text/html"
         subs = re.match(r"/r/([\w+]+)", path)
         if subs:
             wanted = subs.group(1).lower().split("+")
-            return 200, listing_page([p for p in self.posts if p.sub.lower() in wanted]), "text/html"
+            return 200, listing_page([p for p in self.posts if p.sub.lower() in wanted], compact), "text/html"
         if path.startswith(("/img/", "/preview/")):
             return 200, PICTURE, "image/svg+xml"
         if path.startswith(("/packaged/", "/vid/")):

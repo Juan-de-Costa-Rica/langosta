@@ -26,12 +26,15 @@ def row(pid, sub="news", comments=100, when="Nov 12 2026, 14:00:00 UTC", **facts
 class Parsing(unittest.TestCase):
     def test_listing(self):
         post = Post("abc12", "linux", "Tabs & spaces", 1234, link="https://www.example.com/a?b=1&c=2", flair="News", score=5600)
-        found = parse.listing(listing_page([post, Post("vid1", "space", "Moon", video="/vid/x/480.mp4", nsfw=True)]))
-        self.assertEqual([p["id"] for p in found], ["abc12", "vid1"])
+        found = parse.listing(listing_page([post, Post("vid1", "space", "Moon", video="/vid/x/480.mp4", nsfw=True),
+                                            Post("pic1", "pics", "Boat", image="/img/boat.jpeg"), Post("gal1", "pics", "Boats", gallery=("/img/a.jpg", "/img/b.jpg"))]))
+        self.assertEqual([p["id"] for p in found], ["abc12", "vid1", "pic1", "gal1"])
+        self.assertEqual((found[2]["image"], found[2]["thumb"], found[2]["domain"]), ("/img/boat.jpeg", "/preview/pre/boat.jpeg?width=140&height=78&s=x", ""))
+        self.assertEqual([posts.is_media(p) for p in found], [False, True, True, True])
         first = found[0]
         self.assertEqual((first["sub"], first["title"], first["comments_n"], first["comments"]), ("linux", "Tabs & spaces", 1234, "1.2k"))
         self.assertEqual((first["domain"], first["flair"], first["score_n"]), ("example.com", "News", 5600))
-        self.assertEqual((found[1]["video"], found[1]["poster"], found[1]["nsfw"]), (True, "/preview/vid1.svg", True))
+        self.assertEqual((found[1]["video"], found[1]["poster"], found[1]["nsfw"]), (True, "/preview/external-pre/vid1.svg?width=140&height=78&s=x", True))
 
     def test_post_page(self):
         deep = Comment("<p>one</p><blockquote>quoted</blockquote>", replies=[Comment("<p>two</p>", replies=[Comment("<p>three</p>")])])

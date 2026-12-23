@@ -60,13 +60,17 @@ class App:
         return dict(data, loading=False, posts=rows, order=feed_list.order, top_ids=feed_list.top_ids, frees=iso(feed_list.next_free_at))
 
     def _row(self, post, feed_list):
-        large = self._article_picture(post) if post.get("lead") else ""
+        large = self._large_picture(post) if post.get("lead") else ""
         return dict(post, how=feed_list.read.get(post["id"], ""), pic=self._picture(post), large_pic=large, media=is_media(post),
                     leaves=iso(feed_list.leaves_at(post)), age=age_text(post, self.clock()))
 
     def _picture(self, post):
         picture = post.get("thumb") or post.get("image") or post.get("poster")
         return picture or self._article_picture(post)
+
+    def _large_picture(self, post):
+        saved = self.store.thread(post["id"])
+        return self._article_picture(post) or post.get("image") or (saved[1]["post"].get("poster") if saved else "") or ""
 
     def _article_picture(self, post):
         article = self.articles.known(post["link"]) if post.get("link") else None

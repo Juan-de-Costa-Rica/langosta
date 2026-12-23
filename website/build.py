@@ -31,7 +31,7 @@ HERE = Path(__file__).parent
 REPO = "https://github.com/Juan-de-Costa-Rica/langosta"
 COFFEE = {"Bitcoin": "", "Ethereum": ""}  # receiving addresses; the section shows once one is filled in
 PICTURE_HOST = "https://pictures.example"  # articles need a full address for their picture
-OWN_PATH = re.compile(r"""(?<=["'`(])/(?=(?:posts|assets|settings|subs|session|img|list\.json)\b)|(?<=href: ")/(?=")""")
+OWN_PATH = re.compile(r"""(?<=["'`(])/(?=(?:posts|assets|settings|subs|session|img|preview|list\.json)\b)|(?<=href: ")/(?=")""")
 PAGE_PICTURES = (("list", "/demo/", "1240,1000"), ("post", "/demo/posts/bridge1/", "1240,800"), ("phone", "/demo/", "390,800"),
                  ("share", "/demo/posts/bridge1/", "1200,630"))
 CHROMIUM = os.environ.get("CHROMIUM", "chromium")
@@ -92,6 +92,7 @@ def save_demo(out):
         save(out / assets.strip("/") / file.relative_to(STATIC), in_demo(file.read_text()) if ours else file.read_bytes())
     for name, draw in pictures.ALL.items():
         save(out / f"img/{name}.svg", draw())
+        save(out / f"preview/pre/{name}.svg", draw())  # the small one of the list
     listed = json.dumps([{"id": post["id"], "title": post["title"]} for post in shown])
     save(out / "demo.js", (HERE / "demo.js").read_text().replace("LISTED = []", f"LISTED = {listed}"))
 

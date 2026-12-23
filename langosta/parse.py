@@ -103,8 +103,17 @@ def _picture(source):
     return source if source.startswith(("/", "http://", "https://")) else ""
 
 
+def _listed_media(kind, thumb):
+    """What redlib's compact layout says of a post's own media: the label ("image", "gif", "video") and a small picture."""
+    file = re.match(r"/preview/pre/([\w-]+\.\w+)\?", thumb)
+    return {
+        "image": f"/img/{file.group(1)}" if kind == "image" and file else "",
+        "video": kind in ("gif", "video"),
+        "poster": thumb if kind in ("gif", "video") else ""}
+
+
 def listing(page):
-    """Every post of a listing page, in page order."""
+    """Every post of a listing page in redlib's compact layout, in page order."""
     out = []
     for m in re.finditer(r'<div class="post[^"]*" id="([a-z0-9]+)">(.*?)<div class="post_footer">(.*?)</div>', page, re.S):
         pid, body, footer = m.groups()
@@ -113,8 +122,9 @@ def listing(page):
         title = text(_first(r'<a href="/r/[^"]*/comments/[^"]*">(.*?)</a>', title_html))
         if not title or not path:
             continue
-        thumb = _first(r'class="post_thumbnail(?! no_thumbnail)[^"]*".*?<img[^>]*src="([^"]+)"', body)
-        image = _first(r'class="post_media_image[^"]*".*?<img[^>]*src="([^"]+)"', body)
+        thumb = _picture(_first(r'class="post_thumbnail(?! no_thumbnail)[^"]*".*?<img[^>]*src="([^"]+)"', body))
+        label = text(_first(r'class="post_thumbnail[^"]*".*?<span>([^<]*)</span>', body))
+        link = _link(_first(r'<a class="post_thumbnail[^"]*" href="(https?://[^"]+)"', body))
         out.append({
             "id": pid,
             "sub": _first(r'class="post_subreddit"[^>]*>r/([^<]+)<', body),
@@ -124,12 +134,10 @@ def listing(page):
             "flair": text(_first(r'class="post_flair".*?<span>(.*?)</span>', body)),
             "title": title,
             "path": path,
-            "domain": text(_first(r'class="post_thumbnail[^"]*".*?<span>([^<]*)</span>', body)),
-            "link": _link(_first(r'<a class="post_thumbnail[^"]*" href="(https?://[^"]+)"', body)),
-            "thumb": _picture(thumb),
-            "image": _picture(image),
-            "video": "post_media_video" in body,
-            "poster": _picture(_first(r'<video class="post_media_video[^"]*"[^>]*poster="([^"]+)"', body)),
+            "domain": label if link or label == "gallery" else "",
+            "link": link,
+            "thumb": thumb,
+            **_listed_media("" if link else label, thumb),
             "nsfw": 'class="nsfw"' in body or "post_nsfw" in body,
             "comments": text(_first(r'class="post_comments"[^>]*>(.*?)</a>', footer)).replace(" comments", "").replace(" comment", ""),
             "comments_n": int(_first(r'class="post_comments" title="(\d+)', footer) or 0),
