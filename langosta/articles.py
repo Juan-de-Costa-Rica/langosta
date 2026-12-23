@@ -17,7 +17,7 @@ from datetime import datetime
 from .log import log
 from .parse import text
 from .reader_view import MAX_PARAGRAPHS, extract, view
-from .web_client import PrivateAddress, get_public, public_opener, read_text, request
+from .web_client import PrivateAddress, SiteRefused, get_public, public_opener, read_text, request, time_limit
 
 HOUR = 3600
 KEEP = 7 * 24 * HOUR
@@ -71,9 +71,8 @@ class Articles:
             if article:
                 return article
             failure = {"error": "no readable text (a paywall, or a page built by scripts)"}
-        except urllib.error.HTTPError as error:
-            body = read_text(error)
-            robot_check = "Just a moment" in body or "cf-" in body
+        except SiteRefused as error:
+            robot_check = "Just a moment" in error.page or "cf-" in error.page
             failure = {"error": "the site shows a robot check" if robot_check else f"the site refused ({error.code})"}
         except urllib.error.URLError as error:
             if isinstance(error.reason, PrivateAddress):
@@ -117,11 +116,11 @@ def removepaywall_copy(url):
     opener = public_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
     search = f"{REMOVEPAYWALL}search?url={quoted}"
     try:
-        with opener.open(request(search), timeout=40) as response:
+        with time_limit(), opener.open(request(search), timeout=40) as response:
             token = re.search(r'name="proxy-token" content="([^"]+)"', read_text(response)).group(1)
         read = f"{REMOVEPAYWALL}read.php?q={quoted}&src=live&orig={quoted}&t={urllib.parse.quote(token)}&pv=1"
         for _ in range(3):
-            with opener.open(request(read, {"Referer": search}), timeout=40) as response:
+            with time_limit(), opener.open(request(read, {"Referer": search}), timeout=40) as response:
                 answer = json.loads(read_text(response))
             if answer.get("mode") != "pending":
                 break

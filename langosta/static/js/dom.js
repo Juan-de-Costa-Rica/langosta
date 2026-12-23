@@ -31,9 +31,10 @@ export function chip(post, topic = topicOf(post.sub)) {
   return el("span", { class: "chip", style: `--c:${topic.color}` }, post.sub);
 }
 
-/** A style that shows the picture at `url`, whatever characters the address holds; "" without one. */
-export function pictureStyle(url) {
-  return url ? `background-image:url("${url.replace(/["\\\n]/g, encodeURIComponent)}")` : "";
+/** A style that shows the first of these pictures that loads, whatever characters the addresses hold; "" without any. */
+export function pictureStyle(...urls) {
+  const layers = urls.filter(Boolean).map((url) => `url("${url.replace(/["\\\n]/g, encodeURIComponent)}")`);
+  return layers.length ? `background-image:${layers.join(",")}` : "";
 }
 
 /** "3 h 20 min" until an ISO time. */

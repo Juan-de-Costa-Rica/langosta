@@ -97,6 +97,12 @@ def clean(fragment, base=""):
     return "".join(c.out).strip()
 
 
+def _picture(source):
+    """The address in a src attribute, or "": redlib passes on words such as "image" that Reddit puts in place of one."""
+    source = html.unescape(source)
+    return source if source.startswith(("/", "http://", "https://")) else ""
+
+
 def listing(page):
     """Every post of a listing page, in page order."""
     out = []
@@ -120,10 +126,10 @@ def listing(page):
             "path": path,
             "domain": text(_first(r'class="post_thumbnail[^"]*".*?<span>([^<]*)</span>', body)),
             "link": _link(_first(r'<a class="post_thumbnail[^"]*" href="(https?://[^"]+)"', body)),
-            "thumb": html.unescape(thumb),
-            "image": html.unescape(image),
+            "thumb": _picture(thumb),
+            "image": _picture(image),
             "video": "post_media_video" in body,
-            "poster": html.unescape(_first(r'<video class="post_media_video[^"]*"[^>]*poster="([^"]+)"', body)),
+            "poster": _picture(_first(r'<video class="post_media_video[^"]*"[^>]*poster="([^"]+)"', body)),
             "nsfw": 'class="nsfw"' in body or "post_nsfw" in body,
             "comments": text(_first(r'class="post_comments"[^>]*>(.*?)</a>', footer)).replace(" comments", "").replace(" comment", ""),
             "comments_n": int(_first(r'class="post_comments" title="(\d+)', footer) or 0),
@@ -171,7 +177,7 @@ def _post(top):
         "score": text(_first(r'<div class="post_score"[^>]*>(.*?)<span', top)),
         "link": _link(_first(r'<a id="post_url" href="([^"]+)"', top)),
         "body": clean(body),
-        "image": html.unescape(_first(r'class="post_media_image"[^>]*>\s*<img[^>]*src="([^"]+)"', top)),
+        "image": _picture(_first(r'class="post_media_image"[^>]*>\s*<img[^>]*src="([^"]+)"', top)),
         **_video(top),
         "gallery": [html.unescape(u) for u in re.findall(r'<figure>\s*<a href="([^"]+)"', gallery_html)],
     }

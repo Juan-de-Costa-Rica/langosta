@@ -31,7 +31,7 @@ export function postRow(post, big) {
 }
 
 function heroPicture(post, expand) {
-  return el(post.media ? "button" : "a", { class: "hero-pic", style: pictureStyle(post.pic),
+  return el(post.media ? "button" : "a", { class: "hero-pic", style: pictureStyle(post.large_pic, post.pic),
     href: post.media ? null : "/posts/" + post.id, onclick: post.media ? expand : null, "aria-label": "Picture" });
 }
 

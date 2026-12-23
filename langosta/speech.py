@@ -104,7 +104,7 @@ class Voice:
             return data
 
     def prune(self):
-        """Forget pieces nobody has asked for in a month."""
+        """Forget pieces made more than a month ago."""
         oldest = time.time() - KEEP_DAYS * 86400
         for folder, _, names in os.walk(self.folder):
             for name in names:

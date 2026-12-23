@@ -4,6 +4,7 @@ import { chip, data, el } from "./dom.js";
 import { splitButton, storyColor, storyThread } from "./story.js";
 import { foldHead, setFolded } from "./sources.js";
 import { sourceFor, sourceLabel } from "./source-content.js";
+import { closePlayers, pausePlayers } from "./video.js";
 
 /** {row, inline} for a story page, else null. `own` is the opened post's source (`ownSource`). */
 export function sourceSwitch(page, own) {
@@ -43,6 +44,7 @@ export function sourceSwitch(page, own) {
   }
 
   function show(other) {
+    pausePlayers();
     current = other;
     const ownPage = sharesOwnPage(other);
     // One source on screen at a time: the opened post's card, text and media step aside.
@@ -76,6 +78,8 @@ export function sourceSwitch(page, own) {
     setFolded(inline, false, paint);
     // The pane and the stacked copy each need their own elements.
     const fill = (make, label) => {
+      closePlayers(pane);
+      closePlayers(inline);
       pane.replaceChildren(paneHead(other), ...make());
       inline.replaceChildren(foldHead(label, inline, paint, splitButton(other)), ...make());
     };

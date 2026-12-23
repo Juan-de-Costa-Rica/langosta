@@ -36,7 +36,7 @@ export function storyComments(thread) {
   const buttons = subs.map((group) => {
     const button = el("button", { class: "mix-sub", style: `--c:${storyColor(group.sub)}`, title: "Add or take out this sub's answers",
       onclick: () => choose(() => (on.has(group.sub) ? on.delete(group.sub) : on.add(group.sub))) },
-    `r/${group.sub}`, el("span", { class: "mix-n" }, ` · ${group.total.toLocaleString()}`));
+    `r/${group.sub}`, el("span", { class: "mix-n" }, `· ${group.total.toLocaleString()}`));
     button.dataset.sub = group.sub;
     return button;
   });
@@ -89,7 +89,7 @@ function listParts(wanted, results, here) {
   return [
     failed.length ? el("p", { class: "notice" }, `Could not load ${failed.join(", ")}. Click the sub again to retry.`) : "",
     saved ? el("div", { class: "saved-note" }, `Reddit is blocking right now. Some comments are as saved ${ago(saved.value.saved_at)}.`) : "",
-    comments.length ? commentSection({ post: { comments_total: total }, comments }, { mixed })
-      : el("p", { class: "muted" }, "No sub is on. Click one above."),
+    failed.length && !comments.length ? "" : comments.length ? commentSection({ post: { comments_total: total }, comments }, { mixed })
+      : el("p", { class: "muted" }, wanted.length ? "No comments yet." : "No sub is on. Click one above."),
   ];
 }

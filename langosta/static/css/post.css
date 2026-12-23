@@ -117,7 +117,7 @@ body:not(.m-col) .open-src, body:not(.m-col) .col-only { display: none; }
 .mix-sub.off { background: transparent; color: var(--muted); font-weight: 500; }
 
 .mix-chip { position: relative; display: inline-flex; }
-.mix-sub .mix-n { display: inline-block; min-width: 2.7em; }
+.mix-sub .mix-n { display: inline-block; min-width: 2.7em; margin-left: .3em; text-align: left; }
 .mix-only { display: none; position: absolute; right: 11.5px; top: 50%; transform: translateY(-50%); font: inherit; font-size: var(--fs-ui); font-weight: 700; text-decoration: underline; color: var(--ink); background: none; border: 0; padding: 0; cursor: pointer; }
 .mix-chip:hover .mix-only, .mix-chip:focus-within .mix-only { display: block; }
 .mix-chip:hover .mix-n, .mix-chip:focus-within .mix-n { visibility: hidden; }
@@ -303,7 +303,6 @@ body:not(.m-col) .open-src, body:not(.m-col) .col-only { display: none; }
 .inline-src .ar-body::after, .inline-src .ar::after { content: ""; display: block; clear: both; }
 @media (max-width: 700px) { .inline-src .ar-img { float: none; width: 100%; margin: var(--sp-2) 0; } }
 
-/* What people say */
 /* The next post, in the bar */
 .next-post { display: inline-flex; align-items: center; min-width: 0; max-width: 280px; gap: 2px; text-decoration: none; font-weight: 600; color: var(--accent); }
 .next-post .np-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; color: var(--ink); }

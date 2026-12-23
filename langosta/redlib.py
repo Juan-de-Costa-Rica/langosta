@@ -16,7 +16,8 @@ SHOW_ADULT = "show_nsfw=on"
 PREFERENCES = f"{SHOW_ADULT}; use_hls=on"
 PAGES = 3  # listing pages read per topic
 PAUSE = 2.0  # seconds between background requests, so Reddit sees a calm reader
-MIN_POSTS = 5  # fewer than this, with some subs refused, is no list
+SUBS_PER_FEED = 50  # a longer combined feed shows little but its loudest subs
+MAX_REFUSALS = 5  # in a row, before a fetch stops asking for each sub by itself
 MAX_FAILURES = 3  # posts that did not load, with none that did in between, before it counts as trouble
 SHARE_LINK = re.compile(r"/r/[A-Za-z0-9_-]+/s/[A-Za-z0-9]+")
 MEDIA_PATHS = ("/img/", "/preview/", "/thumb/", "/emoji/", "/packaged/", "/vid/", "/hls/", "/static/marketplace-assets/")
@@ -64,12 +65,17 @@ def post_id(link):
     return ""
 
 
+def _is_about_the_sub(error):
+    return bool(CLOSED_SUB.match(str(error))) or any(words in str(error) for words, _ in UNAVAILABLE)
+
+
 class Redlib:
     def __init__(self, url, pause=PAUSE):
         self.url = url
         self.pause = pause
         self.failed = set()  # ids of the posts that did not load since one last did
         self._last_refused = False
+        self._refusals = 0  # of feeds, in a row
         self._turn = threading.Lock()
 
     @property
@@ -108,25 +114,32 @@ class Redlib:
     def hot_posts(self, settings):
         """(the hot posts of every followed sub, the subs that could not be read).
 
-        One listing per topic keeps loud subs from drowning quiet ones.
+        A listing per topic, or more for a long one, keeps loud subs from drowning quiet ones.
         """
         posts, missed = {}, []
+        self._refusals = 0
         for topic in settings.topics:
             subs = [sub for sub in topic.subs if not settings.is_off(sub)]
-            try:
-                found = self._hot_listing(subs, settings.adult, PAGES) if subs else []
-            except Refused as error:
-                # Reddit refuses combined feeds at times, while each sub still opens.
-                log(f"{topic.name}: {error}; reading its subs one by one")
-                found, unread = self._one_by_one(subs, settings.adult)
+            for start in range(0, len(subs), SUBS_PER_FEED):
+                found, unread = self._hot_group(topic.name, subs[start:start + SUBS_PER_FEED], settings.adult)
                 missed += unread
-            for post in found:
-                posts.setdefault(post["id"], post)
-        if missed and len(posts) < MIN_POSTS:
+                for post in found:
+                    posts.setdefault(post["id"], post)
+        if self._refusals and not posts:
             raise Refused("Reddit does not show your subs")
         if not posts and settings.active_subs:
             raise RedditError("Your subs hold no posts")
         return list(posts.values()), missed
+
+    def _hot_group(self, name, subs, adult):
+        try:
+            posts = self._hot_listing(subs, adult, PAGES)
+            self._refusals = 0
+            return posts, []
+        except Refused as error:
+            # Reddit refuses combined feeds at times, while each sub still opens.
+            log(f"{name}: {error}; reading its subs one by one")
+            return self._one_by_one(subs, adult)
 
     def _hot_listing(self, subs, adult, pages):
         base = "/r/" + "+".join(subs)
@@ -142,11 +155,17 @@ class Redlib:
     def _one_by_one(self, subs, adult):
         posts, missed = [], []
         for sub in subs:
+            if self._refusals >= MAX_REFUSALS:
+                missed.append(sub)
+                continue
             try:
                 posts += self._hot_listing([sub], adult, pages=1)
+                self._refusals = 0
             except Refused as error:
                 log(f"r/{sub}: {error}")
                 missed.append(sub)
+                if not _is_about_the_sub(error):
+                    self._refusals += 1
         return posts, missed
 
     def popular_posts(self, adult=False):

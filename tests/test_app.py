@@ -1,8 +1,8 @@
 """The whole app over HTTP, against the fake redlib."""
 import base64
+import dataclasses
 import gzip
 import http.client
-import io
 import json
 import re
 import tempfile
@@ -115,6 +115,50 @@ class FirstVisit(AppTest):
         self.assertIn("still be starting", data["error"])
         self.assertFalse(data["session"]["failing"], "a login would not help")
         self.assertTrue(self.app.refresher.is_due())
+
+    def test_a_block_is_asked_less_and_less(self):
+        self.fake.errors["/r/"] = (404, "Error: Reddit blocked this request (403 Forbidden)")
+        waits = []
+        for _ in range(7):
+            self.fake.asked.clear()
+            self.app.refresher._running.acquire()
+            self.app.refresher._run()
+            self.assertLess(len(self.fake.asked), 12)
+            before = self.ahead
+            while not self.app.refresher.is_due():
+                self.ahead += 60
+            waits.append(round((self.ahead - before) / 60))
+        self.assertEqual(waits, [5, 10, 20, 40, 80, 120, 120])
+
+    def test_a_vanished_sub_does_not_hide_the_others(self):
+        self.fake.errors["/r/technology"] = (404, "Error: Reddit error 404")
+        self.fake.posts = [post for post in self.fake.posts if post.sub == "linux"][:2]
+        self.app.refresher.refresh()
+        self.assertEqual(len(self.app.store.pool().posts), 2)
+
+    def test_a_long_topic_is_read_in_groups(self):
+        subs = tuple(f"sub{n}" for n in range(120))
+        topic = dataclasses.replace(self.app.store.settings().topics[0], subs=subs)
+        self.fake.posts.append(Post("s1", "sub119", "x"))
+        self.app.redlib.hot_posts(dataclasses.replace(self.app.store.settings(), topics=(topic,)))
+        self.assertEqual([path.count("+") + 1 for path in self.fake.asked], [50, 50, 20])
+
+    def test_a_clock_that_was_ahead_does_not_stop_the_fetches(self):
+        self.app.refresher.refresh()
+        self.assertFalse(self.app.refresher.is_due())
+        self.app.store._write("UPDATE pool SET at = at + 30 * 86400")
+        self.assertTrue(self.app.refresher.is_due())
+
+    def test_a_resumed_sub_is_fetched(self):
+        self.app.refresher.refresh()
+        self.call("/subs/linux/off", method="POST")
+        self.assertFalse(self.app.refresher._wanted)
+        self.call("/subs/linux/on", method="POST")
+        self.assertTrue(self.app.refresher.is_due())
+
+    def test_all_of_reddit_is_no_sub(self):
+        for name in ("all", "r/Popular"):
+            self.assertEqual(self.call("/subs", {"sub": name, "topic": "tech"})[0], 400)
 
     def test_paused_subs_ask_for_no_login(self):
         for sub in self.app.store.settings().subs:
@@ -290,7 +334,7 @@ class Articles(AppTest):
         self.url = "https://example.com/harbor-bridge"
 
     def error(self, code, body=b""):
-        return urllib.error.HTTPError(self.url, code, "no", {}, io.BytesIO(body))
+        return web_client.SiteRefused(code, body.decode())
 
     def test_article_is_read_once_and_kept(self):
         self.web[self.url] = ARTICLE
@@ -299,6 +343,11 @@ class Articles(AppTest):
         self.web.clear()
         self.assertEqual(json.loads(self.call("/posts/bridge1/article.json")[2]), first)
         self.assertEqual(self.page("/posts/bridge1")["article_state"], "ok")
+
+    def test_a_top_story_shows_the_picture_of_its_article(self):
+        self.web[self.url] = '<meta property="og:image" content="/bridge.jpg">' + ARTICLE
+        self.app.refresher.refresh()
+        self.assertEqual(self.rows()["bridge1"]["large_pic"], "https://example.com/bridge.jpg")
 
     def test_refused_article_comes_from_the_archive(self):
         self.web[self.url] = self.error(403, b"Just a moment...")

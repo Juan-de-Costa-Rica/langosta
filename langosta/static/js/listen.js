@@ -3,6 +3,7 @@
 import { data } from "./dom.js";
 import { miniPlayer } from "./listen-controls.js";
 import { silence } from "./silence.js";
+import { local } from "./storage.js";
 
 const RATES = [1, 1.15, 1.3, 1.5, 0.9];
 /** Pieces to have ready beyond the one playing. */
@@ -25,7 +26,7 @@ export const player = {
 
 /** The chosen speed; 1.15 until one is chosen. */
 function rate() {
-  const saved = Number(localStorage.getItem("listen-rate"));
+  const saved = Number(local.getItem("listen-rate"));
   return RATES.includes(saved) ? saved : 1.15;
 }
 
@@ -115,14 +116,16 @@ function markSpoken() {
 
 /** The Listen button: start, pause, resume, or start again after the end. */
 export async function toggle(pid) {
+  const before = player.state;
+  if (before && before.pid !== pid) stop(); // another article: this one takes its place
   const old = player.state;
   if (old && old.name === "playing") { old.audio.pause(); return; }
   if (old && old.name === "paused") { if (old.playingPiece) old.audio.play(); else playOrWait(); return; }
   // Waiting for the first piece, a second click gives up; later it pauses.
   if (old && old.name === "loading" && old.i === 0) { stop(); return; }
   if (old && old.name === "loading") { old.name = "paused"; draw(); return; }
-  if (old && old.pid === pid && old.name === "done") { jump(0); return; }
-  const audio = old ? old.audio : new Audio();
+  if (old && old.name === "done") { jump(0); return; }
+  const audio = before ? before.audio : new Audio();
   // Browsers block sound a script starts later, so the click unlocks the element with silence.
   audio.src = silence();
   audio.play().catch(() => {});
@@ -212,7 +215,8 @@ async function pump() {
     else URL.revokeObjectURL(url);
   } catch (error) {
     state.busy = false;
-    fail(state, String(error.message || error));
+    // A piece further ahead is asked for again when its turn comes.
+    if (next === state.i && !state.playingPiece) fail(state, String(error.message || error));
     return;
   }
   state.busy = false;
@@ -245,13 +249,15 @@ export function stop() {
 
 export function nextRate() {
   const next = RATES[(RATES.indexOf(rate()) + 1) % RATES.length];
-  localStorage.setItem("listen-rate", String(next));
+  local.setItem("listen-rate", String(next));
   if (player.state) player.state.audio.defaultPlaybackRate = player.state.audio.playbackRate = next;
   draw();
 }
 
 function fail(state, why) {
   if (player.state !== state) return;
+  state.audio.pause();
+  for (const url of state.urls.values()) URL.revokeObjectURL(url);
   state.name = "error";
   state.note = `Can't read it aloud: ${why}.`;
   draw();

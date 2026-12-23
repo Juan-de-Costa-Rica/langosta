@@ -218,7 +218,7 @@ class _Build:
                for n in told for p in self.groups[n] if p["id"] not in self.memory}
         if new:
             self.memory.update(new)
-            self.store.set_state("read_stories", self.memory, changes_list=False)
+            self.store.note_state("read_stories", self.memory)
 
     def _one_per_story(self, gone, told):
         """The unread posts of followed subs, each story once: a young post first, then the best ranked."""
@@ -262,7 +262,7 @@ class _Build:
         good = [p for p in posts if p["rank"] >= BARS[self.settings.bar]]
         pick, note = stories.pick_for_you(good, saved)
         if note != saved:
-            self.store.set_state("for_you", note, changes_list=False)
+            self.store.note_state("for_you", note)
         return [dict(pick, top_why=f"For you · {pick['why']}" if pick["why"] else "For you")] if pick else []
 
     def _popular(self, taken_ids, gone, told, held):

@@ -50,6 +50,7 @@ class Check:
     real_time: bool = False
     budget: int = 9000  # virtual milliseconds the page may use
     session_file: str = ""
+    no_storage: bool = False  # the browser refuses to store anything
 
 
 def link_bridge2_to(link):
@@ -136,6 +137,9 @@ PAGES = [
         lambda settings: dataclasses.replace(settings, hidden_words=("playoffs", "Elon Musk")))),
     Check("settings on a phone", "/settings", want='class="tp-tile on"', size="390,844"),
     Check("missing post", "/posts/nothing1", want="Reddit has no post"),
+    Check("list without storage", want='class="row-link"', no_storage=True),
+    Check("post without storage", "/posts/bridge1", want='class="cm-list"', no_storage=True),
+    Check("settings without storage", "/settings", want='class="tp-tile on"', no_storage=True),
     Check("no such page", "/r/linux/", want="Open it on Reddit"),
 ]
 PROBED = [
@@ -152,6 +156,7 @@ PROBED = [
     Check("youtube", "/posts/yt1", "youtube", prepare=youtube_post),
     Check("clip player", "/posts/clip1", "clip-player"),
     Check("listen", "/posts/bridge1", "listen", voice=True, real_time=True),
+    Check("listen in trouble", "/posts/bridge1", "listen-trouble", voice=True, real_time=True),
 ]
 
 
@@ -185,6 +190,8 @@ def handler_for(app, check):
         def do_GET(self):
             if self.route == "/probes/storage.js":
                 lines = [f"localStorage.setItem({key!r}, {value!r});" for key, value in check.storage.items()]
+                if check.no_storage:
+                    lines = ["for (const name of ['localStorage', 'sessionStorage']) Object.defineProperty(window, name, { get() { throw new Error('refused'); } });"]
                 return self.send(200, "\n".join(lines).encode(), "text/javascript")
             if self.route == "/probes/hold.svg":  # keeps the load event, and so the page's reading, waiting
                 time.sleep(HOLD_SECONDS)

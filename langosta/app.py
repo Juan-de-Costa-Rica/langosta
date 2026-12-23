@@ -12,7 +12,7 @@ from .posts import age_text, is_media
 from .reddit_session import RedditSession
 from .redlib import CLOSED_SUB, Redlib
 from .refresher import MIN_DISCUSSION_COMMENTS, STALE_AFTER, Refresher
-from .settings import CHOICES, SUB_NAME, Settings, SettingsError
+from .settings import CHOICES, NOT_SUBS, SUB_NAME, Settings, SettingsError
 from .store import DAY, Store
 from .stories import source_row
 
@@ -60,14 +60,17 @@ class App:
         return dict(data, loading=False, posts=rows, order=feed_list.order, top_ids=feed_list.top_ids, frees=iso(feed_list.next_free_at))
 
     def _row(self, post, feed_list):
-        return dict(post, how=feed_list.read.get(post["id"], ""), pic=self._picture(post), media=is_media(post),
+        large = self._article_picture(post) if post.get("lead") else ""
+        return dict(post, how=feed_list.read.get(post["id"], ""), pic=self._picture(post), large_pic=large, media=is_media(post),
                     leaves=iso(feed_list.leaves_at(post)), age=age_text(post, self.clock()))
 
     def _picture(self, post):
         picture = post.get("thumb") or post.get("image") or post.get("poster")
-        if not picture and post.get("link"):
-            picture = (self.articles.known(post["link"]) or {}).get("image")
-        return picture or ""
+        return picture or self._article_picture(post)
+
+    def _article_picture(self, post):
+        article = self.articles.known(post["link"]) if post.get("link") else None
+        return (article or {}).get("image") or ""
 
     # A post
 
@@ -180,6 +183,8 @@ class App:
         settings = self.store.settings()
         if not SUB_NAME.fullmatch(name) or topic_key not in {t.key for t in settings.topics}:
             raise SettingsError("Type a sub name like selfhosted and pick a topic.")
+        if name.lower() in NOT_SUBS:
+            raise SettingsError(f"r/{name} is a mix of all of Reddit, not a sub.")
         if settings.follows(name):
             raise SettingsError(f"r/{name} is already on your list.")
         try:
@@ -199,6 +204,8 @@ class App:
             return False
         changes = {"off": lambda s: s.with_off(name, True), "on": lambda s: s.with_off(name, False), "remove": lambda s: s.without_sub(name)}
         self.store.change_settings(changes[action])
+        if action == "on":
+            self.refresher.ask()
         return True
 
     # Health
@@ -211,6 +218,6 @@ class App:
         if self.redlib.has_trouble:
             return False, f"the last {len(self.redlib.failed)} posts did not load"
         feed_list = self.feed.current()
-        if age > STALE_AFTER and feed_list.free_places and not self.refresher.is_running:
+        if age > STALE_AFTER and feed_list.free_places and (self.refresher.hangs or not self.refresher.is_running):
             return False, f"the last fetch was {age / 3600:.1f} hours ago"
         return True, f"{len(feed_list.unread)} to read, fetched {age / 60:.0f} minutes ago"

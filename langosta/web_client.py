@@ -1,20 +1,37 @@
 """Requests to the outside world."""
+import codecs
 import http.client
 import ipaddress
+import re
 import socket
+import threading
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
+from contextlib import contextmanager
 
 USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64; rv:130.0) Gecko/20100101 Firefox/130.0"
 HEADERS = {"User-Agent": USER_AGENT, "Accept-Language": "en,*;q=0.5"}
 URL_PUNCTUATION = ":/?#[]@!$&'()*+,;=%~"  # what quote() must leave alone in a whole address
 MAX_PAGE_BYTES = 8_000_000
 MAX_SECONDS = 40  # for one page
+TEXT_CODECS = re.compile(r"iso-8859-\d+|windows-\d+|koi8-[ru]|gb2312|gbk|gb18030|big5|euc-(jp|kr)|shift_jis", re.I)
+META_CHARSET = re.compile(rb"<meta[^>]{0,200}?charset=[\"' ]*([\w-]+)", re.I)
+
+_open = threading.local()  # .connections: those of the page this thread reads, .end: when they are cut
 
 
 class PrivateAddress(OSError):
     """An address inside the reader's own network, which a link in a post must never reach."""
+
+
+class SiteRefused(OSError):
+    """The site answered with an error page: its `code`, and what the `page` says."""
+
+    def __init__(self, code, page=""):
+        super().__init__(f"the site answered {code}")
+        self.code, self.page = code, page
 
 
 def _connect_public(*args, **kwargs):
@@ -27,13 +44,45 @@ def _connect_public(*args, **kwargs):
     return sock
 
 
-class _PublicHTTPConnection(http.client.HTTPConnection):
+@contextmanager
+def time_limit(seconds=MAX_SECONDS):
+    """Cuts the connections opened inside it when the time is up, also one whose headers drip in byte by byte."""
+    _open.connections, _open.end = connections, end = [], time.monotonic() + seconds
+    timer = threading.Timer(seconds, lambda: [_cut(sock) for sock in connections])
+    timer.daemon = True
+    timer.start()
+    try:
+        yield
+        if time.monotonic() > end:
+            raise TimeoutError("the page took too long")
+    finally:
+        timer.cancel()
+        _open.connections = None
+
+
+def _cut(sock):
+    try:
+        sock.shutdown(socket.SHUT_RDWR)
+    except OSError:
+        pass  # closed already
+
+
+class _Limited:
+    def connect(self):
+        super().connect()
+        if getattr(_open, "connections", None) is not None:
+            _open.connections.append(self.sock)
+            if time.monotonic() > _open.end:
+                _cut(self.sock)
+
+
+class _PublicHTTPConnection(_Limited, http.client.HTTPConnection):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self._create_connection = _connect_public
 
 
-class _PublicHTTPSConnection(http.client.HTTPSConnection):
+class _PublicHTTPSConnection(_Limited, http.client.HTTPSConnection):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self._create_connection = _connect_public
@@ -71,10 +120,37 @@ def read_text(response, seconds=MAX_SECONDS):
         size += len(chunk)
         if time.monotonic() > end:
             raise TimeoutError("the page took too long")
-    return b"".join(chunks).decode("utf-8", "replace")
+    page = b"".join(chunks)
+    return page.decode(_codec(response, page), "replace")
+
+
+def _codec(response, page):
+    """The text encoding that the headers or the page name; UTF-8 when they name none we know."""
+    named = getattr(response.headers, "get_content_charset", lambda: None)()
+    if not named and (match := META_CHARSET.search(page[:4096])):
+        named = match.group(1).decode()
+    if not named or not TEXT_CODECS.fullmatch(named):
+        return "utf-8"
+    named = "cp1252" if named.lower() == "iso-8859-1" else named.lower().replace("windows-", "cp")  # as browsers read it
+    try:
+        return codecs.lookup(named).name
+    except LookupError:
+        return "utf-8"
 
 
 def get_public(url, timeout=20):
-    """(text, final address) of a page on the public internet."""
-    with public_opener().open(request(url), timeout=timeout) as response:
-        return read_text(response), response.geturl()
+    """(text, final address) of a page on the public internet. Raises SiteRefused, or another OSError."""
+    with time_limit():
+        try:
+            with public_opener().open(request(url), timeout=timeout) as response:
+                return read_text(response), response.geturl()
+        except urllib.error.HTTPError as error:
+            raise SiteRefused(error.code, _error_page(error)) from None
+
+
+def _error_page(error):
+    try:
+        with error:
+            return read_text(error)
+    except Exception:
+        return ""  # some sites hang up in the middle of it

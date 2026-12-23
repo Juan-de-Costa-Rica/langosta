@@ -1,4 +1,5 @@
 """Everything Langosta remembers, in one SQLite file. Times are Unix seconds."""
+import functools
 import json
 import os
 import sqlite3
@@ -8,6 +9,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from statistics import median
 
+from .log import log
 from .settings import STARTER, Settings
 
 DAY = 86400
@@ -46,6 +48,17 @@ class Habits:
     shown: dict = field(default_factory=dict)
 
 
+def _if_possible(save):
+    """For what is good to keep but not worth an error page: a full disk must not stop the reader."""
+    @functools.wraps(save)
+    def attempt(*args, **kwargs):
+        try:
+            save(*args, **kwargs)
+        except sqlite3.OperationalError as error:
+            log(f"{save.__name__}: not saved: {error}")
+    return attempt
+
+
 class Store:
     def __init__(self, path):
         if path != ":memory:":
@@ -71,19 +84,19 @@ class Store:
 
     def _write(self, sql, *params, changes_list=False):
         with self._lock:
-            count = self._db.execute(sql, params).rowcount
+            self._db.execute(sql, params)
             self.version += changes_list
-            return count
 
     def _write_many(self, sql, rows):
         with self._lock:
             self._db.execute("BEGIN")
             try:
                 self._db.executemany(sql, rows)
+                self._db.execute("COMMIT")
             except BaseException:
-                self._db.execute("ROLLBACK")
+                if self._db.in_transaction:  # a full disk has ended it already
+                    self._db.execute("ROLLBACK")
                 raise
-            self._db.execute("COMMIT")
 
     # Small named values
 
@@ -93,6 +106,11 @@ class Store:
 
     def set_state(self, name, value, changes_list=True):
         self._write("INSERT OR REPLACE INTO state VALUES (?, ?)", name, json.dumps(value), changes_list=changes_list)
+
+    @_if_possible
+    def note_state(self, name, value):
+        """For what the list remembers while it is made; it does not change the list."""
+        self.set_state(name, value, changes_list=False)
 
     def settings(self):
         saved = self.state("settings")
@@ -143,6 +161,7 @@ class Store:
         rows = self._rows("SELECT place, post FROM shown WHERE id = ?", pid)
         return dict(json.loads(rows[0][1]), place=rows[0][0]) if rows else None
 
+    @_if_possible
     def save_shown(self, places, now=None):
         """Remember the listed posts, given as [(place, post)]."""
         now = now or time.time()
@@ -151,6 +170,7 @@ class Store:
 
     # What the reader did
 
+    @_if_possible
     def mark(self, pid, how, now=None):
         """Record a post as "open", "skip", or "link" (opened by its link, never listed). The first mark wins."""
         self._write("INSERT OR IGNORE INTO reads VALUES (?, ?, ?)", pid, now or time.time(), how, changes_list=True)
@@ -177,6 +197,7 @@ class Store:
         rows = self._rows("SELECT at, thread FROM threads WHERE id = ?", pid)
         return (rows[0][0], json.loads(rows[0][1])) if rows else None
 
+    @_if_possible
     def save_thread(self, pid, thread, now=None):
         self._write("INSERT OR REPLACE INTO threads VALUES (?, ?, ?)", pid, now or time.time(), json.dumps(thread))
 
@@ -185,6 +206,7 @@ class Store:
         rows = self._rows("SELECT at, article FROM articles WHERE url = ?", url)
         return (rows[0][0], json.loads(rows[0][1])) if rows else None
 
+    @_if_possible
     def save_article(self, url, article, now=None):
         self._write("INSERT OR REPLACE INTO articles VALUES (?, ?, ?)", url, now or time.time(), json.dumps(article), changes_list=True)
 

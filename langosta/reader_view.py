@@ -53,15 +53,25 @@ def extract(page, url):
         return None
     paragraphs = paragraphs[:MAX_PARAGRAPHS]
     title = next((inside for _, inside, _ in _blocks(page, "title")), "")
+    site = meta.get("og:site_name", "")
     return view(
         url,
-        site=meta.get("og:site_name", ""),
-        title=meta.get("og:title") or text(title),
+        site=site.split(" | ")[0],
+        title=_without_site(meta.get("og:title") or text(title), site),
         byline=meta.get("author", ""),
         image=meta.get("og:image", ""),
         dek=meta.get("og:description", ""),
         paragraphs=[markup for markup, _ in paragraphs],
         words=sum(len(plain.split()) for _, plain in paragraphs))
+
+
+def _without_site(title, site):
+    """The title without the site's own name at its end, as in "Bridge opens | The Harbor Post"."""
+    for dash in (" | ", " \u2013 ", " \u2014 ", " - "):
+        own, _, end = title.rpartition(dash)
+        if own and len(end) > 2 and end.lower() in site.lower():
+            return own
+    return title
 
 
 def view(url, title, paragraphs, words, site="", byline="", image="", dek=""):
@@ -90,7 +100,7 @@ def _meta_tags(page):
     """{name or property: content}, the first of each."""
     found = {}
     for tag in re.findall(r"<meta\b([^<>]*)>", page, re.I):
-        attributes = {name.lower(): double or single for name, double, single in re.findall(r"([\w:-]+)\s*=\s*(?:\"([^\"]*)\"|'([^']*)')", tag)}
+        attributes = {name.lower(): double or single for name, double, single in re.findall(r"(?<![\w:-])([\w:-]+)\s*=\s*(?:\"([^\"]*)\"|'([^']*)')", tag)}
         name = (attributes.get("property") or attributes.get("name") or "").lower()
         if name and attributes.get("content"):
             found.setdefault(name, html.unescape(attributes["content"]).strip())

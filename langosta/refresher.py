@@ -11,7 +11,8 @@ from .store import DAY
 HOUR = 3600
 REFRESH_EVERY = 2 * HOUR
 REFRESH_ON_VISIT = HOUR / 2  # a visit with free places asks for fresh posts after this
-RETRY_AFTER = 5 * 60
+RETRY_AFTER = 5 * 60  # doubles with each failure, up to REFRESH_EVERY
+MAX_RUN = HOUR  # a fetch that takes longer hangs
 CHECK_EVERY = 30
 STALE_AFTER = 3 * REFRESH_EVERY
 COPY_AGE = LEAD_HOURS * HOUR  # a saved copy is renewed after this
@@ -30,12 +31,18 @@ class Refresher:
         self.last_error = ""
         self.is_refused = False  # the last fetch failed, and Reddit was the cause
         self._failed_at = 0
+        self._failed_runs = 0  # in a row
+        self._started_at = 0
         self._wanted = False
         self._running = threading.Lock()
 
     @property
     def is_running(self):
         return self._running.locked()
+
+    @property
+    def hangs(self):
+        return self.is_running and not 0 <= self.clock() - self._started_at < MAX_RUN
 
     def pool_age(self):
         pool = self.store.pool()
@@ -45,10 +52,11 @@ class Refresher:
         """Whether to fetch now. A list with no free place needs no fresh posts."""
         if self._wanted:
             return True
-        if self.clock() - self._failed_at < RETRY_AFTER:
+        # A time in the future comes from a clock that was wrong, and counts for nothing.
+        if 0 <= self.clock() - self._failed_at < min(RETRY_AFTER * 2 ** max(0, self._failed_runs - 1), REFRESH_EVERY):
             return False
         age = self.pool_age()
-        return age is None or (age > after and self.feed.current().free_places > 0)
+        return age is None or age < 0 or (age > after and self.feed.current().free_places > 0)
 
     def ask(self):
         """Fetch at the next check: the reader changed what the list is made of."""
@@ -56,12 +64,16 @@ class Refresher:
         self._note_success()
 
     def _note_success(self):
-        self.last_error, self.is_refused = "", False
+        self.last_error, self.is_refused, self._failed_runs = "", False, 0
 
     def _note_failure(self, error):
         self.last_error = str(error) or error.__class__.__name__
         self.is_refused = isinstance(error, Refused)
-        self._failed_at = 0 if isinstance(error, RedlibDown) else self.clock()
+        if isinstance(error, RedlibDown):
+            self._failed_at = 0
+        else:
+            self._failed_at = self.clock()
+            self._failed_runs = min(self._failed_runs + 1, 10)
 
     def on_visit(self):
         if self.is_due(REFRESH_ON_VISIT):
@@ -82,6 +94,7 @@ class Refresher:
             time.sleep(CHECK_EVERY)
 
     def _run(self):
+        self._started_at = self.clock()
         try:
             self.refresh()
             self._note_success()

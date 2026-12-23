@@ -1,11 +1,16 @@
 """The parts that need no server: parsing, ranking, stories, settings, storage."""
+import contextlib
+import functools
 import json
+import socket
 import tempfile
+import threading
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
-from langosta import parse, posts, ranking, reader_view, redlib, speech, stories
+from langosta import parse, posts, ranking, reader_view, redlib, speech, stories, web_client
 from langosta.settings import STARTER, Settings, SettingsError, Topic
 from langosta.store import Habits, Store
 
@@ -41,6 +46,15 @@ class Parsing(unittest.TestCase):
         dirty = '<p onclick="x()">Hi <script>bad()</script><a href="javascript:x">y</a><img src="//evil/x.png"><a href="/r/a?b=1&amp;c=2">z</a></p>'
         self.assertEqual(parse.clean(dirty), '<p>Hi <a>y</a><a href="/r/a?b=1&amp;c=2">z</a></p>')
 
+    def test_a_word_in_place_of_a_picture_is_no_picture(self):
+        page = '<div class="post" id="a1"><h2 class="post_title"><a href="/r/x/comments/a1/t/">T</a></h2><a class="post_media_image short"><img src="image"/></a><div class="post_footer"></div>'
+        self.assertEqual(parse.listing(page)[0]["image"], "")
+
+    def test_article_title_without_the_site(self):
+        for title, site, wanted in (("Bridge opens | The Harbor Post", "The Harbor Post | HPOST.com", "Bridge opens"), ("Bridge opens - at last", "Harbor Post", "Bridge opens - at last"),
+                                    ("Bridge opens \u2013 BBC News", "BBC News", "Bridge opens"), ("Bridge opens", "", "Bridge opens")):
+            self.assertEqual(reader_view._without_site(title, site), wanted)
+
     def test_article(self):
         prose = "<p>" + "Plain words about the harbor and its new bridge. " * 4 + "</p>"
         page = f'<meta property="og:title" content="A &amp; B"><meta property="og:image" content="/p.jpg"><nav><p>{"menu " * 40}</p></nav><article>{prose * 3}<p>Subscribe to our newsletter today and never miss a story again.</p></article>'
@@ -55,6 +69,8 @@ class Parsing(unittest.TestCase):
         started = time.perf_counter()
         for piece in ("<form ", "<!-- ", "<form>", "<p>", "<p ", "<article>", "<", "<meta ", "<title>", '<meta content="'):
             reader_view.extract(piece * 100_000, "https://example.com")
+        reader_view.extract("<meta " + "a" * 1_000_000 + ">", "https://example.com")
+        reader_view._without_site(" - " * 100_000, "Harbor Post")
         self.assertLess(time.perf_counter() - started, 10)
 
     def test_broken_links_are_dropped(self):
@@ -193,7 +209,64 @@ class SettingsChanges(unittest.TestCase):
         self.assertEqual((gone.follows("golang"), gone.is_off("golang")), (False, False))
 
 
+class Web(unittest.TestCase):
+    def serve(self, *pieces, pause=0.0):
+        """The address of a server that sends these bytes one after the other, once."""
+        listener = socket.create_server(("127.0.0.1", 0))
+        self.addCleanup(listener.close)
+
+        def answer():
+            with contextlib.suppress(OSError), listener.accept()[0] as client:
+                client.recv(65536)
+                for piece in pieces:
+                    client.sendall(piece)
+                    time.sleep(pause)
+        threading.Thread(target=answer, daemon=True).start()
+        patch = mock.patch.object(web_client, "_connect_public", socket.create_connection)
+        patch.start()
+        self.addCleanup(patch.stop)
+        return f"http://127.0.0.1:{listener.getsockname()[1]}/"
+
+    def test_a_site_that_drips_its_headers_is_cut_off(self):
+        url = self.serve(b"HTTP/1.0 200 OK\r\nX-Slow: ", *[b"a"] * 100, pause=0.05)
+        started = time.monotonic()
+        with self.assertRaises(Exception):
+            with web_client.time_limit(0.3), web_client.public_opener().open(url, timeout=5) as response:
+                web_client.read_text(response)
+        self.assertLess(time.monotonic() - started, 2)
+
+    def test_a_refusal_that_drips_or_breaks_off(self):
+        head = b"HTTP/1.1 403 Forbidden\r\nTransfer-Encoding: chunked\r\n\r\n"
+        for pieces in ((head, *[b"0"] * 100), (head + b"ff\r\nJust",)):
+            url = self.serve(*pieces, pause=0.05)
+            started = time.monotonic()
+            with mock.patch.object(web_client, "time_limit", functools.partial(web_client.time_limit, 0.3)), self.assertRaises(web_client.SiteRefused) as raised:
+                web_client.get_public(url)
+            self.assertEqual(raised.exception.code, 403)
+            self.assertLess(time.monotonic() - started, 2)
+
+    def test_older_encodings(self):
+        word = "Informaci\u00f3n"
+        for head, page in ((b"Content-Type: text/html; charset=ISO-8859-1", word.encode("latin-1")), (b"Content-Type: text/html", b"<meta charset='windows-1252'>" + word.encode("cp1252")),
+                           (b"Content-Type: text/html", word.encode()), (b"Content-Type: text/html; charset=punycode", word.encode()), (b"Content-Type: text/html; charset=iso-8859-12", word.encode())):
+            url = self.serve(b"HTTP/1.0 200 OK\r\n" + head + b"\r\n\r\n" + page)
+            self.assertIn(word, web_client.get_public(url)[0])
+
+
 class Storage(unittest.TestCase):
+    def test_a_full_disk_does_not_stop_the_reader(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch("langosta.store.log"):
+            store = Store(folder + "/x.db")
+            pages = store._db.execute("PRAGMA page_count").fetchone()[0]
+            store._db.execute(f"PRAGMA max_page_count = {pages}")
+            store.save_thread("a1", {"post": "x" * 100_000})
+            store.save_shown([("tech", {"id": str(n), "text": "x" * 1000}) for n in range(100)])
+            self.assertEqual((store.thread("a1"), store.shown_since(0)), (None, {}))
+            store._db.execute(f"PRAGMA max_page_count = {pages + 1000}")
+            store.save_thread("a1", {"post": "x"})
+            self.assertIsNotNone(store.thread("a1"))
+            store._db.close()
+
     def test_everything_survives_a_restart(self):
         with tempfile.TemporaryDirectory() as folder:
             path = str(Path(folder) / "data" / "langosta.db")

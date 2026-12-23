@@ -14,8 +14,8 @@ then you are done. It runs on your own machine, with no account, no ads and no t
   A small sub can win over a loud one. A place stays empty when nothing stands out.
 - **The article and the comments, side by side.** No tabs. Or stacked, if you like that better.
 - **The same news once.** When several subs talk about one story, their comments share one page.
-- **Articles read aloud**, by a voice that runs on your machine too.
-- **Yours.** Topics, subs, hidden words and how picky the list is. Everything stays in one folder.
+- **Articles read aloud**, if you add the optional voice. It runs on your machine too.
+- **Yours.** Topics, subs, hidden words and how picky the list is. Everything stays on your machine.
 
 <picture>
   <source srcset="https://langosta.online/shots/post-dark.png" media="(prefers-color-scheme: dark)">
@@ -72,7 +72,6 @@ The rest is set in a file named `.env` beside `compose.yaml`, one `NAME=value` a
 | `TZ` | Your time zone, for example `Europe/Madrid`. |
 | `LISTEN_ON` | `127.0.0.1` lets only this computer open Langosta. Without it, every device on your network can. |
 | `SITE_NAME` | The name at the top of the page. |
-| `REDDIT_SESSION_FILE` | Where the Reddit session is kept for redlib. The compose file sets it. |
 | `ALLOWED_HOSTS` | Names you open Langosta by, separated by commas, such as `reddit.example.org`. Addresses, `localhost`, and names under `.local`, `.lan`, `.home`, `.internal` or `.ts.net` always work. |
 | `KOKORO_URL` | A [Kokoro](https://github.com/remsky/Kokoro-FastAPI) server that reads articles aloud. |
 | `USE_REMOVEPAYWALL` | `on` asks removepaywall.co for an article its site refuses. It sends that article's address to them. |

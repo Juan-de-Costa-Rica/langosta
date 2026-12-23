@@ -3,6 +3,7 @@
 import { el, topics } from "./dom.js";
 import { post } from "./requests.js";
 import { celebrate, savedReload } from "./settings-toast.js";
+import { local } from "./storage.js";
 
 /** A row of choices: [[value, label, hint]]. */
 export function segmented(choices, now, on) {
@@ -46,8 +47,8 @@ export function backupControl() {
 export function readSwitch() {
   const box = el("div");
   const draw = () => box.replaceChildren(segmented([["grey", "Gray in place"], ["move", "Move to Already read"]],
-    localStorage.getItem("readStyle") || "grey", (style) => {
-      localStorage.setItem("readStyle", style);
+    local.getItem("readStyle") || "grey", (style) => {
+      local.setItem("readStyle", style);
       draw();
       celebrate();
     }));
@@ -86,17 +87,17 @@ export function themePicker() {
     el("i", { class: "tp-bar tp-big" }), el("i", { class: "tp-rule" }), ...lines());
   const pick = (key) => {
     if (key) {
-      localStorage.setItem("theme", key);
+      local.setItem("theme", key);
       document.documentElement.dataset.theme = key;
     } else {
-      localStorage.removeItem("theme");
+      local.removeItem("theme");
       delete document.documentElement.dataset.theme;
     }
     draw();
     celebrate();
   };
   const draw = () => box.replaceChildren(...tiles(
-    choices.map(([key, title, help]) => ({ key, title, help, sketch: sketch(key) })), localStorage.getItem("theme") || "", pick));
+    choices.map(([key, title, help]) => ({ key, title, help, sketch: sketch(key) })), local.getItem("theme") || "", pick));
   draw();
   return box;
 }

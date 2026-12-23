@@ -13,6 +13,7 @@ MAX_TOPICS = 12
 MAX_HIDDEN_WORDS = 100
 CHOICES = ("per_sub", "popular", "bar", "mix", "top", "refill", "adult", "hidden_words")
 SUB_NAME = re.compile(r"[A-Za-z0-9_]{2,21}")
+NOT_SUBS = ("all", "popular", "home")  # Reddit's own mixes, whose posts belong to other subs
 
 
 class SettingsError(ValueError):
@@ -58,7 +59,7 @@ class Settings:
         except (KeyError, TypeError, AttributeError):
             raise SettingsError("This is not a Langosta backup.") from None
         names = [sub.lower() for sub in subs]
-        if not all(SUB_NAME.fullmatch(name) for name in names) or len(set(names)) < len(names):
+        if not all(SUB_NAME.fullmatch(name) and name not in NOT_SUBS for name in names) or len(set(names)) < len(names):
             raise SettingsError("This backup names a sub twice, or one that cannot exist.")
         if not all(re.fullmatch(r"\w{1,20}", t.key) and re.fullmatch(r"#[0-9a-fA-F]{3,6}", t.color) for t in blank.topics):
             raise SettingsError("This is not a Langosta backup.")

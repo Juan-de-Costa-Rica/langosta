@@ -3,6 +3,7 @@
 import { chip, data, el, mastMark, setTabIcon, topicOf, topics, until } from "./dom.js";
 import { postRow } from "./list-row.js";
 import { sessionPart, wantsSession } from "./session.js";
+import { local } from "./storage.js";
 
 const RELOAD_LOADING_MS = 5000;
 const RELOAD_ERROR_MS = 30000;
@@ -41,7 +42,7 @@ function redraw(fresh) {
 let drawnGray = true;
 const countIn = (section) => section.querySelector(".sec-label .muted");
 /** Read posts stay gray in their place, or move to a shelf at the bottom (Settings). */
-const isGray = () => localStorage.getItem("readStyle") !== "move";
+const isGray = () => local.getItem("readStyle") !== "move";
 
 function draw() {
   const wrap = el("main", { class: "home-wrap" });

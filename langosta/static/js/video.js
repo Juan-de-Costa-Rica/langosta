@@ -33,6 +33,17 @@ export function videoPlayer(post, { className = "", play = false } = {}) {
   return box;
 }
 
+/** Pause what plays inside `box`, before it goes out of sight. */
+export function pausePlayers(box = document) {
+  box.querySelectorAll("video").forEach((video) => video.pause());
+  // A YouTube frame takes no orders. A new one without autoplay waits for a click, and adds no step to the history.
+  box.querySelectorAll(".yt-box iframe").forEach((frame) => {
+    const fresh = frame.cloneNode();
+    fresh.src = frame.src.replace("autoplay=1", "autoplay=0");
+    frame.replaceWith(fresh);
+  });
+}
+
 /** Stop every player inside `box` and let go of what they buffered. */
 export function closePlayers(box) {
   box.querySelectorAll("video").forEach(closePlayer);

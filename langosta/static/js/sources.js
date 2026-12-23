@@ -4,6 +4,7 @@ import { data, el, pictureStyle } from "./dom.js";
 import { articleView, copyNote, readTime } from "./article.js";
 import { lightbox } from "./lightbox.js";
 import { listenChip } from "./listen-controls.js";
+import { pausePlayers } from "./video.js";
 import { youtubeCard, youtubeOf } from "./youtube.js";
 
 const siteOf = (link) => (link.match(/^https?:\/\/(?:www\.)?([^/]+)/) || [])[1];
@@ -118,6 +119,9 @@ export function setFolded(section, folded, onFold) {
   section.classList.toggle("folded", folded);
   const button = section.querySelector(".fold-btn");
   if (button) button.textContent = folded ? "Show ▾" : "Fold ▴";
-  if (folded) section.scrollIntoView({ block: "nearest" });
+  if (folded) {
+    pausePlayers(section);
+    section.scrollIntoView({ block: "nearest" });
+  }
   onFold();
 }

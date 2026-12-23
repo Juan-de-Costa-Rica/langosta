@@ -1,6 +1,7 @@
 // The "Saved" toast on Settings, also after a change that reloads the page.
 
 import { el } from "./dom.js";
+import { session } from "./storage.js";
 
 export function celebrate(word = "Saved") {
   document.querySelector(".set-toast")?.remove();
@@ -16,13 +17,13 @@ export function celebrate(word = "Saved") {
 }
 
 export function savedReload(word) {
-  sessionStorage.setItem("saved", word);
+  session.setItem("saved", word);
   location.reload();
 }
 
 export function celebratePending() {
-  const word = sessionStorage.getItem("saved");
+  const word = session.getItem("saved");
   if (!word) return;
-  sessionStorage.removeItem("saved");
+  session.removeItem("saved");
   setTimeout(() => celebrate(word), 150);
 }

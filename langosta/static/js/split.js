@@ -3,6 +3,8 @@
 
 import { data, el } from "./dom.js";
 import { sideIcon, stackIcon } from "./icons.js";
+import { local } from "./storage.js";
+import { pausePlayers } from "./video.js";
 
 const MIN = 0.2;
 const MAX = 0.8;
@@ -17,10 +19,10 @@ export function createSplit(page) {
   const hasSource = (post.kind === "article" && !knownBad) || post.kind === "image";
   const sourceName = post.kind === "article" ? "Article" : "Picture";
   const narrow = window.matchMedia("(max-width: 900px)");
-  const wantsStack = () => !narrow.matches && localStorage.getItem("layout") === "stack";
+  const wantsStack = () => !narrow.matches && local.getItem("layout") === "stack";
   const storySources = Boolean(data.story && data.story.length);
   const state = {
-    ratio: clamp(Number(localStorage.getItem("split")) || 0.5),
+    ratio: clamp(Number(local.getItem("split")) || 0.5),
     stacked: wantsStack(),
     open: hasSource && !narrow.matches && !wantsStack(),
     hasSource,
@@ -41,10 +43,10 @@ export function createSplit(page) {
   function needSource() {
     if (!state.hasSource && storySources) split.pickSource();
   }
-  const save = () => localStorage.setItem("split", state.ratio.toFixed(3));
+  const save = () => local.setItem("split", state.ratio.toFixed(3));
   function setStacked(value) {
     state.stacked = value;
-    localStorage.setItem("layout", value ? "stack" : "split");
+    local.setItem("layout", value ? "stack" : "split");
   }
   function setOpen(value) {
     state.open = value;
@@ -64,6 +66,8 @@ export function createSplit(page) {
     buttons.replaceChildren(
       layoutButton("Side by side", "drag the divider, or press [ and ], to set the widths", false, sideIcon()),
       layoutButton("Stacked", `${sourceName.toLowerCase()} on top, comments below`, true, stackIcon()));
+    // The pane and the stacked copy each have their own players; one of the two is out of sight now.
+    if (animate) (open ? page.talk.querySelectorAll(".inline-src") : [page.source]).forEach((hidden) => pausePlayers(hidden));
     split.onApply();
   }
 
