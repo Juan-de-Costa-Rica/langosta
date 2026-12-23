@@ -1,0 +1,179 @@
+"""What the reader chooses: topics, their subs, and how picky the list is."""
+import dataclasses
+import re
+import secrets
+from dataclasses import dataclass
+
+BARS = {"loose": 5, "normal": 10, "strict": 15}  # the rank a post needs to take a free place
+MIXES = ("post", "mine", "all")  # whose posts about the same news join a post's page
+TOPS = ("both", "big", "off")  # what leads the list
+COLORS = ("#2563eb", "#d97706", "#7c3aed", "#e11d48", "#16a34a", "#0d9488", "#db2777", "#0891b2", "#65a30d", "#9333ea",
+          "#ca8a04", "#475569")
+MAX_TOPICS = 12
+MAX_HIDDEN_WORDS = 100
+CHOICES = ("per_sub", "popular", "bar", "mix", "top", "refill", "adult", "hidden_words")
+SUB_NAME = re.compile(r"[A-Za-z0-9_]{2,21}")
+
+
+class SettingsError(ValueError):
+    """A change that cannot be saved; the message is for the reader."""
+
+
+@dataclass(frozen=True)
+class Topic:
+    key: str
+    name: str
+    color: str
+    subs: tuple = ()
+    slots: int | None = None  # None: the list learns how many places it deserves
+
+
+@dataclass(frozen=True)
+class Settings:
+    topics: tuple = ()
+    off: frozenset = frozenset()  # lower-case names of subs that are paused
+    per_sub: int = 2
+    popular: int = 3
+    bar: str = "normal"
+    mix: str = "all"
+    top: str = "both"
+    refill: bool = False  # True: a read post gives its place away at once, so the list never ends
+    adult: bool = False
+    hidden_words: tuple = ()
+
+    @classmethod
+    def from_dict(cls, data):
+        topics = tuple(Topic(t["key"], t["name"], t["color"], tuple(t["subs"]), t.get("slots")) for t in data["topics"])
+        choices = {name: data[name] for name in CHOICES if name in data}
+        choices["hidden_words"] = tuple(choices.get("hidden_words", ()))
+        return cls(topics=topics, off=frozenset(data.get("off", ())), **choices)
+
+    @classmethod
+    def from_backup(cls, data):
+        """Settings from a backup file, checked like an edit. Raises SettingsError."""
+        try:
+            subs = [str(sub) for topic in data["topics"] for sub in topic["subs"]]
+            blank = cls(topics=tuple(Topic(str(t["key"]), "", str(t["color"]), ()) for t in data["topics"]))
+            off = frozenset(str(sub).lower() for sub in data.get("off", ()))
+        except (KeyError, TypeError, AttributeError):
+            raise SettingsError("This is not a Langosta backup.") from None
+        names = [sub.lower() for sub in subs]
+        if not all(SUB_NAME.fullmatch(name) for name in names) or len(set(names)) < len(names):
+            raise SettingsError("This backup names a sub twice, or one that cannot exist.")
+        if not all(re.fullmatch(r"\w{1,20}", t.key) and re.fullmatch(r"#[0-9a-fA-F]{3,6}", t.color) for t in blank.topics):
+            raise SettingsError("This is not a Langosta backup.")
+        return dataclasses.replace(blank._changed(data), off=off & set(names))
+
+    def to_dict(self):
+        return dict(dataclasses.asdict(self), off=sorted(self.off))
+
+    @property
+    def subs(self):
+        return [sub for topic in self.topics for sub in topic.subs]
+
+    @property
+    def active_subs(self):
+        return [sub for sub in self.subs if not self.is_off(sub)]
+
+    def follows(self, sub):
+        return self.topic_of(sub) != ""
+
+    def topic_of(self, sub):
+        """The key of the topic that holds `sub`, or ""."""
+        name = sub.lower()
+        return next((t.key for t in self.topics if any(name == s.lower() for s in t.subs)), "")
+
+    def is_off(self, sub):
+        return sub.lower() in self.off
+
+    def hides(self, post):
+        """Whether the reader keeps this post off the list."""
+        return self.is_off(post["sub"]) or bool(post.get("nsfw") and not self.adult) or self._has_hidden_word(post.get("title", ""))
+
+    def _has_hidden_word(self, title):
+        return any(re.search(rf"(?<!\w){re.escape(word)}(?!\w)", title, re.I) for word in self.hidden_words)
+
+    def with_sub(self, sub, topic_key):
+        topics = tuple(dataclasses.replace(t, subs=(*t.subs, sub)) if t.key == topic_key else t for t in self.topics)
+        return dataclasses.replace(self, topics=topics)
+
+    def without_sub(self, sub):
+        name = sub.lower()
+        topics = tuple(dataclasses.replace(t, subs=tuple(s for s in t.subs if s.lower() != name)) for t in self.topics)
+        return dataclasses.replace(self, topics=topics, off=self.off - {name})
+
+    def with_off(self, sub, off):
+        name = {sub.lower()}
+        return dataclasses.replace(self, off=self.off | name if off else self.off - name)
+
+    def edited(self, data):
+        """These settings with the changes in `data`; what it does not name stays. Raises SettingsError."""
+        changed = self._changed({"topics": [dataclasses.asdict(t) for t in self.topics], **data})
+        if sorted(s.lower() for s in self.subs) != sorted(s.lower() for s in changed.subs):
+            raise SettingsError("Your subs changed in another tab. Reload the page and try again.")
+        return changed
+
+    def _changed(self, data):
+        return dataclasses.replace(
+            self, topics=self._edited_topics(data.get("topics") or []),
+            per_sub=_number(data.get("per_sub", self.per_sub), 1, 5, "Posts per sub"),
+            popular=_number(data.get("popular", self.popular), 0, 10, "Posts from Popular"),
+            bar=_choice(data.get("bar", self.bar), BARS, "pickiness"),
+            mix=_choice(data.get("mix", self.mix), MIXES, "way to combine posts"),
+            top=_choice(data.get("top", self.top), TOPS, "kind of top stories"),
+            refill=bool(data.get("refill", self.refill)),
+            adult=bool(data.get("adult", self.adult)),
+            hidden_words=_words(data.get("hidden_words", self.hidden_words)))
+
+    def _edited_topics(self, rows):
+        if not 1 <= len(rows) <= MAX_TOPICS:
+            raise SettingsError(f"Keep between 1 and {MAX_TOPICS} topics.")
+        known = {t.key: t for t in self.topics}
+        topics = []
+        for row in rows:
+            name = str(row.get("name", "")).strip()[:30]
+            if not name:
+                raise SettingsError("Every topic needs a name.")
+            old = known.pop(row.get("key"), None)
+            topics.append(Topic(
+                key=old.key if old else "t" + secrets.token_hex(3),
+                name=name,
+                color=old.color if old else COLORS[len(topics) % len(COLORS)],
+                subs=tuple(str(s) for s in row.get("subs") or ()),
+                slots=None if row.get("slots") is None else _number(row["slots"], 0, 15, "Places per topic")))
+        return tuple(topics)
+
+
+def _number(value, low, high, name):
+    try:
+        number = int(value)
+    except (TypeError, ValueError):
+        raise SettingsError(f"{name} must be a number.") from None
+    if not low <= number <= high:
+        raise SettingsError(f"{name} go from {low} to {high}.")
+    return number
+
+
+def _words(values):
+    """Hidden words as typed, without blanks and repeats."""
+    if not isinstance(values, (list, tuple)):
+        raise SettingsError("Hidden words must be a list.")
+    words = {word.lower(): word for word in (" ".join(str(value).split())[:60] for value in values) if word}
+    if len(words) > MAX_HIDDEN_WORDS:
+        raise SettingsError(f"Keep at most {MAX_HIDDEN_WORDS} hidden words.")
+    return tuple(words.values())
+
+
+def _choice(value, allowed, name):
+    if value not in allowed:
+        raise SettingsError(f"There is no such {name}.")
+    return value
+
+
+STARTER = Settings(topics=(
+    Topic("tech", "Technology", COLORS[0], ("technology", "programming", "gadgets", "selfhosted", "linux")),
+    Topic("science", "Science", COLORS[2], ("science", "askscience", "space", "dataisbeautiful")),
+    Topic("news", "News", COLORS[3], ("news", "worldnews", "geopolitics", "OutOfTheLoop")),
+    Topic("money", "Money", COLORS[1], ("Economics", "personalfinance", "stocks")),
+    Topic("culture", "Culture", COLORS[4], ("books", "movies", "Music", "history")),
+))

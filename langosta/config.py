@@ -1,0 +1,28 @@
+"""What the environment sets. Everything a reader changes lives on the Settings page."""
+import os
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Config:
+    redlib_url: str = "http://redlib:8080"
+    data_dir: str = "/data"
+    port: int = 8080
+    name: str = "Langosta"
+    allowed_hosts: tuple = ()  # more names this server may be reached by, see server.py
+    session_file: str = ""  # where redlib finds its Reddit login; empty: it is set up by hand
+    kokoro_url: str = ""  # empty: no read-aloud
+    use_removepaywall: bool = False  # sends the address of a refused article to removepaywall.co
+
+    @classmethod
+    def from_env(cls, env=os.environ):
+        return cls(
+            redlib_url=env.get("REDLIB_URL", cls.redlib_url).rstrip("/"),
+            data_dir=env.get("DATA_DIR", cls.data_dir),
+            port=int(env.get("PORT", cls.port)),
+            name=env.get("SITE_NAME") or cls.name,
+            allowed_hosts=tuple(host.strip().lower() for host in env.get("ALLOWED_HOSTS", "").split(",") if host.strip()),
+            session_file=env.get("REDDIT_SESSION_FILE", cls.session_file),
+            kokoro_url=env.get("KOKORO_URL", cls.kokoro_url).rstrip("/"),
+            use_removepaywall=env.get("USE_REMOVEPAYWALL", "").lower() in ("1", "on", "true", "yes"),
+        )

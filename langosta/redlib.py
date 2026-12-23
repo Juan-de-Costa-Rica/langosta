@@ -1,0 +1,203 @@
+"""Reddit, read through a redlib server."""
+import re
+import threading
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+
+from . import parse
+from .log import log
+from .stories import page_key
+from .web_client import HEADERS, read_text, request
+
+# Adult posts open from their own link, and videos come with their stream.
+SHOW_ADULT = "show_nsfw=on"
+PREFERENCES = f"{SHOW_ADULT}; use_hls=on"
+PAGES = 3  # listing pages read per topic
+PAUSE = 2.0  # seconds between background requests, so Reddit sees a calm reader
+MIN_POSTS = 5  # fewer than this, with some subs refused, is no list
+MAX_FAILURES = 3  # posts in a row that did not load before it counts as trouble
+SHARE_LINK = re.compile(r"/r/[A-Za-z0-9_-]+/s/[A-Za-z0-9]+")
+MEDIA_PATHS = ("/img/", "/preview/", "/thumb/", "/emoji/", "/packaged/", "/vid/", "/hls/", "/static/marketplace-assets/")
+
+# redlib names the sub when its rules are the cause: "r/x is gated and only available with a Reddit session".
+CLOSED_SUB = re.compile(r"r/\w+ (is|has been) ")
+
+# redlib's other titles when the post or its sub is the cause, and what to tell the reader.
+UNAVAILABLE = (
+    ("Reddit error 404", "Reddit has no post at this address."),
+    ("Reddit error 403", "Reddit does not show this post: its sub is private, for members only, or behind a warning gate."),
+    ("click the button below", "Reddit has put a warning gate on this sub, so its posts do not open here."),
+)
+
+
+class RedditError(RuntimeError):
+    """Reddit or redlib did not answer as hoped; the message is for the reader."""
+
+
+class RedlibDown(RedditError):
+    """Redlib itself did not answer: it is off, still starting or stuck."""
+
+
+class Refused(RedditError):
+    """Redlib answered that Reddit gave it nothing. A login may help."""
+
+
+class PostUnavailable(RedditError):
+    """This one post cannot be read, while Reddit itself works."""
+
+
+def post_id(link):
+    """The id of the post that a Reddit link or path points to, or ""."""
+    link = link.strip()
+    if not re.match(r"[a-z]+://", link) and not link.startswith("/"):
+        link = "https://" + link
+    parts = urllib.parse.urlsplit(link)
+    match = re.match(r"(?:/(?:r|u|user)/[A-Za-z0-9_-]+)?/(?:comments|gallery)/([a-z0-9]+)", parts.path)
+    if match:
+        return match.group(1)
+    match = re.fullmatch(r"/([a-z0-9]{5,10})/?", parts.path)
+    # Inside comments redlib writes redd.it links as "/<id>". Such an id needs a digit: "/search" is no post.
+    if match and ((parts.hostname or "").endswith("redd.it") or (not parts.hostname and re.search(r"\d", parts.path))):
+        return match.group(1)
+    return ""
+
+
+class Redlib:
+    def __init__(self, url, pause=PAUSE):
+        self.url = url
+        self.pause = pause
+        self.failures = 0  # posts in a row that did not load
+        self._last_refused = False
+        self._turn = threading.Lock()
+
+    @property
+    def has_trouble(self):
+        return self.failures >= MAX_FAILURES
+
+    @property
+    def refuses_posts(self):
+        return self.has_trouble and self._last_refused
+
+    def _get(self, path, timeout=30, cookie=""):
+        """A redlib page. Raises Refused with redlib's own reason, or RedlibDown."""
+        try:
+            with self.open(path, {"Cookie": cookie} if cookie else {}, timeout) as response:
+                return read_text(response)
+        except urllib.error.HTTPError as error:
+            with error:
+                title = re.search(r"<title>(?:Error: )?(.*?)</title>", read_text(error), re.S)
+            raise Refused(parse.text(title.group(1)) if title else f"redlib answered {error.code}") from None
+        except OSError as error:
+            reason = getattr(error, "reason", error)
+            raise RedlibDown(f"redlib did not answer ({reason.__class__.__name__}); it may still be starting") from error
+
+    def _get_calmly(self, path, adult=False):
+        """For background work: one request at a time, with a pause after each."""
+        with self._turn:
+            try:
+                return self._get(path, cookie=SHOW_ADULT if adult else "")
+            finally:
+                time.sleep(self.pause)
+
+    def open(self, path, headers=None, timeout=60):
+        """The open response for a redlib path; the caller closes it."""
+        return urllib.request.urlopen(request(self.url + path, headers), timeout=timeout)
+
+    def hot_posts(self, settings):
+        """(the hot posts of every followed sub, the subs that could not be read).
+
+        One listing per topic keeps loud subs from drowning quiet ones.
+        """
+        posts, missed = {}, []
+        for topic in settings.topics:
+            subs = [sub for sub in topic.subs if not settings.is_off(sub)]
+            try:
+                found = self._hot_listing(subs, settings.adult, PAGES) if subs else []
+            except Refused as error:
+                # Reddit refuses combined feeds at times, while each sub still opens.
+                log(f"{topic.name}: {error}; reading its subs one by one")
+                found, unread = self._one_by_one(subs, settings.adult)
+                missed += unread
+            for post in found:
+                posts.setdefault(post["id"], post)
+        if missed and len(posts) < MIN_POSTS:
+            raise Refused("Reddit does not show your subs")
+        if not posts and settings.active_subs:
+            raise RedditError("Your subs hold no posts")
+        return list(posts.values()), missed
+
+    def _hot_listing(self, subs, adult, pages):
+        base = "/r/" + "+".join(subs)
+        posts, query = [], ""
+        for _ in range(pages):
+            page = self._get_calmly(base + query, adult)
+            posts += parse.listing(page)
+            query = parse.next_page(page)
+            if not query:
+                break
+        return posts
+
+    def _one_by_one(self, subs, adult):
+        posts, missed = [], []
+        for sub in subs:
+            try:
+                posts += self._hot_listing([sub], adult, pages=1)
+            except Refused as error:
+                log(f"r/{sub}: {error}")
+                missed.append(sub)
+        return posts, missed
+
+    def popular_posts(self, adult=False):
+        return parse.listing(self._get_calmly("/r/popular", adult))
+
+    def find_sub(self, name):
+        """Reddit's own spelling of a sub, or "" when it has no posts to show."""
+        posts = parse.listing(self._get("/r/" + name, cookie=SHOW_ADULT))
+        return next((p["sub"] for p in posts if p["sub"].lower() == name.lower()), name) if posts else ""
+
+    def thread(self, pid, calmly=False):
+        """The post and its comments. Raises PostUnavailable or RedditError."""
+        try:
+            thread = parse.thread(self._get(f"/comments/{pid}", cookie=PREFERENCES))
+        except (RedditError, ValueError) as error:
+            if CLOSED_SUB.match(str(error)):
+                raise PostUnavailable(f"{error}.") from None
+            for words, reason in UNAVAILABLE:
+                if words in str(error):
+                    raise PostUnavailable(reason) from None
+            self.failures += 1
+            self._last_refused = isinstance(error, Refused)
+            raise error if isinstance(error, RedditError) else RedditError("redlib sent a page without a post") from error
+        finally:
+            if calmly:
+                time.sleep(self.pause)
+        self.failures = 0
+        return thread
+
+    def other_discussions(self, post, min_comments):
+        """Posts of the same page in any sub, busiest first."""
+        page = page_key(post["link"])
+        query = urllib.parse.urlencode({"q": f'url:"{page}"', "sort": "comments", "t": "week"})
+        found = [dict(other, extra=True) for other in parse.listing(self._get_calmly("/search?" + query))
+                 if other["id"] != post["id"] and page_key(other["link"]) == page
+                 and other["comments_n"] >= min_comments and not other["nsfw"]]
+        return sorted(found, key=lambda p: -p["comments_n"])
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
+def resolve_share_link(path):
+    """The id of the post behind a /r/<sub>/s/<code> link, which only Reddit knows, or ""."""
+    url = "https://www.reddit.com" + SHARE_LINK.search(path).group(0)
+    try:
+        urllib.request.build_opener(_NoRedirect()).open(urllib.request.Request(url, headers=HEADERS), timeout=15).close()
+    except urllib.error.HTTPError as answer:
+        return post_id(answer.headers.get("Location") or "") if 300 <= answer.code < 400 else ""
+    except OSError:
+        pass
+    return ""

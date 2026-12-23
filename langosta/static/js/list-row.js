@@ -1,0 +1,129 @@
+// One post in the list: title and facts, its picture, the media that opens under it, and skip.
+
+import { chip, el, pictureStyle, until } from "./dom.js";
+import { storyPalette } from "./story-colors.js";
+import { lightbox } from "./lightbox.js";
+import { closePlayers, videoPlayer } from "./video.js";
+import { youtubeOf, youtubePlayer } from "./youtube.js";
+
+/** A row says so when its post leaves the list within this many hours. */
+const LEAVING_SOON_HOURS = 3;
+
+export function postRow(post, big) {
+  const expando = el("div", { class: "expando" });
+  let thumb = "";
+  if (post.media) {
+    thumb = el("button", { class: "th" + (post.pic ? "" : " none"), title: "Show it here", style: pictureStyle(post.pic),
+      onclick: () => toggleMedia(post, row, expando) }, el("span", { class: "th-badge" }, post.video || post.poster || youtubeOf(post.link) ? "▶" : "⤢"));
+  } else if (post.pic) {
+    thumb = el("a", { class: "th", href: "/posts/" + post.id, style: pictureStyle(post.pic) });
+  }
+  const hero = big && post.pic ? heroPicture(post, () => toggleMedia(post, row, expando)) : "";
+  const classes = ["row", post.how && "read", big && "big", big && post.title.length > 120 && "long", !thumb && "no-th", hero && "has-hero"];
+  const row = el("div", { class: classes.filter(Boolean).join(" "), "data-id": post.id },
+    hero,
+    rowLink(post),
+    thumb,
+    el("button", { class: "skip", title: "Skip: drop it from the list without opening", onclick: () => skip(post, row) }, "✕"),
+    expando);
+  return row;
+}
+
+function heroPicture(post, expand) {
+  return el(post.media ? "button" : "a", { class: "hero-pic", style: pictureStyle(post.pic),
+    href: post.media ? null : "/posts/" + post.id, onclick: post.media ? expand : null, "aria-label": "Picture" });
+}
+
+/** The title and the line of facts. A story told in several threads gets a dot per sub and per other source. */
+function rowLink(post) {
+  const subs = post.also_threads ? [post.sub, ...(post.also || [])] : [post.sub];
+  const colorOf = (sub) => storyPalette[Math.max(0, subs.indexOf(sub)) % storyPalette.length];
+  const dot = (sub) => el("i", { style: `--c:${colorOf(sub)}` });
+  const sources = post.also_src || [];
+  const label = subs.length > 1
+    ? el("span", { class: "chip stackchip", title: "Comments from " + subs.map((sub) => "r/" + sub).join(", ") },
+      el("span", { class: "dots" }, ...subs.map(dot)), `${post.sub} +${subs.length - 1}`)
+    : chip(post, post.t);
+  const comments = post.also_threads
+    ? `${((Number(post.comments_n) || 0) + (post.also_n || 0)).toLocaleString()} comments`
+    : `${post.comments || 0} comments`;
+  const sourceDots = sources.length
+    ? el("span", { class: "tdots", title: "More sources: " + sources.map((source) => `${source.domain} (r/${source.sub})`).join(", ") },
+      ...sources.map((source) => dot(source.sub)))
+    : "";
+  return el("a", { class: "row-link", href: "/posts/" + post.id },
+    el("span", { class: "row-title" }, post.title, sourceDots),
+    el("span", { class: "row-meta" }, label, el("span", { title: leavesTitle(post) }, post.age.replace(" ago", "")),
+      leavesSoon(post),
+      el("span", {}, comments),
+      post.domain && !post.domain.startsWith("self.") ? el("span", {}, post.domain) : "",
+      post.flair ? el("span", { class: "pp-flair" }, post.flair) : "",
+      post.why ? el("span", { class: "why" }, post.why) : ""));
+}
+
+/** A countdown to when the post leaves the list, or a read one frees its place; "" if it does not. */
+function leavesTitle(post) {
+  if (!post.leaves) return "";
+  return (post.how ? "Frees its place in " : "Leaves the list in ") + until(post.leaves);
+}
+
+function leavesSoon(post) {
+  if (!post.leaves || new Date(post.leaves) - Date.now() > LEAVING_SOON_HOURS * 3600e3) return "";
+  return el("span", { class: "soon", title: leavesTitle(post) }, post.how ? `frees in ${until(post.leaves)}` : `${until(post.leaves)} left`);
+}
+
+async function skip(post, row) {
+  row.classList.add("leaving");
+  await fetch(`/posts/${post.id}/skip`, { method: "POST" });
+  // No reload, so the offer to turn the sub off stays put.
+  setTimeout(() => row.replaceWith(skippedLine(post)), 180);
+}
+
+/** What a skipped row becomes: a slim line that offers to turn the sub off. */
+function skippedLine(post) {
+  const line = el("div", { class: "row skipped-line" });
+  const mute = el("button", { class: "tool", onclick: async () => {
+    const response = await fetch(`/subs/${post.sub}/off`, { method: "POST" });
+    const said = response.ok ? `r/${post.sub} is off. Its posts leave the list on the next visit. ` : "Could not turn it off. ";
+    line.replaceChildren(el("span", { class: "muted" }, said), el("a", { href: "/settings" }, "Settings"));
+  } }, `Mute r/${post.sub}`);
+  const title = post.title.length > 70 ? `${post.title.slice(0, 70)}…` : post.title;
+  line.append(el("span", { class: "muted" }, `Skipped: ${title}`), post.popular ? "" : mute);
+  return line;
+}
+
+/** Open or close the post's picture, gallery or video under its row. */
+async function toggleMedia(post, row, expando) {
+  if (row.classList.toggle("open")) {
+    if (!expando.childElementCount) await loadMedia(post, row, expando);
+    row.classList.add("seen");
+  } else {
+    closePlayers(expando);
+    expando.replaceChildren();
+  }
+}
+
+async function loadMedia(post, row, expando) {
+  const page = "/posts/" + post.id;
+  expando.append(el("div", { class: "muted" }, "Loading…"));
+  try {
+    const media = await (await fetch(`${page}/media.json`)).json();
+    if (!row.classList.contains("open")) return; // closed again while it loaded
+    if (media.error) throw new Error(media.error);
+    const parts = mediaElements(post, media);
+    if (!parts.length) { location.href = page; return; }
+    expando.replaceChildren(...parts, el("a", { class: "exp-go", href: page }, `${post.comments || 0} comments →`));
+  } catch {
+    expando.replaceChildren(el("div", { class: "muted" }, "Could not load it here. "), el("a", { class: "exp-go", href: page }, "Open the post →"));
+  }
+}
+
+function mediaElements(post, media) {
+  if (media.video) return [videoPlayer(media, { play: true })];
+  let pictures = media.image ? [media.image] : [];
+  if (media.gallery && media.gallery.length) pictures = media.gallery;
+  // A YouTube post plays at once: the click on its ▶ asked for it.
+  const youtube = youtubeOf(media.link || post.link);
+  if (youtube && !pictures.length) return [youtubePlayer(youtube)];
+  return pictures.map((url) => el("img", { src: url, alt: "", onclick: () => lightbox(url) }));
+}

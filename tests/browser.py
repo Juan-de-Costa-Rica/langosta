@@ -1,0 +1,251 @@
+"""Every page drawn in headless Chromium: `python -m tests.browser [names]`.
+
+A check loads one page, lets a script from tests/probes act on it, and reads its verdict from
+<body data-probe>. SHOTS=folder also saves a picture of each page.
+"""
+import dataclasses
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import urllib.error
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, field
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from unittest import mock
+
+from langosta import articles, server
+from langosta.app import App
+from langosta.config import Config
+from langosta.store import Store
+
+from .fake_redlib import Comment, FakeRedlib, Post
+
+PROBES = Path(__file__).parent / "probes"
+SPEECH = Path(__file__).parent / "speech_1s.mp3"
+PAGE_SECONDS = 30
+HOLD_SECONDS = 14
+CHROMIUM = os.environ.get("CHROMIUM", "chromium")
+PROSE = "<p>" + "Plain words about the harbor and its new bridge. " * 12 + "</p>"
+WEB = {
+    "https://example.com/harbor-bridge": f"<title>The bridge</title><article>{PROSE * 6}</article>",
+    articles.STREAMABLE + "qa13lp": '{"files": {"mp4": {"url": "https://cdn.example/v.mp4"}}}',
+}
+
+
+@dataclass
+class Check:
+    name: str
+    path: str = "/"
+    probe: str = ""
+    want: str = ""  # text the drawn page must hold, when there is no probe
+    size: str = "1500,830"
+    storage: dict = field(default_factory=dict)
+    prepare: object = None  # called with the app and the fake redlib before the page loads
+    voice: bool = False
+    real_time: bool = False
+    budget: int = 9000  # virtual milliseconds the page may use
+    session_file: str = ""
+
+
+def link_bridge2_to(link):
+    def prepare(app, fake):
+        next(p for p in fake.posts if p.id == "bridge2").link = link
+        app.library._recent.clear()
+        app.refresher.refresh()
+    return prepare
+
+
+def youtube_post(app, fake):
+    fake.posts.append(Post("yt1", "space", "A launch", link="https://youtu.be/h77baf0FXPA?t=1m5s"))
+
+
+def text_story(app, fake):
+    for post in fake.posts:
+        if post.id == "bridge1":
+            post.link, post.body = "", "<p>I walked over it this morning.</p>"
+    app.refresher.refresh()
+
+
+def marked_comments(app, fake):
+    source = "<p>It is <a href='https://en.wikipedia.org/wiki/Tide'>written here</a>.</p>"
+    next(post for post in fake.posts if post.id == "text2").comments = [
+        Comment("<p>Why?</p>", 50, replies=[Comment(source, 12), Comment("<p>Thanks.</p>", 3)]), Comment(source, 40), Comment(source, 2), Comment("<p>" + "word " * 300 + "</p>", 30), Comment("<p>A plain one.</p>", 900)]
+    app.library._recent.clear()
+
+
+def empty_pool(app, fake):
+    app.store._write("DELETE FROM pool", changes_list=True)
+
+
+def refused_from_the_start(app, fake):
+    empty_pool(app, fake)
+    refuse(app, fake)
+
+
+def posts_refused(app, fake):
+    fake.errors["/comments/"] = (404, "Error: Reddit blocked this request (403 Forbidden)")
+    app.library._recent.clear()
+    for post in fake.posts[:3]:
+        app.library.thread(post.id)
+
+
+def no_subs(app, fake):
+    app.store.change_settings(lambda settings: dataclasses.replace(settings, off=frozenset(sub.lower() for sub in settings.subs), popular=0))
+    app.refresher.refresh()
+
+
+def refused_since_yesterday(app, fake):
+    app.store._write("UPDATE pool SET at = at - 86400", changes_list=True)
+    refuse(app, fake)
+
+
+def refuse(app, fake):
+    fake.errors["/r/"] = (404, "Error: Reddit blocked this request (403 Forbidden)")
+    app.refresher.start()
+    while app.refresher.is_running:
+        time.sleep(0.05)
+
+
+PAGES = [
+    Check("list", want='class="row-link"'),
+    Check("list on a phone", want='class="row-link"', size="390,844"),
+    Check("list in the dark", want='class="row-link"', storage={"theme": "dark"}),
+    Check("waiting for posts", want="Getting your first posts", prepare=empty_pool, budget=2000),
+    Check("first visit", want="Getting your first posts", prepare=empty_pool, budget=2000, session_file="session.txt"),
+    Check("first visit refused", want="Reddit asks for a login", prepare=refused_from_the_start, budget=2000, session_file="session.txt"),
+    Check("list gone stale", want="Add a Reddit login", prepare=refused_since_yesterday, session_file="session.txt"),
+    Check("posts refused", want="Those with a saved copy still open", prepare=posts_refused, session_file="session.txt"),
+    Check("no subs", want="None of your subs is on", prepare=no_subs),
+    Check("post", "/posts/bridge1", want='class="cm-list"'),
+    Check("post stacked", "/posts/bridge1", want='class="cm-list"', storage={"layout": "stack"}),
+    Check("post on a phone", "/posts/bridge1", want='class="cm-list"', size="390,844"),
+    Check("comment marks", "/posts/text2", "comment-marks", prepare=marked_comments),
+    Check("picture post", "/posts/picture1", want='class="big-img"'),
+    Check("settings", "/settings", want='class="tp-tile on"'),
+    Check("settings in full", "/settings", want='class="word', size="1100,3000", prepare=lambda app, fake: app.store.change_settings(
+        lambda settings: dataclasses.replace(settings, hidden_words=("playoffs", "Elon Musk")))),
+    Check("settings on a phone", "/settings", want='class="tp-tile on"', size="390,844"),
+    Check("missing post", "/posts/nothing1", want="Reddit has no post"),
+    Check("no such page", "/r/linux/", want="Open it on Reddit"),
+]
+PROBED = [
+    Check("story subs", "/posts/bridge1", "story-subs", prepare=link_bridge2_to("https://unreachable.example/bridge")),
+    Check("same page twice", "/posts/bridge1", "same-page", prepare=link_bridge2_to("https://example.com/harbor-bridge?utm_source=x"), size="800,600"),
+    Check("two layouts", "/posts/bridge1", "layouts"),
+    Check("page width", "/posts/bridge1", "page-width", storage={"layout": "stack"}),
+    Check("story clip", "/posts/bridge1", "story-clip", prepare=link_bridge2_to("https://streamable.com/qa13lp")),
+    Check("split pane", "/posts/bridge1", "split-pane", prepare=text_story),
+    Check("youtube", "/posts/yt1", "youtube", prepare=youtube_post),
+    Check("clip player", "/posts/clip1", "clip-player"),
+    Check("listen", "/posts/bridge1", "listen", voice=True, real_time=True),
+]
+
+
+class FakeKokoro(BaseHTTPRequestHandler):
+    def do_POST(self):
+        self.rfile.read(int(self.headers["Content-Length"]))
+        body = SPEECH.read_bytes()
+        self.send_response(200)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, *args):
+        pass
+
+
+def get_public(url, timeout=20):
+    if url in WEB:
+        return WEB[url], url
+    raise urllib.error.URLError(TimeoutError())
+
+
+def serve(httpd):
+    threading.Thread(target=httpd.serve_forever, args=(0.02,), daemon=True).start()
+    return f"http://127.0.0.1:{httpd.server_port}"
+
+
+def handler_for(app, check):
+    """The app's handler, which also serves the probe and sets the browser's storage first."""
+    class ProbedHandler(server.Handler):
+        def do_GET(self):
+            if self.route == "/probes/storage.js":
+                lines = [f"localStorage.setItem({key!r}, {value!r});" for key, value in check.storage.items()]
+                return self.send(200, "\n".join(lines).encode(), "text/javascript")
+            if self.route == "/probes/hold.svg":  # keeps the load event, and so the page's reading, waiting
+                time.sleep(HOLD_SECONDS)
+                return self.send(404)
+            if self.route.startswith("/probes/"):
+                return self.send(200, (PROBES / Path(self.route).name).read_bytes(), "text/javascript")
+            super().do_GET()
+
+        def send(self, status, body=b"", content_type="", **options):
+            if content_type.startswith("text/html"):
+                options["compressed"] = None
+                body = body.replace(b"<head>", b'<head><script src="/probes/storage.js"></script>')
+                if check.real_time:
+                    body = body.replace(b"</body>", b'<img src="/probes/hold.svg" hidden></body>')
+                if check.probe:
+                    tag = f'<script type="module" src="/probes/{check.probe}.js"></script></body>'
+                    body = body.replace(b"</body>", tag.encode())
+            super().send(status, body, content_type, **options)
+    return type("Handler", (ProbedHandler,), {"app": app})
+
+
+def chromium(url, check, folder, *options):
+    timing = [] if check.real_time else [f"--virtual-time-budget={check.budget}"]
+    # Animations can stall Chromium's simulated clock.
+    command = [CHROMIUM, "--headless=new", "--force-prefers-reduced-motion", "--no-sandbox", "--disable-gpu", "--no-proxy-server", "--hide-scrollbars",
+               "--autoplay-policy=no-user-gesture-required", f"--user-data-dir={folder}", f"--window-size={check.size}",
+               *timing, *options, url]
+    return subprocess.run(command, capture_output=True, text=True, timeout=PAGE_SECONDS).stdout
+
+
+def run(check):
+    """"" when the page is fine, else what is wrong with it."""
+    try:
+        return draw(check)
+    except subprocess.TimeoutExpired:
+        return f"not drawn after {PAGE_SECONDS} seconds"
+
+
+def draw(check):
+    fake = FakeRedlib().start()
+    kokoro = serve(ThreadingHTTPServer(("127.0.0.1", 0), FakeKokoro)) if check.voice else ""
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
+        app = App(Config(redlib_url=fake.url, kokoro_url=kokoro, data_dir=folder,
+                         session_file=check.session_file and f"{folder}/{check.session_file}"), Store(":memory:"))
+        app.redlib.pause = 0
+        app.refresher.refresh()
+        if check.prepare:
+            check.prepare(app, fake)
+        httpd = ThreadingHTTPServer(("127.0.0.1", 0), handler_for(app, check))
+        httpd.daemon_threads = True
+        url = serve(httpd) + check.path
+        page = chromium(url, check, folder + "/profile", "--dump-dom")
+        if os.environ.get("SHOTS"):
+            chromium(url, check, folder + "/profile", f"--screenshot={os.environ['SHOTS']}/{check.name.replace(' ', '-')}.png")
+        httpd.shutdown()
+        fake.stop()
+    if not check.probe:
+        return "" if check.want in page else f"the page lacks {check.want}"
+    said = re.search(r'data-probe="([^"]*)"', page)
+    return "" if said and said.group(1) == "ok" else said.group(1) if said else "the probe said nothing"
+
+
+def main(names):
+    checks = [check for check in PROBED + PAGES if not names or check.name in names]
+    with mock.patch.object(articles, "get_public", get_public), mock.patch("langosta.refresher.log"), mock.patch("langosta.redlib.log"), ThreadPoolExecutor(4) as pool:
+        results = list(pool.map(run, checks))
+    for check, problem in zip(checks, results):
+        print("FAIL" if problem else "ok  ", check.name, problem)
+    return any(results)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

@@ -1,0 +1,83 @@
+// Videos. No part of one is fetched before Play, only its still picture.
+// Reddit's own clips play from their HLS stream: small pieces, with sound, in a size that fits the player.
+
+import { el } from "./dom.js";
+
+const STREAM_OPTIONS = {
+  capLevelToPlayerSize: true,
+  maxBufferLength: 20, // seconds ahead
+  maxMaxBufferLength: 40,
+  backBufferLength: 20,
+  enableWorker: false, // the security policy allows no blob scripts, and these streams need no conversion
+};
+
+/** A player for `post` ({video, hls, poster, width, height}). `play: true` starts it at once. */
+export function videoPlayer(post, { className = "", play = false } = {}) {
+  const video = el("video", { class: className, playsinline: "", preload: "none", poster: post.poster || null });
+  if (post.width && post.height) video.style.aspectRatio = `${post.width} / ${post.height}`;
+  const button = el("button", { class: "clip-play", type: "button", "aria-label": "Play", onclick: start }, "▶");
+  const box = el("div", { class: "clip" }, video, button);
+
+  async function start() {
+    button.remove();
+    video.controls = true;
+    video.addEventListener("play", () => pauseOthers(video));
+    if (post.hls) await openStream(video, post);
+    else video.src = post.video;
+    if (!video.isConnected) return closePlayer(video); // closed while the player loaded
+    video.play().catch(() => {}); // a browser may want one more click; the controls are there for it
+  }
+
+  if (play) start();
+  else if (post.hls) whenIdle(loadHls); // so that Play finds the player ready
+  return box;
+}
+
+/** Stop every player inside `box` and let go of what they buffered. */
+export function closePlayers(box) {
+  box.querySelectorAll("video").forEach(closePlayer);
+}
+
+function closePlayer(video) {
+  video.pause();
+  streams.get(video)?.destroy();
+  video.removeAttribute("src");
+}
+
+const streams = new WeakMap(); // video: its hls.js stream
+
+async function openStream(video, post) {
+  const Hls = await loadHls().catch(() => null);
+  if (!Hls?.isSupported()) {
+    video.src = video.canPlayType("application/vnd.apple.mpegurl") ? post.hls : post.video;
+    return;
+  }
+  const stream = new Hls(STREAM_OPTIONS);
+  streams.set(video, stream);
+  stream.on(Hls.Events.ERROR, (_, error) => {
+    if (!error.fatal) return;
+    stream.destroy();
+    video.src = post.video; // the picture alone is better than nothing
+    video.play().catch(() => {});
+  });
+  stream.loadSource(post.hls);
+  stream.attachMedia(video);
+}
+
+const whenIdle = window.requestIdleCallback || ((run) => setTimeout(run, 1000));
+
+let hlsLoading = null;
+
+function loadHls() {
+  hlsLoading ||= new Promise((done, failed) => {
+    const src = new URL("./vendor/hls.min.js", import.meta.url).href;
+    document.head.append(el("script", { src, onload: () => done(window.Hls), onerror: failed }));
+  });
+  return hlsLoading;
+}
+
+function pauseOthers(playing) {
+  for (const video of document.querySelectorAll("video")) {
+    if (video !== playing) video.pause();
+  }
+}

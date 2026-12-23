@@ -1,0 +1,114 @@
+// The row of posts on a story's card: a click shows that post's article, media or text as the source.
+
+import { chip, data, el } from "./dom.js";
+import { splitButton, storyColor, storyThread } from "./story.js";
+import { foldHead, setFolded } from "./sources.js";
+import { sourceFor, sourceLabel } from "./source-content.js";
+
+/** {row, inline} for a story page, else null. `own` is the opened post's source (`ownSource`). */
+export function sourceSwitch(page, own) {
+  if (!data.story || !data.story.length) return null;
+  const { split, talk, source } = page;
+  const post = data.post;
+  const first = { ...post, own: true, video: post.kind === "video", image: post.kind === "image" ? post.image : "" };
+  const all = [first, ...data.story];
+  const pills = all.map((other) => el("button", { class: "mix-sub post-pill", style: `--c:${storyColor(other.sub)}`, title: other.title,
+    onclick: () => (other.id === current.id ? toggleShown() : show(other)) },
+  other.sub, el("span", { class: "pill-src" }, sourceLabel(other))));
+  const row = el("div", { class: "post-row" }, ...pills);
+  const pane = el("div", { class: "src-inner src-alt" });
+  const inline = el("section", { class: "inline-src src-alt" });
+  pane.hidden = inline.hidden = true;
+  source.append(pane);
+  let current = first;
+
+  // A post that links the opened post's page shows the article already on screen.
+  const sharesOwnPage = (other) => Boolean(other.own) || other.same_page === true;
+  const section = () => (sharesOwnPage(current) ? own.inline : inline);
+  // With no source of its own, the opened post is on screen anyway, as its text or card.
+  const isShown = () => (sharesOwnPage(current) && !own.present) || split.state.open
+    || (split.state.stacked && !section().classList.contains("folded"));
+  const paint = () => pills.forEach((pill, i) => pill.classList.toggle("off", !(all[i] === current && isShown())));
+  split.onApply = paint;
+  own.onFold = paint;
+  split.pickSource = () => {
+    const other = all.find((candidate) => !sharesOwnPage(candidate));
+    if (other) show(other);
+  };
+
+  function toggleShown() {
+    if (sharesOwnPage(current) && !own.present) return;
+    if (split.state.stacked && !split.state.open) setFolded(section(), isShown(), paint);
+    else split.setOpen(!split.state.open);
+  }
+
+  function show(other) {
+    current = other;
+    const ownPage = sharesOwnPage(other);
+    // One source on screen at a time: the opened post's card, text and media step aside.
+    talk.classList.toggle("alt-src", !ownPage);
+    setHeadline(page, other.own ? post : other);
+    source.firstChild.hidden = !ownPage;
+    if (own.inline) own.inline.hidden = !ownPage;
+    pane.hidden = inline.hidden = ownPage;
+    if (ownPage) showOwn();
+    else showOther(other);
+  }
+
+  /** Back to this post, as the page opened. */
+  function showOwn() {
+    if (!own.present) {
+      split.state.hasSource = false;
+      split.setOpen(false);
+      return;
+    }
+    setFolded(own.inline, false, paint);
+    if (!split.state.open && !split.state.stacked) split.setOpen(true);
+  }
+
+  async function showOther(other) {
+    const { state } = split;
+    // A closed pane opens; the stacked layout stays stacked.
+    if (!state.hasSource || (!state.open && !state.stacked)) {
+      state.hasSource = true;
+      split.setOpen(state.open || !state.stacked);
+    }
+    setFolded(inline, false, paint);
+    // The pane and the stacked copy each need their own elements.
+    const fill = (make, label) => {
+      pane.replaceChildren(paneHead(other), ...make());
+      inline.replaceChildren(foldHead(label, inline, paint, splitButton(other)), ...make());
+    };
+    const label = sourceLabel(other);
+    fill(() => [el("div", { class: "ar-loading muted" }, `Loading ${label}…`)], label);
+    try {
+      const found = await sourceFor(other, storyThread);
+      if (current === other) fill(found.make, found.label || label);
+    } catch (error) {
+      if (current === other) fill(() => [failure(other, error)], label);
+    }
+  }
+
+  paint();
+  return { row, inline };
+}
+
+/** In the split the card's headline sits in the other column, so the pane names the post. */
+function paneHead(post) {
+  return el("div", { class: "src-from" }, chip(post, { color: storyColor(post.sub) }), el("span", {}, post.title), splitButton(post));
+}
+
+function failure(post, error) {
+  const out = /^https?:/.test(post.link || "") ? el("a", { href: post.link, target: "_blank", rel: "noopener" }, `Open ${post.domain || "the site"} ↗`) : "";
+  return el("p", { class: "notice" }, `Can't show it here: ${error.message}. `, out);
+}
+
+/** The picked post's title becomes the card's headline and the bar's title. */
+function setHeadline(page, post) {
+  const headline = page.talk.querySelector(".pp-title");
+  if (headline) {
+    headline.textContent = post.title;
+    headline.classList.toggle("long", post.title.length > 90);
+  }
+  page.bar.querySelector(".title").textContent = post.title;
+}

@@ -1,0 +1,216 @@
+"""The parts of Langosta put together, and what each page needs from them."""
+import os
+import threading
+import time
+from datetime import datetime, timezone
+
+from . import ranking, speech
+from .articles import Articles
+from .feed import HABITS_DAYS, TOP_PLACES, Feed
+from .library import Library
+from .posts import age_text, is_media
+from .reddit_session import RedditSession
+from .redlib import CLOSED_SUB, Redlib
+from .refresher import MIN_DISCUSSION_COMMENTS, STALE_AFTER, Refresher
+from .settings import CHOICES, SUB_NAME, Settings, SettingsError
+from .store import DAY, Store
+from .stories import source_row
+
+MEDIA = ("image", "gallery", "video", "hls", "poster", "width", "height")
+
+
+def iso(seconds):
+    return datetime.fromtimestamp(seconds, timezone.utc).isoformat(timespec="seconds") if seconds else ""
+
+
+class App:
+    def __init__(self, config, store=None, clock=time.time):
+        self.config = config
+        self.clock = clock
+        self.store = store or Store(os.path.join(config.data_dir, "langosta.db"))
+        self.redlib = Redlib(config.redlib_url)
+        self.session = RedditSession(config.session_file, self.redlib)
+        self.feed = Feed(self.store, clock)
+        self.library = Library(self.store, self.redlib, clock)
+        self.articles = Articles(self.store, config.use_removepaywall, clock)
+        self.voice = speech.Voice(config.kokoro_url, os.path.join(config.data_dir, "speech")) if config.kokoro_url else None
+        self.refresher = Refresher(self.store, self.feed, self.library, self.articles, self.redlib, self.voice, clock)
+
+    def start(self):
+        threading.Thread(target=self.refresher.run_forever, name="refresher", daemon=True).start()
+
+    def shared_data(self):
+        topics = [{"key": t.key, "name": t.name, "color": t.color, "subs": t.subs} for t in self.store.settings().topics]
+        return {"name": self.config.name, "topics": topics, "session": self.session.status(self.refresher.is_refused)}
+
+    # The list
+
+    def list_data(self):
+        data = dict(self.shared_data(), today=datetime.now().strftime("%Y-%m-%d"), posts=[], order=[], top_ids=[], frees="", error="",
+                    note="", no_subs=not self.store.settings().active_subs)
+        feed_list = self.feed.current()
+        if feed_list is None:
+            return dict(data, loading=True, error=self.refresher.last_error)
+        self.refresher.on_visit()
+        if self.refresher.last_error and self.refresher.pool_age() > STALE_AFTER:
+            data["note"] = f"No new posts are coming in: {self.refresher.last_error}."
+        elif self.redlib.refuses_posts:
+            data["note"] = "Reddit does not open posts right now. Those with a saved copy still open."
+        rows = [self._row(post, feed_list) for post in feed_list.posts]
+        return dict(data, loading=False, posts=rows, order=feed_list.order, top_ids=feed_list.top_ids, frees=iso(feed_list.next_free_at))
+
+    def _row(self, post, feed_list):
+        return dict(post, how=feed_list.read.get(post["id"], ""), pic=self._picture(post), media=is_media(post),
+                    leaves=iso(feed_list.leaves_at(post)), age=age_text(post, self.clock()))
+
+    def _picture(self, post):
+        picture = post.get("thumb") or post.get("image") or post.get("poster")
+        if not picture and post.get("link"):
+            picture = (self.articles.known(post["link"]) or {}).get("image")
+        return picture or ""
+
+    # A post
+
+    def post_data(self, pid):
+        """Everything a post's page shows; opening it marks it read. Raises RedditError."""
+        thread = self.library.thread(pid)
+        post = self.library.describe(pid, thread)
+        before = self.feed.current()
+        following = before.next_after(pid) if before else None
+        self.library.mark_open(pid, post)
+        feed_list = self.feed.current()
+        mix = self.store.settings().mix
+        others = self._story_rows(post)
+        facts = {"id": pid, "comments_total": post["comments_n"], "thumb": post.get("thumb", ""), "domain": post.get("domain", "")}
+        return dict(
+            self.shared_data(),
+            post={**thread["post"], **facts},
+            comments=thread["comments"],
+            saved_at=iso(thread.get("saved_at")),
+            article_state=self._article_state(thread["post"]),
+            left=len(feed_list.unread) if feed_list else 0,
+            next={"id": following["id"], "title": following["title"]} if following else None,
+            tts=self.voice is not None,
+            mix=mix,
+            story=[] if mix == "post" else others,
+            also=others if mix == "post" else [])
+
+    def _story_rows(self, post):
+        return [source_row(post, other) for other in self.feed.story_of(post["id"])]
+
+    def _article_state(self, post):
+        """"ok", why the article cannot be shown, or "" when nobody has tried yet."""
+        known = self.articles.known(post["link"]) if post["kind"] == "article" else None
+        return "" if known is None else known.get("error", "ok")
+
+    def comments_data(self, pid):
+        """A post of the same story, for the page of another. It does not count as read."""
+        thread = self.library.thread(pid)
+        post = self.library.describe(pid, thread)
+        source = {name: thread["post"][name] for name in ("kind", "link", "body", *MEDIA) if name in thread["post"]}
+        return {"id": pid, "sub": post["sub"], "title": post["title"], "total": post["comments_n"], "comments": thread["comments"],
+                "saved_at": iso(thread.get("saved_at")), "post": dict(source, domain=post.get("domain", ""))}
+
+    def media_data(self, pid):
+        """The post's pictures or video, for the list. Seeing them counts as reading the post."""
+        thread = self.library.thread(pid)
+        self.library.mark_open(pid, self.library.describe(pid, thread))
+        return {name: thread["post"][name] for name in ("kind", "link", *MEDIA) if name in thread["post"]}
+
+    def article_data(self, pid):
+        link = self.library.link_of(pid)
+        return self.articles.get(link) if link else None
+
+    # Read aloud
+
+    def _pieces(self, pid):
+        article = self.article_data(pid) if self.voice else None
+        if not article or "error" in article:
+            return None, []
+        return speech.VOICES[speech.language(article)], speech.pieces(article)
+
+    def speech_data(self, pid):
+        voice, pieces = self._pieces(pid)
+        return {"voice": voice, "pieces": [{"p": p["p"], "c": len(p["text"])} for p in pieces]} if pieces else None
+
+    def speech_audio(self, pid, number):
+        voice, pieces = self._pieces(pid)
+        return self.voice.audio(pieces[number]["text"], voice) if number < len(pieces) else None
+
+    # Settings
+
+    def settings_data(self):
+        settings = self.store.settings()
+        habits = self.store.habits(self.clock() - HABITS_DAYS * DAY)
+        usual = self.store.usual_comments()
+        subs = []
+        for topic in settings.topics:
+            for sub in topic.subs:
+                opened, skipped = habits.subs.get(sub.lower(), (0, 0))
+                subs.append({"topic": topic.key, "sub": sub, "off": settings.is_off(sub), "opens": opened, "skips": skipped,
+                             "usual": usual.get(sub.lower())})
+        slots = ranking.topic_places(settings, habits)
+        tops = 0 if settings.top == "off" else TOP_PLACES
+        places = {"slots": slots, "chosen": {t.key: t.slots for t in settings.topics}, "fixed": all(t.slots is not None for t in settings.topics), "tops": tops,
+                  "cap": sum(slots.values()) + tops + settings.popular, "extra_min": MIN_DISCUSSION_COMMENTS}
+        choices = {name: getattr(settings, name) for name in CHOICES}
+        feed_list = self.feed.current()
+        return dict(self.shared_data(), subs=subs, places={**places, **choices}, sizes=feed_list.sizes if feed_list else {})
+
+    def edit_settings(self, data):
+        before = self.store.settings()
+        after = self.store.change_settings(lambda settings: settings.edited(data))
+        if after.adult != before.adult:
+            self.refresher.ask()
+
+    def backup(self):
+        return {"langosta": 1, "settings": self.store.settings().to_dict()}
+
+    def restore(self, data):
+        self.store.save_settings(Settings.from_backup(data.get("settings") or {}))
+        self.refresher.ask()
+
+    def save_session(self, cookie):
+        self.session.save(cookie)
+        self.refresher.ask()
+
+    def add_sub(self, name, topic_key):
+        """Follow a sub; returns Reddit's spelling of it. Raises SettingsError."""
+        name = name.strip().strip("/").removeprefix("r/")
+        settings = self.store.settings()
+        if not SUB_NAME.fullmatch(name) or topic_key not in {t.key for t in settings.topics}:
+            raise SettingsError("Type a sub name like selfhosted and pick a topic.")
+        if settings.follows(name):
+            raise SettingsError(f"r/{name} is already on your list.")
+        try:
+            sub = self.redlib.find_sub(name)
+        except Exception as error:
+            reason = str(error) if CLOSED_SUB.match(str(error)) else f"r/{name} could not be found on Reddit"
+            raise SettingsError(f"{reason}.") from error
+        if not sub:
+            raise SettingsError(f"r/{name} has no posts, or it is private or banned.")
+        self.store.change_settings(lambda current: current if current.follows(sub) else current.with_sub(sub, topic_key))
+        self.refresher.ask()
+        return sub
+
+    def change_sub(self, name, action):
+        """Pause, resume or remove a sub. False when it is not followed."""
+        if not self.store.settings().follows(name):
+            return False
+        changes = {"off": lambda s: s.with_off(name, True), "on": lambda s: s.with_off(name, False), "remove": lambda s: s.without_sub(name)}
+        self.store.change_settings(changes[action])
+        return True
+
+    # Health
+
+    def health(self):
+        """(is well, one line about it)."""
+        age = self.refresher.pool_age()
+        if age is None:
+            return False, f"no posts yet: {self.refresher.last_error or 'the first fetch is running'}"
+        if self.redlib.has_trouble:
+            return False, f"the last {self.redlib.failures} posts did not load"
+        feed_list = self.feed.current()
+        if age > STALE_AFTER and feed_list.free_places and not self.refresher.is_running:
+            return False, f"the last fetch was {age / 3600:.1f} hours ago"
+        return True, f"{len(feed_list.unread)} to read, fetched {age / 60:.0f} minutes ago"

@@ -1,0 +1,112 @@
+/* The list: a newspaper front page. Serif headlines, a big lead, sections under a colored rule. */
+
+.list .home-wrap { max-width: 940px; padding-top: var(--sp-5); }
+.list .home-head { align-items: last baseline; padding-bottom: var(--sp-2); margin-bottom: 0; }
+.list .home-head h1 { margin: 0; font-family: "Newsreader", Georgia, serif; font-size: 2.5rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.05; }
+.masthead h1 a { display: flex; align-items: baseline; gap: .2em; }
+.masthead .kicker { letter-spacing: .14em; margin-bottom: 2px; }
+/* Phones: the name stays on one line. */
+@media (max-width: 700px) { .list .home-head { flex-wrap: wrap; } .list .home-head h1 { font-size: 2rem; white-space: nowrap; } }
+.left-pill { display: inline-block; white-space: nowrap; font-size: .8rem; font-weight: 700; color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); border-radius: 99px; padding: .15rem .65rem; }
+
+/* Sections */
+.sec-label { display: flex; align-items: center; gap: 6px; margin: 32px 0 10px; padding-top: 16px; border-top: 2px solid color-mix(in srgb, var(--c, var(--ink)) 55%, var(--line)); font-family: "Newsreader", Georgia, serif; font-size: 1.4rem; font-weight: 700; letter-spacing: -.01em; color: var(--ink); }
+.sec-label .muted { font-family: "InterVar", "Inter", sans-serif; font-size: var(--fs-meta); letter-spacing: 0; font-weight: 500; }
+.lead .sec-label { font-family: "InterVar", "Inter", sans-serif; font-size: var(--fs-xs); letter-spacing: .08em; text-transform: uppercase; border-top: 0; margin-top: var(--sp-5); color: var(--accent); }
+.lead .sec-label .muted { text-transform: none; }
+/* The top ends like the masthead, so the first section under it needs no rule of its own. */
+.topic.lead { border-bottom: 3px double var(--ink); padding-bottom: var(--sp-4); }
+.topic.lead + .topic .sec-label { border-top: 0; margin-top: var(--sp-4); }
+/* Between two top stories: a rule outside the rows, so it never fades with a read one. */
+.lead-rule { border-top: 1px solid var(--line); margin: 6px 0; }
+
+/* Rows, with a full-bleed hover and a hairline inset to the text */
+.row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 0 var(--sp-3); align-items: center; margin: 0 -14px; padding: 0 14px; border-radius: 10px; border-bottom: 1px solid transparent; transition: opacity .18s, transform .18s; }
+.row::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 0; border-bottom: 1px solid var(--line); }
+.row.big, .topic .row:last-child { border-bottom: 0; }
+.row.big:has(+ .lead-rule)::after, .topic .row:last-child::after { display: none; }
+.row:hover { background: color-mix(in srgb, var(--c, var(--accent)) 4%, transparent); }
+.row.leaving { opacity: 0; transform: translateX(16px); }
+/* A read post, gray in its place until a fresh one takes it. */
+.row.read { opacity: .42; }
+.row.read:hover { opacity: .75; }
+.row.seen .row-title { color: var(--muted); }
+.row-link { min-width: 0; min-height: 72px; display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 14px 0; }
+.row-title { font-family: "Newsreader", Georgia, serif; font-size: 1.28rem; font-weight: 600; line-height: 1.22; letter-spacing: -.005em; }
+.row-link:hover .row-title { color: var(--accent); }
+.row:not(.big) .row-title { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.row-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; font-size: var(--fs-meta); color: var(--muted); }
+.row-meta .pp-flair { border: 0; padding: 0; font-weight: 500; font-size: inherit; color: var(--muted); opacity: .8; }
+.row-meta .pp-flair::before { content: "· "; }
+/* Why a post is on the list */
+.row-meta .why { color: var(--accent); font-weight: 600; }
+/* Close to leaving: ink, so it reads as a fact, not as a reason to open the post. */
+.row-meta .soon { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* The small picture on the right, only when there is one. The hairline gives dark ones an edge. */
+.row .th { position: relative; width: 100px; height: 70px; border-radius: 8px; border: 0; padding: 0; background: var(--soft2) center/cover; box-shadow: inset 0 0 0 1px var(--hair); cursor: pointer; display: block; }
+.row.big .th { width: 92px; height: 66px; border-radius: 4px; box-shadow: none; }
+.row.big .th.none { width: 40px; height: 40px; }
+.th-badge { position: absolute; right: 3px; bottom: 3px; min-width: 18px; height: 18px; border-radius: 9px; background: rgba(0,0,0,.65); color: #fff; font-size: 10px; display: grid; place-items: center; }
+.row .th.none .th-badge { position: static; margin: auto; width: 100%; height: 100%; border-radius: 6px; background: transparent; color: var(--muted); font-size: 15px; }
+
+/* Its own column, so the ✕ lines up with or without a picture. */
+.skip { grid-column: 3; font: inherit; font-size: 13px; color: var(--muted); background: none; border: 0; padding: 8px 4px 8px 12px; cursor: pointer; opacity: .35; }
+.row:hover .skip { opacity: .9; }
+.skip:hover { color: var(--accent); }
+.row.read .skip { visibility: hidden; }
+.row.skipped-line { display: flex; gap: var(--sp-3); align-items: center; justify-content: space-between; font-size: var(--fs-meta); min-height: 0; }
+
+/* Top stories */
+.row.big { grid-template-columns: minmax(0, 1fr) auto; }
+.row.big .row-title { font-size: 2.1rem; line-height: 1.12; font-weight: 700; letter-spacing: -.015em; }
+/* A very long lead headline would run to ten lines. */
+.row.big.long .row-title { font-size: 1.55rem; line-height: 1.18; }
+.row.big.has-hero { grid-template-columns: minmax(0, 1fr) 42% auto; gap: 0 var(--sp-5); }
+.row.big.has-hero .hero-pic { display: block; grid-column: 2; grid-row: 1; height: 240px; margin: 14px 0; border: 0; padding: 0; border-radius: 4px; background: var(--soft2) center/cover; cursor: pointer; }
+.row.big.has-hero .row-link { grid-column: 1; grid-row: 1; }
+.row.big.has-hero .th { display: none; }
+.row.big .skip { grid-column: 3; grid-row: 1; }
+/* A second top story is a step smaller, so the topics stay on the first screen. */
+.row.big ~ .row.big .row-title { font-size: 1.55rem; line-height: 1.18; }
+.row.big ~ .row.big.has-hero .hero-pic { height: 160px; }
+@media (max-width: 700px) {
+  .row.big.has-hero { grid-template-columns: minmax(0, 1fr) auto; }
+  .row.big.has-hero .hero-pic { grid-column: 1 / -1; height: 190px; margin: var(--sp-3) 0 0; }
+  .row.big.has-hero .row-link { grid-row: 2; }
+  .row.big .skip { grid-row: 2; grid-column: 2; }
+  .row.big .row-title { font-size: 1.6rem; }
+}
+
+/* A story told in several threads: a dot per sub in its chip, a dot per other source after the headline. */
+.chip.stackchip { color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent); padding-left: .3em; }
+.chip.stackchip::before { display: none; }
+.stackchip .dots { display: inline-flex; }
+.stackchip .dots i { width: .85em; height: .85em; border-radius: 50%; background: var(--c); border: 2px solid var(--bg); margin-left: -.4em; }
+.stackchip .dots i:first-child { margin-left: 0; }
+.tdots { display: inline-flex; gap: 3px; margin-left: 8px; vertical-align: middle; }
+.tdots i { width: .42em; height: .42em; border-radius: 50%; background: var(--c); }
+
+/* Media opened under a row */
+.expando { grid-column: 1 / -1; display: none; padding: 0 0 var(--sp-3); }
+.row.open .expando { display: block; }
+.expando img, .expando video { display: block; max-width: 100%; max-height: 72vh; border-radius: 8px; margin: 0 0 var(--sp-2); background: #000; cursor: zoom-in; }
+.expando video { cursor: auto; }
+.exp-go { font-size: var(--fs-ui); font-weight: 600; color: var(--accent); }
+
+/* Already read */
+.shelf { margin-top: var(--sp-6); font-size: var(--fs-ui); }
+.shelf summary { cursor: pointer; color: var(--muted); font-weight: 600; }
+.shelf-row { display: flex; gap: var(--sp-2); align-items: baseline; padding: 6px 0; border-bottom: 1px solid var(--hair); }
+.shelf-row span:nth-child(2) { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Nothing to read, and waiting for the first posts */
+.finished { max-width: 560px; margin: 10vh auto 0; text-align: center; }
+.fin-rule { width: 64px; height: 3px; margin: 0 auto var(--sp-5); background: var(--accent); border-radius: 2px; }
+.finished h2 { font-family: "Newsreader", Georgia, serif; font-size: 2.2rem; font-weight: 700; letter-spacing: -.015em; margin: 0 0 var(--sp-4); }
+.fin-next { font-weight: 600; margin: 0 0 var(--sp-1); }
+
+/* The first visit */
+.welcome { max-width: 620px; margin: 8vh auto 0; }
+.welcome h2 { font-family: var(--serif); font-size: 2rem; letter-spacing: -.015em; margin: 0 0 var(--sp-3); }
+.welcome .set-help { max-width: none; font-size: var(--fs-body); color: var(--ink2); }

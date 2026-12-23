@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Langosta: read Reddit like a morning paper</title>
+<meta name="description" content="The posts worth your time from the subs you follow, on one list that ends. Articles open beside the comments. Self-hosted, with no account, ads or tracking.">
+<link rel="canonical" href="https://langosta.online/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://langosta.online/">
+<meta property="og:title" content="Read Reddit like a morning paper">
+<meta property="og:description" content="The posts worth your time, on one list that ends. Articles beside the comments. On your own machine.">
+<meta property="og:image" content="https://langosta.online/shots/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/img/icon.svg" type="image/svg+xml">
+<style>
+@font-face { font-family: "Newsreader"; src: url("/fonts/Newsreader.var.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "InterVar"; src: url("/fonts/Inter.var.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+:root { --bg: #f7f7f5; --card: #fff; --ink: #1c1c1e; --muted: #5f5f65; --line: #dededa; --accent: #cf3a25; color-scheme: light dark; }
+@media (prefers-color-scheme: dark) { :root { --bg: #121214; --card: #1a1a1e; --ink: #e8e8ec; --muted: #a0a0aa; --line: #2e2e35; --accent: #ff6a4d; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 1.0625rem/1.55 "InterVar", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+main, header, footer { width: min(1080px, 100% - 40px); margin-inline: auto; }
+h1, h2 { font-family: "Newsreader", Georgia, serif; font-weight: 700; letter-spacing: -.02em; line-height: 1.08; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.6rem, 6.5vw, 4.5rem); }
+h2 { font-size: clamp(1.7rem, 3.4vw, 2.3rem); }
+p { margin: 0; text-wrap: pretty; }
+a { color: var(--accent); }
+img { display: block; max-width: 100%; height: auto; }
+header { display: flex; align-items: center; justify-content: space-between; padding: 20px 0 14px; border-bottom: 3px double var(--ink); }
+.name { display: flex; align-items: center; gap: 8px; font: 700 1.6rem/1 "Newsreader", Georgia, serif; color: inherit; text-decoration: none; }
+.name img { height: 1.1em; }
+nav { display: flex; gap: 20px; font-size: .9375rem; font-weight: 600; }
+nav a { color: inherit; text-decoration: none; }
+nav a:hover { color: var(--accent); }
+.hero { padding: clamp(48px, 9vw, 96px) 0 48px; display: grid; gap: 22px; max-width: 760px; }
+.hero p { font-size: 1.25rem; color: var(--muted); }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
+.button { padding: 12px 20px; border-radius: 10px; font-weight: 600; text-decoration: none; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+.button.first { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.button:hover { border-color: var(--ink); }
+.shot { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--card); box-shadow: 0 24px 60px -30px rgb(0 0 0 / .35); }
+.shot img { width: 100%; }
+.hero-shot { display: block; }
+.hero .small { font-size: 1rem; }
+.part { padding: clamp(56px, 9vw, 104px) 0 0; display: grid; gap: 28px; }
+.part > div:first-child { max-width: 680px; display: grid; gap: 14px; }
+.part p { color: var(--muted); }
+.pair { grid-template-columns: minmax(0, 1fr) 280px; align-items: center; gap: 56px; }
+.pair .shot { border-radius: 26px; }
+pre { margin: 0; padding: 18px 20px; border-radius: 12px; background: #1c1c1e; color: #f1f1ee; overflow-x: auto; font: .95rem/1.7 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+ol { margin: 0; padding-left: 1.3em; display: grid; gap: 14px; max-width: 760px; }
+ol li, .part > * { min-width: 0; }
+ol pre { margin-top: 10px; }
+dl { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 28px 48px; }
+dt { font-weight: 650; margin-bottom: 4px; }
+dd { margin: 0; color: var(--muted); }
+dl.coins { grid-template-columns: 1fr; gap: 16px; }
+.coins dd { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.coins code { font: 1rem/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: var(--ink); overflow-wrap: anywhere; min-width: 0; }
+.coins button { font: 600 .9375rem "InterVar", system-ui, sans-serif; padding: 6px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+footer { margin-top: clamp(56px, 9vw, 104px); padding: 20px 0 40px; border-top: 1px solid var(--line); font-size: .9375rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; }
+@media (max-width: 760px) { .pair { grid-template-columns: 1fr; gap: 28px; } .pair .shot { max-width: 280px; } nav a.wide { display: none; } }
+</style>
+</head>
+<body>
+<header>
+  <a class="name" href="/"><img src="/img/lobster-mark.svg" alt="">Langosta</a>
+  <nav><a href="/demo/">Demo</a><a class="wide" href="#install">Install</a><!-- coffee --><a class="wide" href="#coffee">Buy me a coffee</a><!-- /coffee --><a href="{{REPO}}">GitHub</a></nav>
+</header>
+<main>
+  <section class="hero">
+    <h1>Read Reddit like a morning paper.</h1>
+    <p>A feed never ends. Langosta gives you one list of the posts that stand out in the subs you follow, and then you are done. It runs on your own machine, with no account, no ads and no tracking.</p>
+    <div class="actions"><a class="button first" href="/demo/">Try the demo</a><a class="button" href="#install">Install it</a></div>
+    <p class="small">Free for personal use. One Docker command, and your first list is there in about a minute.</p>
+  </section>
+  <picture class="shot hero-shot">
+    <source srcset="/shots/phone-dark.png" media="(max-width: 600px) and (prefers-color-scheme: dark)" width="585" height="1200">
+    <source srcset="/shots/phone.png" media="(max-width: 600px)" width="585" height="1200">
+    <source srcset="/shots/list-dark.png" media="(prefers-color-scheme: dark)"><img src="/shots/list.png" width="1860" height="1500" alt="The list: two top stories, then a section for each topic"></picture>
+
+  <section class="part">
+    <div>
+      <h2>The article and the comments, side by side</h2>
+      <p>No more tabs. The article opens next to what people say about it, or stacked above. When several subs talk about the same news, you see it once: their comments share one page, and one click switches between their sources.</p>
+    </div>
+    <picture class="shot" style="display:block"><source srcset="/shots/post-dark.png" media="(prefers-color-scheme: dark)"><img src="/shots/post.png" width="1860" height="1200" loading="lazy" alt="A post: the article on the left, the comments of three subs on the right"></picture>
+  </section>
+
+  <section class="part pair">
+    <div>
+      <h2>A post has to earn its place</h2>
+      <p>Each post is measured against what its own sub usually gets, so a small sub can beat a loud one. Each topic has a few places. A place stays empty when nothing stands out.</p>
+      <p>You choose the topics, the subs, how picky the list is and which words never show up. Langosta learns which topics you open most and gives them more room.</p>
+    </div>
+    <picture class="shot"><source srcset="/shots/phone-dark.png" media="(prefers-color-scheme: dark)"><img src="/shots/phone.png" width="585" height="1200" loading="lazy" alt="The list on a phone"></picture>
+  </section>
+
+  <section class="part" id="install">
+    <div>
+      <h2>Install</h2>
+      <p>You need Docker and a home internet connection. Reddit blocks most data centers.</p>
+    </div>
+    <ol>
+      <li>Get the files and start:<pre>git clone {{REPO}} &amp;&amp; cd langosta
+docker compose up -d</pre></li>
+      <li>Open <b>http://localhost:8080</b>. The first list takes about a minute.</li>
+      <li>Click Settings and make the topics and subs your own.</li>
+    </ol>
+  </section>
+
+  <section class="part">
+    <div><h2>Good to know</h2></div>
+    <dl>
+      <div><dt>What does it cost?</dt><dd>Nothing, for personal and other noncommercial use. You may run it and read the code, but not sell it, pass it on or change it. See the <a href="{{REPO}}/blob/main/LICENSE.md">license</a>.</dd></div>
+      <div><dt>Do I need a Reddit account?</dt><dd>No. At times Reddit turns away visitors without a login. Langosta then says so, and a spare account gets you past that.</dd></div>
+      <div><dt>Where does my data go?</dt><dd>Into one folder on your machine, with no tracking. Langosta asks Reddit for posts and the linked sites for articles. When a site refuses, it asks the Wayback Machine for a copy.</dd></div>
+      <div><dt>Can I vote or comment?</dt><dd>No. Langosta only reads.</dd></div>
+      <div><dt>Does it change how I use Reddit?</dt><dd>That is the point. There is no endless scroll and no vote count to chase. When the list is read, there is nothing left to refresh.</dd></div>
+      <div><dt>Can I read on my phone?</dt><dd>Yes, through a private network such as Tailscale. Langosta has no login of its own, so do not put it on the open internet.</dd></div>
+    </dl>
+  </section>
+
+  <!-- coffee -->
+  <section class="part" id="coffee">
+    <div>
+      <h2>Buy me a coffee</h2>
+      <p>Langosta is made by one person. If it gives you your mornings back, a coffee is very welcome.</p>
+    </div>
+    <dl class="coins">
+{{COFFEE}}
+    </dl>
+    <script>
+      document.querySelectorAll("[data-copy]").forEach((button) => button.addEventListener("click", async () => {
+        try { await navigator.clipboard.writeText(button.dataset.copy); button.textContent = "Copied"; } catch { button.textContent = "Select it by hand"; }
+      }));
+    </script>
+  </section>
+  <!-- /coffee -->
+</main>
+<footer><span>Langosta is not connected to Reddit. The posts on this page and in the demo are made up.</span><a href="{{REPO}}">Code on GitHub</a></footer>
+</body>
+</html>

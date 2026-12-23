@@ -1,0 +1,103 @@
+/* Fonts, colors, sizes and the parts every page shares. Load order: base, list, post, settings. */
+
+@font-face { font-family: "Newsreader"; src: url("../fonts/Newsreader.var.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "InterVar"; src: url("../fonts/Inter.var.woff2") format("woff2-variations"), url("../fonts/Inter.var.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+
+:root {
+  --bg: #f7f7f5; --card: #ffffff; --ink: #1c1c1e; --muted: #6b6b70; --line: #e6e6e3; --accent: #d9412b;
+  color-scheme: light;
+
+  /* Type */
+  --serif: "Newsreader", "Iowan Old Style", "Charter", Georgia, serif;
+  --sans: "InterVar", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --fs-xs: .75rem;          /* badges, the floor */
+  --fs-meta: .75rem;        /* names' line, ages, scores */
+  --fs-ui: .8125rem;        /* buttons, tabs, labels */
+  --fs-body: .9375rem;      /* comments */
+  --fs-post: .9375rem;
+  --fs-article: 1.0625rem;
+  --fs-h3: 1.0625rem;
+  --fs-title: 1.1875rem;    /* post title */
+  --fs-ar-title: 1.5rem;
+  --lh-body: 1.38; --lh-article: 1.6; --lh-title: 1.25;
+  font-family: var(--sans);
+
+  /* Space */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px; --sp-7: 48px;
+  --para: .85em;            /* between paragraphs of one comment */
+  --gut: 40px;              /* gutter per reply level */
+  --gap-answer: 26px;       /* between top-level answers */
+  --gap-reply: 16px;        /* between replies */
+  --gap-block: 16px;        /* between post, card and comments */
+  --measure: 90ch; --ar-measure: 70ch;
+
+  /* Mixes of the ink */
+  --ink2: color-mix(in srgb, var(--ink) 88%, var(--bg));
+  --soft: color-mix(in srgb, var(--ink) 4%, transparent);
+  --soft2: color-mix(in srgb, var(--ink) 8%, transparent);
+  --hair: color-mix(in srgb, var(--ink) 10%, transparent);
+}
+/* Dark by the system setting unless Light was picked, or always when Dark was. */
+:root[data-theme="dark"] { --bg: #121214; --card: #1a1a1e; --ink: #e8e8ec; --muted: #9a9aa4; --line: #2a2a30; --accent: #ff6a4d; color-scheme: dark; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #121214; --card: #1a1a1e; --ink: #e8e8ec; --muted: #9a9aa4; --line: #2a2a30; --accent: #ff6a4d; color-scheme: dark; }
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: var(--fs-body); line-height: 1.45; -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+img { display: block; max-width: 100%; }
+.muted { color: var(--muted); }
+
+/* The colored sub label: text leaning to the ink on a light wash, so a row of them stays calm. */
+.chip {
+  display: inline-flex; align-items: center; gap: .35em; font-size: .78rem; font-weight: 600;
+  color: color-mix(in srgb, var(--c) 70%, var(--ink)); background: color-mix(in srgb, var(--c) 9%, transparent);
+  padding: .12em .55em; border-radius: 99px; white-space: nowrap;
+}
+.chip::before { content: ""; width: .5em; height: .5em; border-radius: 50%; background: var(--c); }
+.kicker { font-size: var(--fs-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+
+/* Buttons */
+.tool { font: inherit; font-size: var(--fs-ui); font-weight: 500; border: 1px solid var(--hair); background: var(--card); color: var(--ink); border-radius: 8px; padding: 4px 10px; cursor: pointer; line-height: 1.2; }
+.tool:hover { border-color: color-mix(in srgb, var(--ink) 25%, transparent); }
+.tool.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.seg { display: inline-flex; }
+.seg .tool { border-radius: 0; }
+.seg .tool:first-child { border-radius: 8px 0 0 8px; }
+.seg .tool:last-child { border-radius: 0 8px 8px 0; border-left: 0; }
+.th-back { font-size: var(--fs-ui); font-weight: 600; color: var(--accent); }
+
+/* The page column and masthead of the list and Settings */
+.home-wrap { max-width: 860px; margin: 0 auto; padding: var(--sp-4) var(--sp-4) var(--sp-7); }
+.home-head { display: flex; align-items: end; justify-content: space-between; gap: var(--sp-4); padding-bottom: var(--sp-3); border-bottom: 3px double var(--ink); margin-bottom: var(--sp-3); }
+.head-right { display: flex; gap: var(--sp-2); align-items: center; }
+.mast-mark { height: .78em; width: auto; flex: none; }
+
+.notice { padding: var(--sp-4); border: 1px solid var(--hair); border-radius: 10px; background: var(--card); }
+.notice.trouble { padding: var(--sp-2) var(--sp-3); font-size: var(--fs-ui); }
+.notice.trouble a { text-decoration: underline; }
+
+/* A video: its still picture and a Play button, then the browser's own controls. */
+.clip { position: relative; width: fit-content; max-width: 100%; }
+.clip:has(> .pp-video), .clip:has(> .big-img) { width: 100%; }
+.clip video { display: block; max-width: 100%; background: #000; }
+.clip-play { position: absolute; inset: 0; display: grid; place-items: center; width: 100%; border: 0; background: transparent; color: transparent; cursor: pointer; }
+.clip-play::after { content: "▶"; display: grid; place-items: center; width: 64px; height: 64px; padding-left: 5px; border-radius: 50%; background: rgba(0, 0, 0, .62); color: #fff; font-size: 24px; transition: transform .15s; }
+.clip-play:hover::after { transform: scale(1.08); }
+.clip-play:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+
+/* Forms on one line: a box, a button, and a note under them */
+.set-form { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; }
+.set-form input { flex: 1 1 260px; min-width: 0; font: inherit; font-size: var(--fs-ui); color: var(--ink); background: var(--card); border: 1px solid var(--hair); border-radius: 8px; padding: 8px 10px; }
+.set-form input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+.form-note { flex-basis: 100%; font-size: var(--fs-meta); }
+.how-to { margin: var(--sp-2) 0 var(--sp-3); font-size: var(--fs-ui); }
+.how-to summary { cursor: pointer; font-weight: 600; }
+.how-to li { margin: 4px 0; }
+
+/* No such page, and errors */
+.done { max-width: 460px; margin: 12vh auto; text-align: center; padding: 2rem 1.5rem; }
+.done-mark { width: 72px; height: 72px; margin: 0 auto 1rem; border-radius: 50%; display: grid; place-items: center; font-size: 2rem; color: #fff; background: var(--muted); }
+.done h2 { font-size: 1.6rem; margin: .2rem 0 .6rem; letter-spacing: -.01em; }
+.done p { margin: .3rem 0; }

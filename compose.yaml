@@ -1,0 +1,49 @@
+# Langosta and the redlib server it reads Reddit through. See README.md.
+name: langosta
+
+services:
+  langosta:
+    build: .
+    init: true
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"  # there is no login: keep it on your own machine or private network
+    environment:
+      TZ: ${TZ:-UTC}
+      REDDIT_SESSION_FILE: /reddit/session.txt
+      SITE_NAME: ${SITE_NAME:-}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-}
+      KOKORO_URL: ${KOKORO_URL:-}
+      USE_REMOVEPAYWALL: ${USE_REMOVEPAYWALL:-}
+    volumes:
+      - data:/data
+      - reddit:/reddit
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  redlib:
+    image: ghcr.io/nachtalb/redlib:2026.1210.1
+    restart: unless-stopped
+    environment:
+      REDLIB_REDDIT_COOKIE_FILE: /reddit/session.txt
+      REDLIB_ROBOTS_DISABLE_INDEXING: "on"
+    volumes:
+      - reddit:/reddit:ro
+    depends_on:
+      - langosta  # it owns the folder with the Reddit login
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  # Reads articles aloud, see README.md
+  kokoro:
+    image: ghcr.io/remsky/kokoro-fastapi-cpu:v0.10.0
+    profiles: [voice]
+    restart: unless-stopped
+    mem_limit: 3g
+    security_opt: ["no-new-privileges:true"]
+
+volumes:
+  data:
+  reddit:
