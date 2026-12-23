@@ -213,7 +213,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send(204)
 
     def save_settings(self):
-        self._change(lambda data: self.app.edit_settings(data) or {})
+        self._change(self.app.edit_settings)
 
     def restore_backup(self):
         self._change(lambda data: self.app.restore(data) or {})

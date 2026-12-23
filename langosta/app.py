@@ -167,10 +167,13 @@ class App:
         return dict(self.shared_data(), subs=subs, places={**places, **choices}, sizes=feed_list.sizes if feed_list else {})
 
     def edit_settings(self, data):
+        """Change some settings; returns the counts that follow from them."""
         before = self.store.settings()
         after = self.store.change_settings(lambda settings: settings.edited(data))
         if after.adult != before.adult:
             self.refresher.ask()
+        fresh = self.settings_data()
+        return {"places": fresh["places"], "sizes": fresh["sizes"]}
 
     def backup(self):
         return {"langosta": 1, "settings": self.store.settings().to_dict()}

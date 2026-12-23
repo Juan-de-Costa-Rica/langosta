@@ -15,9 +15,9 @@ function keepOpen(key, open) {
   session.setItem("open-topics", [...opened].join(" "));
 }
 
-/** The search box, the add-a-sub form, a card per topic and the new-topic form. `rows` are the topics as the server takes them; `save` stores a new version. */
-export function topicsPart(rows, save) {
-  const cards = topics.map((topic) => topicCard(topic, rows, save));
+/** The search box, the add-a-sub form, a card per topic and the new-topic form. `rows` are the topics as the server takes them; `save` stores a new version, `savePlaces` the places set in `rows`. */
+export function topicsPart(rows, save, savePlaces) {
+  const cards = topics.map((topic) => topicCard(topic, rows, save, savePlaces));
   return [addSubForm(), findBox(cards), ...cards.map((card) => card.element), addTopicForm(rows, save)];
 }
 
@@ -60,10 +60,15 @@ function addTopicForm(rows, save) {
     el("span", { class: "muted" }, "Then move subs into it."));
 }
 
-function topicCard(topic, rows, save) {
+function topicCard(topic, rows, save, savePlaces) {
   const subs = data.subs.filter((sub) => sub.topic === topic.key);
   const entry = rows.find((t) => t.key === topic.key);
   const change = (part) => save(rows.map((row) => (row === entry ? { ...row, ...part } : row)));
+  let places = data.places.slots[topic.key];
+  const setPlaces = (slots) => {
+    entry.slots = places = slots;
+    savePlaces();
+  };
   const move = (name, to) => {
     keepOpen(to, true);
     return save(rows.map((row) => {
@@ -99,7 +104,7 @@ function topicCard(topic, rows, save) {
   const state = el("span", { class: "topic-state" });
   const drawState = () => state.replaceChildren(
     el("span", { class: "muted" }, `${subs.filter((sub) => !sub.off).length} of ${subs.length} on`),
-    placesControl(topic, subs, (slots) => change({ slots })));
+    placesControl(subs, places, setPlaces));
   drawState();
   const element = el("section", { class: "topic set-topic", style: `--c:${topic.color}` },
     el("div", { class: "topic-head", onclick: toggle }, fold, rename, state,
@@ -110,12 +115,12 @@ function topicCard(topic, rows, save) {
 }
 
 /** A topic with no sub on holds no places, so it says why in place of the stepper. */
-function placesControl(topic, subs, setPlaces) {
+function placesControl(subs, places, setPlaces) {
   const why = (text) => el("span", { class: "topic-places muted" }, text);
   if (!subs.length) return why("No subs yet: add one, move one here, or remove the topic");
   if (subs.every((sub) => sub.off)) return why("Every sub is Off, so it holds no places");
   return el("span", { class: "topic-places" }, el("span", { class: "muted" }, "places"),
-    stepper(data.places.slots[topic.key], 0, 15, setPlaces));
+    stepper(places, 0, 15, setPlaces));
 }
 
 /** Turns the topic's name, `label`, into a field. */

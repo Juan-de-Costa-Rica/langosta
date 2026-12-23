@@ -1,25 +1,28 @@
 // The Settings page. Each change saves at once.
 
 import { data, el, mastMark, topics } from "./dom.js";
-import { post } from "./requests.js";
 import { sessionPart } from "./session.js";
 import { backupControl, hiddenWords, paperMeter, readSwitch, segmented, stepper, themePicker, toggle } from "./settings-controls.js";
-import { celebratePending, savedReload } from "./settings-toast.js";
+import { save, saveInPlace } from "./settings-save.js";
+import { celebrate, celebratePending, savedReload } from "./settings-toast.js";
 import { topicsPart } from "./settings-topics.js";
 
 export function settingsPage() {
   const { places } = data;
-  const save = async (change) => {
-    const answer = await post("/settings", change);
-    if (answer.error) alert(answer.error);
-    else savedReload("Saved");
-  };
   const saving = (key) => (value) => save({ [key]: value });
+  const counts = [placesCount(), pickySetting(saving)];
+  const redrawCounts = () => {
+    const fresh = [placesCount(true), pickySetting(saving)];
+    fresh.forEach((element, i) => counts[i].replaceWith(element));
+    counts.splice(0, counts.length, ...fresh);
+    celebrate();
+  };
+  const saveNumber = (change) => saveInPlace(change, redrawCounts);
   // A topic without a number of its own keeps learning how many places it deserves.
   const rows = topics.map((topic) => ({ key: topic.key, name: topic.name, slots: places.chosen[topic.key], subs: [...topic.subs] }));
   const sections = [
-    listSection(places, saving), cutSection(places, saving), combineSection(places, saving), lookSection(), systemSection(),
-    topicsSection(rows, (topicRows) => save({ topics: topicRows })),
+    listSection(places, saving, counts[0]), cutSection(places, saving, saveNumber, counts[1]), combineSection(places, saving), lookSection(), systemSection(),
+    topicsSection(rows, (topicRows) => save({ topics: topicRows }), () => saveNumber({ topics: rows })),
   ];
   document.body.append(el("main", { class: "home-wrap set-page" }, header(), jumpRow(sections), ...sections));
   document.getElementById(location.hash.slice(1))?.scrollIntoView();
@@ -58,17 +61,23 @@ function setting(label, control, help, tag) {
     el("div", { class: "set-ctl" }, control, help ? el("p", { class: "set-help" }, help) : ""));
 }
 
-function topicsSection(rows, save) {
+function topicsSection(rows, save, savePlaces) {
   return section("Topics and subs", "#d9412b",
-    "Click a topic to see its subs. Places set how many of its posts the list holds. Off pauses a sub.", "set-topics", ...topicsPart(rows, save));
+    "Click a topic to see its subs. Places set how many of its posts the list holds. Off pauses a sub.", "set-topics", ...topicsPart(rows, save, savePlaces));
 }
 
-function listSection(places, saving) {
+/** The number of places, and a dot for each. A `redrawn` one does not play its entrance again. */
+function placesCount(redrawn) {
+  const { places } = data;
+  return el("div", { class: "set-hero" + (redrawn ? " still" : "") },
+    el("div", { class: "hero-n" }, el("b", {}, String(places.cap)), el("span", {}, "places")),
+    paperMeter(places),
+    places.fixed ? "" : el("p", { class: "set-help" }, "Topics follow what you read, until you set their places yourself."));
+}
+
+function listSection(places, saving, count) {
   return card("Your list", "#b45309", "The best of the last day that you have not seen.",
-    el("div", { class: "set-hero" },
-      el("div", { class: "hero-n" }, el("b", {}, String(places.cap)), el("span", {}, "places")),
-      paperMeter(places),
-      places.fixed ? "" : el("p", { class: "set-help" }, "Topics follow what you read, until you set their places yourself.")),
+    count,
     setting("Top stories", segmented([["both", "Big news + For you"], ["big", "Big news"], ["off", "None"]], places.top, saving("top")),
       "Big news is what several subs are talking about. For you is the one post that stands out most in your subs."),
     setting("After you read", segmented([[false, "Keep the place"], [true, "Fill it at once"]], places.refill, saving("refill")),
@@ -76,14 +85,19 @@ function listSection(places, saving) {
     places.refill ? "" : setting("Read posts", readSwitch(), "Gray where they were, or under Already read at the bottom.", "this device"));
 }
 
-function cutSection(places, saving) {
-  const size = data.sizes[places.bar];
+function pickySetting(saving) {
+  const { bar } = data.places;
+  const size = data.sizes[bar];
   const effect = size ? ` Your list holds ${size} posts now.` : "";
+  return setting("How picky", segmented([["loose", "Loose"], ["normal", "Normal"], ["strict", "Strict"]].map(withSize), bar, saving("bar")),
+    `How much a post must stand out in its sub. A place stays empty when nothing does.${effect}`);
+}
+
+function cutSection(places, saving, saveNumber, picky) {
   return card("What makes the cut", "#7c3aed", "Which posts may take a place.",
-    setting("How picky", segmented([["loose", "Loose"], ["normal", "Normal"], ["strict", "Strict"]].map(withSize), places.bar, saving("bar")),
-      `How much a post must stand out in its sub. A place stays empty when nothing does.${effect}`),
-    setting("Per sub", stepper(places.per_sub, 1, 5, saving("per_sub")), "At most this many posts of one sub in a topic."),
-    setting("From Popular", stepper(places.popular, 0, 10, saving("popular")), "Posts from Reddit's Popular page, outside your subs."),
+    picky,
+    setting("Per sub", stepper(places.per_sub, 1, 5, (per_sub) => saveNumber({ per_sub })), "At most this many posts of one sub in a topic."),
+    setting("From Popular", stepper(places.popular, 0, 10, (popular) => saveNumber({ popular })), "Posts from Reddit's Popular page, outside your subs."),
     setting("Hidden words", hiddenWords(places.hidden_words, saving("hidden_words")), "Posts with one of these words in the title stay off the list."),
     setting("Adult posts", toggle(places.adult, saving("adult"), "Adult posts"), "Show posts marked as adult content on the list. A link to one always opens."));
 }

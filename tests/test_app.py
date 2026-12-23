@@ -419,7 +419,8 @@ class SettingsPage(AppTest):
 
     def test_a_change_leaves_everything_else_alone(self):
         self.call("/settings", {"hidden_words": ["war"]})
-        self.call("/settings", {"per_sub": 4})
+        answer = json.loads(self.call("/settings", {"per_sub": 4})[2])
+        self.assertEqual((answer["places"], answer["sizes"]), (self.page("/settings")["places"], self.page("/settings")["sizes"]))
         places = self.page("/settings")["places"]
         self.assertEqual((places["hidden_words"], places["per_sub"], places["fixed"]), (["war"], 4, False))
         self.assertEqual(self.call("/settings", {"topics": [dict(self.topics()[0], name="\ud800")]})[0], 400)

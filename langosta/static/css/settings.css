@@ -49,7 +49,7 @@
 
 /* The − n + stepper */
 .stepper { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 99px; background: color-mix(in srgb, var(--ink) 7%, transparent); }
-.stepper .tool { width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: var(--card); font-size: 15px; line-height: 1;
+.stepper .tool { touch-action: manipulation; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: var(--card); font-size: 15px; line-height: 1;
   box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 18%, transparent); }
 .stepper .tool:active { transform: scale(.92); }
 .step-n { min-width: 2em; text-align: center; font-size: var(--fs-ui); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink); }
@@ -101,6 +101,7 @@
 .meter-dots { display: flex; flex-wrap: wrap; gap: 5px; margin: 14px 0 10px; }
 .meter-dots i { width: 14px; height: 14px; border-radius: 50%; background: var(--c); animation: dot-in .35s cubic-bezier(.3, 1.6, .5, 1) both; animation-delay: calc(var(--k) * 22ms); }
 .meter-dots i:hover { transform: scale(1.3); }
+.still .meter-dots i { animation: none; }
 @keyframes dot-in { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 .meter-dots i.ring, .meter-key i.ring { background: transparent; box-shadow: inset 0 0 0 3px var(--c); }
 .meter-key i.ring { box-shadow: inset 0 0 0 2px var(--c); }
