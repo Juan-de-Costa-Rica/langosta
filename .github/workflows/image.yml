@@ -1,8 +1,10 @@
 # Test each change on both kinds of processor, then publish it as ghcr.io/juan-de-costa-rica/langosta.
+# A release, such as v1.0.0, also gets an image with its own name.
 name: Image
 on:
   push:
     branches: [main]
+    tags: ["v*"]
 
 # Of two quick pushes only the newer one may become "latest".
 concurrency:
@@ -53,6 +55,7 @@ jobs:
           tags: |
             ${{ env.IMAGE }}:latest
             ${{ env.IMAGE }}:${{ github.sha }}
+            ${{ github.ref_type == 'tag' && format('{0}:{1}', env.IMAGE, github.ref_name) || '' }}
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
             org.opencontainers.image.description=Read Reddit like a morning paper
