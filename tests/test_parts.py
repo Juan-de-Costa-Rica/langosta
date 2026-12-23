@@ -64,10 +64,11 @@ class Parsing(unittest.TestCase):
 
     def test_article(self):
         prose = "<p>" + "Plain words about the harbor and its new bridge. " * 4 + "</p>"
-        page = f'<meta property="og:title" content="A &amp; B"><meta property="og:image" content="/p.jpg"><nav><p>{"menu " * 40}</p></nav><article>{prose * 3}<p>Subscribe to our newsletter today and never miss a story again.</p></article>'
+        page = f'<meta name="author" content="Ann Reed,Li Wu"><meta property="og:title" content="A &amp; B"><meta property="og:image" content="/p.jpg"><nav><p>{"menu " * 40}</p></nav><article>{prose * 3}<p>Subscribe to our newsletter today and never miss a story again.</p></article>'
         article = reader_view.extract(page, "https://www.example.com/a")
         self.assertEqual((article["title"], len(article["paragraphs"]), article["site"]), ("A & B", 3, "example.com"))
         self.assertEqual(article["image"], "https://www.example.com/p.jpg")
+        self.assertEqual(article["byline"], "Ann Reed, Li Wu")
         self.assertIsNone(reader_view.extract("<p>short</p>", "https://example.com"))
         linked = reader_view.extract(prose + prose.replace("the harbor", '<a href="/x?a=1">the harbor</a>'), "https://example.com/b/c")
         self.assertIn('href="https://example.com/x?a=1"', linked["paragraphs"][1])
@@ -137,6 +138,13 @@ class Stories(unittest.TestCase):
         second = row("b", link="https://m.example.com/x/")
         self.assertEqual(self.groups(first, second), [["a", "b"]])
         self.assertEqual(self.groups(first, second, apart=["b"]), [["a"], ["b"]])
+
+    def test_links_to_one_page(self):
+        page = stories.page_key("https://www.cnbc.com/2026/12/23/pce.html")
+        self.assertEqual(stories.page_key("https://www.cnbc.com/2026/12/23/pce.html?__source=reddit%7Cmain"), page)
+        video = stories.page_key("https://www.youtube.com/watch?v=abc123&feature=shared")
+        self.assertEqual(stories.page_key("https://youtu.be/abc123?si=x"), video)
+        self.assertNotEqual(stories.page_key("https://youtu.be/other"), video)
 
     def test_same_words(self):
         first = row("a", sub="news", title="Old Harbor Bridge Reopens After Nine Years of Repairs")

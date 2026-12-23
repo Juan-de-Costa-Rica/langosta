@@ -58,7 +58,7 @@ def extract(page, url):
         url,
         site=site.split(" | ")[0],
         title=_without_site(meta.get("og:title") or text(title), site),
-        byline=meta.get("author", ""),
+        byline=re.sub(r",(?=[^\W\d])", ", ", meta.get("author", "")),
         image=meta.get("og:image", ""),
         dek=meta.get("og:description", ""),
         paragraphs=[markup for markup, _ in paragraphs],

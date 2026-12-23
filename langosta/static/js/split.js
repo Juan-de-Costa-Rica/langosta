@@ -20,7 +20,6 @@ export function createSplit(page) {
   const sourceName = post.kind === "article" ? "Article" : "Picture";
   const narrow = window.matchMedia("(max-width: 900px)");
   const wantsStack = () => !narrow.matches && local.getItem("layout") === "stack";
-  const storySources = Boolean(data.story && data.story.length);
   const state = {
     ratio: clamp(Number(local.getItem("split")) || 0.5),
     stacked: wantsStack(),
@@ -33,15 +32,15 @@ export function createSplit(page) {
   const buttons = el("div", { class: "seg modes" });
   const split = {
     state, element, buttons, sourceName, knownBad, apply, setOpen,
-    /** The source switch sets these: redraw its buttons, and show another post's source. */
+    /** The source switch sets these: redraw its buttons, and show another post's source when there is one. */
     onApply: () => {},
-    pickSource: () => {},
-    hasAnySource: () => state.hasSource || storySources,
+    pickSource: null,
+    hasAnySource: () => state.hasSource || split.pickSource !== null,
   };
 
   /** A page with no source of its own never opens an empty pane. */
   function needSource() {
-    if (!state.hasSource && storySources) split.pickSource();
+    if (!state.hasSource && split.pickSource) split.pickSource();
   }
   const save = () => local.setItem("split", state.ratio.toFixed(3));
   function setStacked(value) {

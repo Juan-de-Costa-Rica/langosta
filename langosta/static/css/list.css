@@ -80,7 +80,6 @@
 }
 
 /* A story told in several threads: a dot per sub in its chip, a dot per other source after the headline. */
-.chip.stackchip { color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent); padding-left: .3em; }
 .chip.stackchip::before { display: none; }
 .stackchip .dots { display: inline-flex; }
 .stackchip .dots i { width: .85em; height: .85em; border-radius: 50%; background: var(--c); border: 2px solid var(--bg); margin-left: -.4em; }

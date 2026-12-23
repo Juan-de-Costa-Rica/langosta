@@ -33,22 +33,25 @@ export function storyComments(thread) {
     paint();
     draw();
   }
-  const buttons = subs.map((group) => {
-    const button = el("button", { class: "mix-sub", style: `--c:${storyColor(group.sub)}`, title: "Add or take out this sub's answers",
-      onclick: () => choose(() => (on.has(group.sub) ? on.delete(group.sub) : on.add(group.sub))) },
-    `r/${group.sub}`, el("span", { class: "mix-n" }, `· ${group.total.toLocaleString()}`));
-    button.dataset.sub = group.sub;
-    return button;
-  });
-  // "only" covers the count on hover, so nothing moves.
-  const chips = buttons.map((button, i) => el("span", { class: "mix-chip" }, button,
-    el("button", { class: "mix-only", title: `Only r/${subs[i].sub}'s answers`,
-      onclick: () => choose(() => { on.clear(); on.add(subs[i].sub); }) }, "only")));
+  const buttons = subs.map(({ sub, total }) => el("button", { class: "mix-sub", title: "Add or take out this sub's answers",
+    "aria-label": `r/${sub}, ${total.toLocaleString()} comments`,
+    onclick: () => choose(() => (on.has(sub) ? on.delete(sub) : on.add(sub))) }, sub));
+  // One bar, each sub as wide as its share. "only" covers the count on hover, so nothing moves.
+  const chips = subs.map(({ sub, total }, i) => el("span", { class: "mix-chip", style: `--c:${storyColor(sub)};--n:${Math.max(1, total)}` }, buttons[i],
+    el("span", { class: "mix-end" }, el("span", { class: "mix-n" }, total.toLocaleString()),
+      el("button", { class: "mix-only", title: `Only r/${sub}'s answers`, onclick: () => choose(() => { on.clear(); on.add(sub); }) }, "only"))));
   const addAll = () => subs.forEach((group) => on.add(group.sub));
-  const allButton = subs.length > 2 ? el("button", { class: "tool", title: "Every sub's answers in one list", onclick: () => choose(addAll) }, "All") : "";
-  const paint = () => buttons.forEach((button) => button.classList.toggle("off", !on.has(button.dataset.sub)));
-  const row = el("div", { class: "mix-subs" }, el("span", { class: "muted" }, "Comments from:"), ...chips, allButton);
+  const allButton = subs.length > 2 ? el("button", { class: "mix-all", title: "Every sub's answers in one list", onclick: () => choose(addAll) }, "All") : "";
+  const paint = () => {
+    row.classList.toggle("all-on", on.size === subs.length);
+    subs.forEach(({ sub }, i) => {
+      chips[i].classList.toggle("off", !on.has(sub));
+      buttons[i].setAttribute("aria-pressed", on.has(sub));
+    });
+  };
+  const row = el("div", { class: "mix-subs", role: "group", "aria-label": "Comments from" }, ...chips, allButton);
   paint();
+  row.classList.add("all-on"); // the others come by themselves, so no "All" yet
   draw();
   // This thread shows at once; the others mix in once loaded.
   Promise.allSettled(threads.filter((one) => one !== here).map(load)).then(() => choose(addAll));

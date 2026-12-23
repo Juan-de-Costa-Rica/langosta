@@ -50,12 +50,12 @@ img { display: block; max-width: 100%; }
 .muted { color: var(--muted); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-/* The colored sub label: text leaning to the ink on a light wash, so a row of them stays calm. */
+/* A sub's name with its colored dot. */
 .chip {
-  display: inline-flex; align-items: center; gap: .35em; font-size: .78rem; font-weight: 600;
-  color: color-mix(in srgb, var(--c) 66%, var(--ink)); background: color-mix(in srgb, var(--c) 9%, transparent);
-  padding: .12em .55em; border-radius: 99px; white-space: nowrap;
+  display: inline-flex; align-items: baseline; gap: .35em; font-size: .78rem; font-weight: 600;
+  color: var(--ink); white-space: nowrap;
 }
+.chip::before, .chip .dots { align-self: center; }
 .chip::before { content: ""; width: .5em; height: .5em; border-radius: 50%; background: var(--c); }
 .kicker { font-size: var(--fs-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
 

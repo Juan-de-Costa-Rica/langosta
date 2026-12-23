@@ -34,7 +34,7 @@ function postFacts(thread, topic) {
     el("span", {}, `u/${post.author} · ${post.age} · ▲ ${post.score} · ${totalOf(thread).toLocaleString()} comments`)];
 }
 
-/** A story is from all its subs, so no single author or score. The row names the subs when there is one. */
+/** A story is from all its subs, so no single author or score. With a row of sources, the comments' buttons name the subs. */
 function storyFacts(post, story, row) {
   return [...(row ? [] : story.subs.map((sub) => chip(sub, { color: sub.color }))),
     el("span", {}, `${post.age} · ${story.threads} posts · ${story.comments.toLocaleString()} comments`)];

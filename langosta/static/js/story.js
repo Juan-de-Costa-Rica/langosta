@@ -21,13 +21,17 @@ export function storyColor(sub) {
 export function storyHeader(thread) {
   if (!data.story || !data.story.length) return null;
   const all = [data.post, ...data.story];
+  const others = data.story.reduce((total, post) => total + Number(post.comments_n || 0), 0);
+  return { subs: subsOf(all), threads: all.length, comments: totalOf(thread) + others };
+}
+
+/** [{sub, color}] of these posts of the story, each sub once, in the order of their colors. */
+export function subsOf(posts) {
   const subs = [];
-  for (const post of all) {
+  for (const post of posts) {
     if (!subs.some((known) => known.sub.toLowerCase() === post.sub.toLowerCase())) subs.push({ sub: post.sub, color: storyColor(post.sub) });
   }
-  subs.sort((a, b) => storyPalette.indexOf(a.color) - storyPalette.indexOf(b.color));
-  const others = data.story.reduce((total, post) => total + Number(post.comments_n || 0), 0);
-  return { subs, threads: all.length, comments: totalOf(thread) + others };
+  return subs.sort((a, b) => storyPalette.indexOf(a.color) - storyPalette.indexOf(b.color));
 }
 
 const loaded = new Map();
@@ -45,14 +49,18 @@ export function storyThread(id) {
   return loaded.get(id);
 }
 
-/** Takes a post that is different news out of the story, after asking. "" for this page's own post. */
-export function splitButton(post) {
+/** Takes posts of one source that are different news out of the story, after asking. "" for this page's own post. */
+export function splitButton(...posts) {
+  const [post] = posts;
   if (post.own || post.id === data.post.id) return "";
   return el("button", { class: "tool apart-btn", title: "Take this post out of the story", onclick: async (e) => {
     e.stopPropagation();
-    if (!confirm(`Is r/${post.sub}'s post about different news? It leaves this story and comes back to your list as its own post.`)) return;
-    const response = await fetch(`/posts/${post.id}/split`, { method: "POST" });
-    if (response.ok) location.reload();
+    const question = posts.length > 1
+      ? `Are these ${posts.length} posts about different news? They leave this story and come back to your list as their own posts.`
+      : `Is r/${post.sub}'s post about different news? It leaves this story and comes back to your list as its own post.`;
+    if (!confirm(question)) return;
+    const responses = await Promise.all(posts.map(({ id }) => fetch(`/posts/${id}/split`, { method: "POST" })));
+    if (responses.every((response) => response.ok)) location.reload();
   } }, "Not the same news");
 }
 

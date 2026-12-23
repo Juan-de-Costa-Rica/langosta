@@ -6,7 +6,7 @@ async function check() {
   const { scrollerOf } = await appModule("./dom.js");
   const row = await until(() => document.querySelector(".mix-subs"));
   if (!row) return "no row";
-  if (row.querySelector(".tool")) return "All shown with two subs";
+  if (row.querySelector(".mix-all")) return "All shown with two subs";
   await wait(1500);
   if (!document.querySelector(".cm.has-sub")) return "not mixed on open";
   scrollerOf(row).scrollBy(0, row.getBoundingClientRect().top - 200);

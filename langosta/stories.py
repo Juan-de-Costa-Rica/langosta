@@ -27,7 +27,7 @@ good best big help use using anyone someone everyone every other really actually
 que los las con para por una uno del como pero sin mas este esta eso hay muy todo cuando donde
 """.split())
 TRACKING = re.compile(
-    r"utm_.*|ref|ref_src|reflink|st|s|t|smid|cmpid|fbclid|gclid|share|accesstoken|gift|giftcode|guccounter", re.I)
+    r"utm_.*|__source|ref|ref_src|reflink|st|s|t|smid|cmpid|fbclid|gclid|share|accesstoken|gift|giftcode|guccounter|si|feature", re.I)
 
 
 def story_words(title):
@@ -50,6 +50,8 @@ def page_key(url):
         return ""
     parts = urllib.parse.urlsplit(url.strip())
     host = re.sub(r"^(www|m|amp|mobile)\.", "", parts.netloc.lower())
+    if host == "youtu.be":
+        return page_key(f"https://youtube.com/watch?v={parts.path.strip('/')}")
     query = urllib.parse.urlencode([(k, v) for k, v in urllib.parse.parse_qsl(parts.query) if not TRACKING.fullmatch(k)])
     return host + parts.path.rstrip("/") + ("?" + query if query else "")
 

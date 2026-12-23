@@ -12,4 +12,12 @@ export async function until(find, tries = 50) {
   return find();
 }
 
+/** The addresses that videos matching `selector` get from now on. The test's files are no real videos, so a player soon gives up and clears its own. */
+export function videoAddresses(selector) {
+  const seen = [];
+  new MutationObserver((changes) => { for (const { target } of changes) if (target.matches(selector) && target.src) seen.push(target.src); })
+    .observe(document.body, { subtree: true, attributeFilter: ["src"] });
+  return seen;
+}
+
 export const report = (said) => { document.body.dataset.probe = said; };
