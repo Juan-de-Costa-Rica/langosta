@@ -59,6 +59,12 @@
     const style = document.createElement("style");
     style.textContent = ".bar, .inline-src, .open-src, .outline, .fab { display: none !important; }";
     document.head.append(style);
+    const fold = setInterval(() => {  // replies folded, so that every sub is in sight
+      const button = [...document.querySelectorAll(".story-slot button")].find((one) => one.textContent === "Fold replies");
+      if (!button || !document.querySelector(".cm.has-sub")) return;
+      clearInterval(fold);
+      button.click();
+    }, 50);
   }
   if (picture !== null) return;
   const note = document.createElement("a");

@@ -24,7 +24,7 @@ It runs on your own machine. No account, no ads, no tracking.
 
 <picture>
   <source srcset="https://langosta.online/shots/post-dark.png" media="(prefers-color-scheme: dark)">
-  <img src="https://langosta.online/shots/post.png" alt="A post: the article on the left, the comments of three subs on the right">
+  <img src="https://langosta.online/shots/post.png" alt="A post: the article on the left, the comments of five subs on the right">
 </picture>
 
 ## Install

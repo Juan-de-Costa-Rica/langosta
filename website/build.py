@@ -34,7 +34,7 @@ PICTURE_HOST = "https://pictures.example"  # articles need a full address for th
 OWN_PATH = re.compile(r"""(?<=["'`(])/(?=(?:posts|assets|settings|subs|session|img|preview|list\.json)\b)|(?<=href: ")/(?=")""")
 STORY = "/demo/posts/bridge1/"
 PAGE_PICTURES = (("list", "/demo/?picture", "1240,1000"), ("post", f"{STORY}?picture", "1240,800"), ("phone", "/demo/?picture", "390,800"),
-                 ("story", f"{STORY}?picture=comments", "900,680"), ("story-phone", f"{STORY}?picture=comments", "420,720"),
+                 ("story", f"{STORY}?picture=comments", "900,770"), ("story-phone", f"{STORY}?picture=comments", "420,960"),
                  ("share", f"{STORY}?picture", "1200,630"))
 CHROMIUM = os.environ.get("CHROMIUM", "chromium")
 

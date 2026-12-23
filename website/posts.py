@@ -36,6 +36,20 @@ BRIDGE_BIKES = [
          says(95, "tubeless", "You brought a tape measure to an opening party."),
          says(230, "spokesong", "Everybody brings something.")),
     says(120, "drizzle", "The boards are grooved across, so narrow tires do not catch. Somebody thought about this."),
+    says(96, "saddlebag", "Rode it twice before work. The first time for the bridge, the second time for the view."),
+    says(61, "bell_ringer", "Please use your bell and not your voice. The walkers were here first."),
+]
+BRIDGE_ENGINEERS = [
+    says(450, "load_path", "They lifted the deck in one night, at slack tide, with four jacks and no wind. The plan for that night was 300 pages long.",
+         says(130, "torque_note", "And page one said: if there is wind, go home.")),
+    says(205, "strain_gauge", "There are 60 sensors in the arch now. The last inspection was one person with a lamp."),
+    says(77, "spare_washer", "Every bolt has a number, and every number has a name next to it."),
+]
+BRIDGE_DRAWINGS = [
+    says(380, "section_cut", "Look at the joints. They kept every old plate that could still carry its load and left the new ones a shade lighter, so you can read the repair.",
+         says(74, "soft_pencil", "An honest repair. I am taking my students there in spring.")),
+    says(160, "arch_enemy", "The drawings of 1911 were in the library cellar the whole time. Always ask a librarian."),
+    says(82, "north_light", "The benches face the sea and not the city. Somebody argued for that in a meeting, and won."),
 ]
 HOME = [
     says(870, "patchpanel", "The calendar. Not because it is clever. The whole family looks at one screen in the kitchen, and nobody asks me who drives on Thursday.",
@@ -212,7 +226,10 @@ def elsewhere():
             Post("phone3", "BuyItForLife", "Finally a phone with screws instead of glue", 187, 5, link="https://benchtest.example/one-screwdriver", comments=PHONE_KEEPERS),
             Post("bats2", "biology", "Bat pups pick up the calls of the roost they grow up in", 126, 4, link="https://fieldnotes.example/bat-dialects", comments=BATS_BIOLOGY),
             Post("bridge3", "bicycling", "The harbor bridge is open again, and it has a real bike lane", 530, 3, link="https://harborpost.example/bridge-reopens",
-                 comments=BRIDGE_BIKES)]
+                 comments=BRIDGE_BIKES),
+            Post("bridge4", "architecture", "The harbor bridge repair, joint by joint", 410, 4, link="https://harborpost.example/bridge-reopens", comments=BRIDGE_DRAWINGS),
+            Post("bridge5", "engineering", "How they lifted the harbor bridge deck in one night", 640, 5, link="https://harborpost.example/bridge-reopens",
+                 comments=BRIDGE_ENGINEERS)]
 
 
 MORE_SUBS = {"europe": "news", "trains": "culture"}  # followed in the demo, and the topic each is in
