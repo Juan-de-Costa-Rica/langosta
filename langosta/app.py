@@ -46,7 +46,7 @@ class App:
     # The list
 
     def list_data(self):
-        data = dict(self.shared_data(), today=datetime.now().strftime("%Y-%m-%d"), posts=[], order=[], top_ids=[], frees="", error="",
+        data = dict(self.shared_data(), posts=[], order=[], top_ids=[], frees="", error="",
                     note="", no_subs=not self.store.settings().active_subs)
         feed_list = self.feed.current()
         if feed_list is None:

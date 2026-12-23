@@ -46,6 +46,8 @@ centers and a VPS probably won't work.
 2. Open <http://localhost:8080>. Give it about a minute to make the first list.
 3. Go to Settings and put in your own topics and subs.
 
+On Linux, if Docker says "permission denied", put `sudo` in front of the `docker` commands.
+
 Port 8080 already taken? Put `PORT=8090` (or whatever is free) in a file named `.env` next to `compose.yaml` and start it
 again. Then use that number wherever I say 8080.
 
@@ -111,7 +113,7 @@ goes in `.env` next to `compose.yaml`, one `NAME=value` per line:
 
 | Variable | What it does |
 |---|---|
-| `TZ` | Your time zone, for example `Europe/Madrid`. |
+| `TZ` | Your time zone, for the times in the log, for example `Europe/Madrid`. |
 | `PORT` | The port you open Langosta on. Without it, 8080. |
 | `LISTEN_ON` | `127.0.0.1` lets only this computer open Langosta. Without it, every device on your network can. |
 | `SITE_NAME` | The name at the top of the page. |

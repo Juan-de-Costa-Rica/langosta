@@ -14,9 +14,6 @@
     try { sessionStorage.setItem("demo-read", JSON.stringify(read)); } catch { /* Storage can be blocked; the demo then forgets. */ }
   };
 
-  // The pages were saved some time ago; show them as of today.
-  const now = new Date();
-  data.today = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((part) => String(part).padStart(2, "0")).join("-");
   const markRead = (list) => {
     for (const post of list.posts || []) {
       post.leaves = new Date(Date.now() + 12 * 3600e3).toISOString();

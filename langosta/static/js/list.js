@@ -94,10 +94,7 @@ function troubleNote() {
 }
 
 function masthead() {
-  // Noon, so no time zone moves the date to the day before or after.
-  const date = data.today
-    ? new Date(data.today + "T12:00:00").toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })
-    : "";
+  const date = new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
   return el("div", { class: "masthead" }, el("div", { class: "kicker" }, date), el("h1", {}, el("a", { href: "/", title: "Load the list again" }, mastMark(), data.name)));
 }
 
