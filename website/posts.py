@@ -61,6 +61,37 @@ TRAINS = [
     says(240, "ledger_line", "The turn came from selling the seats too. The sleepers were always full. It was the half empty seat cars that lost the money."),
     says(110, "platform9", "Six routes is a start. There were forty when my mother was young."),
 ]
+TRAINS_ABROAD = [
+    says(480, "window_seat", "Woke up at a border I had only seen on maps. Coffee came with a tiny spoon and the mountains. I was late for work and I did not mind.",
+         says(150, "timetable_tom", "Late by how much?"),
+         says(260, "window_seat", "One mountain.")),
+    says(290, "two_suitcases", "My parents met on this line in 1979. It stopped in 2009. We booked the first cabin when it came back, all four of us.",
+         says(70, "soft_landing", "Please tell me somebody cried.")),
+    says(130, "short_hop", "Now let me buy one ticket for the whole trip, please. I needed three sites and a printer."),
+]
+TRAINS_RIDERS = [
+    says(210, "couchette_c", "Bring earplugs, a long cable and slippers. The slippers are the part that people laugh at on the first night and copy on the second.",
+         says(95, "bogie_nights", "Lower berth, away from the wheels, feet to the window. You're welcome.")),
+    says(120, "railgauge", "The 44 year old cars ride softer than the new ones. Heavier frame. I will miss them, but not the heating."),
+]
+PHONE_USERS = [
+    says(340, "rom_reader", "The part that nobody mentions: the software is promised for ten years too. A battery that you can swap is no use on a phone that stopped getting updates.",
+         says(120, "beta_tester", "That line alone sold me.")),
+    says(160, "pocket_lint", "It is as thick as my phone from 2016, and I remember that one fitting my pocket just fine."),
+    says(-12, "thin_is_in", "I would rather have it thin and buy a new one.",
+         says(230, "rom_reader", "They heard you. That is every other phone.")),
+]
+PHONE_KEEPERS = [
+    says(290, "darned_socks", "Ask again in year eight. That is when we find out if they still sell the charging socket.",
+         says(110, "cast_iron_ana", "They print the prices of the parts today. That is more than my dishwasher ever did.")),
+    says(140, "grandpas_drill", "Screws instead of glue. My grandfather would not understand why this is news."),
+]
+BATS_BIOLOGY = [
+    says(170, "larynx_lab", "Songbirds, whales, elephants, a few bats and us. The list of animals that learn their sounds is short, so each new case is a big deal.",
+         says(60, "undergrad_owl", "And parrots, surely?"),
+         says(80, "larynx_lab", "And parrots. They would never let me forget them.")),
+    says(75, "sonogram", "The sonograms are worth opening. You can see the rise at the end of the call, no training needed."),
+]
 BREAD = [
     says(450, "crumb_theory", 'Two things. Heat drives the aroma molecules into the air, so more of them reach you. And the crust only just made them, in the <a href="https://en.wikipedia.org/wiki/Maillard_reaction">Maillard reaction</a>; many are gone within hours.',
          says(90, "proofbasket", "So a warmed up old loaf smells less, even at the same temperature?"),
@@ -119,6 +150,16 @@ ARTICLES = {
         "Passengers book earlier than they do for planes, on average six weeks ahead, and seven in ten come back within a year. Most say that they travel at night to win a day, not to save money.",
         "New cars remain the bottleneck. The oldest ones in service were built 44 years ago. Thirty are on order, and the first is due in spring.",
         "Two more routes are planned. The operators ask for one thing above all: tracks that are not closed for works every night at one.")),
+    "https://continental.example/sleeper-comeback": ("The Continental", "The sleeper is back, and it pays", "train", (
+        "At ten in the evening the platform is full of people in slippers. The night train to the coast leaves in twenty minutes, and it has been sold out since October.",
+        "For twenty years these trains were the first thing that every railway cut. This year six of them earned money, and three countries now argue about who gets the next one.",
+        "The guests have changed. A third of them travel for work, and one cabin in five is booked by a family. The most common complaint is that the trip is too short to sleep in.",
+        "A ticket across two borders still takes patience: each country sells its own part. The operators promise one ticket for the whole trip by next winter.")),
+    "https://sleepernotes.example/six-nights": ("Sleeper Notes", "Six nights, six trains: what the profitable ones do right", "train", (
+        "I rode all six night trains that made money this year, one after the other, with one bag and the same pair of socks. They are very different, and they have three things in common.",
+        "They leave after dinner and arrive before the first meeting. They turn the lights down by themselves at eleven. And somebody knocks with coffee half an hour before your stop, not before everybody's.",
+        "The oldest train was the best one. Its cars are 44 years old and heavy, and they roll through the switches like a ship. The heating has two settings, off and July.",
+        "What I would change: hooks. No train has enough hooks.")),
     "https://benchtest.example/one-screwdriver": ("Bench Test", "A phone that you repair with one screwdriver", "phone", (
         "The phone comes with a screwdriver in the box, and it is the only tool you need. Eight equal screws hold the back. Under it, battery, camera, socket and screen each come out by hand.",
         "We gave it to five people who had never opened a phone. All of them changed the battery in under six minutes, and four of them wanted to go on and take out the camera.",
@@ -147,6 +188,8 @@ def posts():
         Post("light1", "dataisbeautiful", "Every lighthouse on our coast, by the color of its light", 318, 6, image="/img/lighthouses.svg", flair="OC", comments=SHORT["lighthouse"]),
         Post("isles1", "geopolitics", "Three small islands sign a shared fishing treaty", 226, 5, link="https://smallstates.example/fishing-treaty", comments=SHORT["islands"]),
         Post("trains1", "Economics", "Night trains earn money again on six routes", 302, 3, link="https://railweek.example/night-trains", comments=TRAINS),
+        Post("trains2", "europe", "Night trains earn money again: six routes made a profit this year", 268, 4, link="https://continental.example/sleeper-comeback", comments=TRAINS_ABROAD),
+        Post("trains3", "trains", "I rode the six night trains that earn money again", 154, 5, link="https://sleepernotes.example/six-nights", comments=TRAINS_RIDERS),
         Post("rain1", "stocks", "Umbrella maker beats forecasts in a dry quarter", 204, 6, comments=SHORT["umbrella"], body=p("They filled the warehouse in July. Discuss.")),
         Post("scenes1", "movies", "The best closing scenes without a single word", 290, 5, comments=SHORT["scenes"], body=p("No speech, no voice over, no song that explains it.")),
         Post("novel1", "books", "A novel that is better the second time", 238, 4, comments=SHORT["novel"], body=p("Which one, and what did you miss at first?")),
@@ -164,6 +207,12 @@ def popular():
 
 
 def elsewhere():
-    """Found by search, in a sub the reader does not follow."""
-    return [Post("bridge3", "bicycling", "The harbor bridge is open again, and it has a real bike lane", 530, 3, link="https://harborpost.example/bridge-reopens",
+    """Found by search, in subs the reader does not follow."""
+    return [Post("phone2", "Android", "This phone opens with one screwdriver, and all of its parts are for sale", 231, 3, link="https://benchtest.example/one-screwdriver", comments=PHONE_USERS),
+            Post("phone3", "BuyItForLife", "Finally a phone with screws instead of glue", 187, 5, link="https://benchtest.example/one-screwdriver", comments=PHONE_KEEPERS),
+            Post("bats2", "biology", "Bat pups pick up the calls of the roost they grow up in", 126, 4, link="https://fieldnotes.example/bat-dialects", comments=BATS_BIOLOGY),
+            Post("bridge3", "bicycling", "The harbor bridge is open again, and it has a real bike lane", 530, 3, link="https://harborpost.example/bridge-reopens",
                  comments=BRIDGE_BIKES)]
+
+
+MORE_SUBS = {"europe": "news", "trains": "culture"}  # followed in the demo, and the topic each is in

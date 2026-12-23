@@ -64,6 +64,8 @@ def save_demo(out):
     with tempfile.TemporaryDirectory() as folder, mock.patch.object(articles, "get_public", web_page):
         app = App(Config(redlib_url=fake.url, data_dir=folder, session_file=f"{folder}/session.txt"))
         app.redlib.pause = 0
+        for sub, topic in posts.MORE_SUBS.items():
+            app.store.change_settings(lambda settings: settings.with_sub(sub, topic))
         app.refresher.refresh()
         server = make_server(app, ("127.0.0.1", 0))
         threading.Thread(target=server.serve_forever, daemon=True).start()

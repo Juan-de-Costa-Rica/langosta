@@ -109,8 +109,8 @@ body:not(.m-col) .open-src, body:not(.m-col) .col-only { display: none; }
 .cm-head .chip { margin-right: 2px; }
 
 .cm.has-sub { border-left: 3px solid var(--sc); padding-left: 8px; }
-/* Darkened, so white text reads on the light hues too. */
-.cm.has-sub > .cm-main > .cm-head .chip { color: #fff; background: color-mix(in srgb, var(--c) 77%, #000); }
+/* The look of the sub's button above the list, .mix-sub. */
+.cm.has-sub > .cm-main > .cm-head .chip { color: var(--ink); background: color-mix(in srgb, var(--c) 14%, transparent); box-shadow: inset 0 0 0 1.5px var(--c); }
 .cm.has-sub > .cm-main > .cm-head .chip::before { display: none; }
 .mix-subs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .mix-sub { font: inherit; font-size: var(--fs-ui); font-weight: 600; border: 1.5px solid var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); color: var(--ink); border-radius: 99px; padding: 3px 10px; cursor: pointer; }
