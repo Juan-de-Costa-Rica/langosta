@@ -10,20 +10,26 @@
 <meta property="og:url" content="https://langosta.online/">
 <meta property="og:title" content="Read Reddit like a morning paper">
 <meta property="og:description" content="One list that ends. One story, with every sub's comments. On your own machine.">
-<meta property="og:image" content="https://langosta.online/shots/share.png">
+<meta property="og:image" content="https://langosta.online/trailer/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f1e9db" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#211d19" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/img/icon.svg" type="image/svg+xml">
 <style>
 @font-face { font-family: "Newsreader"; src: url("/fonts/Newsreader.var.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
 @font-face { font-family: "InterVar"; src: url("/fonts/Inter.var.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
-:root { --bg: #f1e9db; --card: #fffdf8; --ink: #1c1c1e; --muted: #5e564c; --line: #dccfba; --accent: #b9301c; --shadow: rgb(70 45 20 / .38); --code: #1c1c1e; color-scheme: light dark; }
-@media (prefers-color-scheme: dark) { :root { --bg: #211d19; --card: #2b2621; --ink: #ece8e1; --muted: #aea599; --line: #3d362f; --accent: #ff6a4d; --shadow: rgb(0 0 0 / .6); --code: #121214; } }
+:root { --bg: #f1e9db; --card: #fffdf8; --ink: #1c1c1e; --muted: #5e564c; --line: #dccfba; --accent: #b9301c; --rule: #cbbb9f; --edge: rgb(70 45 20 / .1); --shadow: rgb(70 45 20 / .38); --code: #1c1c1e; --red: #b9301c; --on-red: #fffdf8; color-scheme: light dark; }
+@media (prefers-color-scheme: dark) { :root { --bg: #211d19; --card: #2b2621; --ink: #ece8e1; --muted: #aea599; --line: #3d362f; --accent: #ff6a4d; --rule: #4a4138; --edge: rgb(255 240 220 / .12); --shadow: rgb(0 0 0 / .6); --code: #121214; } }
 * { box-sizing: border-box; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 1.0625rem/1.55 "InterVar", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
 main, header, footer { width: min(1080px, 100% - 40px); margin-inline: auto; }
 h1, h2 { font-family: "Newsreader", Georgia, serif; font-weight: 700; letter-spacing: -.02em; line-height: 1.08; text-wrap: balance; margin: 0; }
-h1 { font-size: clamp(2.6rem, 6.5vw, 4.5rem); }
+h1 { font-size: clamp(2.6rem, 6.1vw, 4.3rem); }
 h2 { font-size: clamp(1.7rem, 3.4vw, 2.3rem); }
 p { margin: 0; text-wrap: pretty; }
 a { color: var(--accent); }
@@ -43,25 +49,36 @@ nav a:hover { color: var(--accent); }
 @keyframes steam { 0% { opacity: 0; transform: translateY(2px); } 45% { opacity: .85; } 100% { opacity: 0; transform: translateY(-2.5px); } }
 @keyframes cheers { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-14deg); } 55% { transform: rotate(10deg); } 80% { transform: rotate(-4deg); } }
 @media (prefers-reduced-motion: reduce) { .steam path, .cup:hover svg, .cup:focus-visible svg { animation: none; } }
-.hero { padding: clamp(48px, 9vw, 96px) 0 48px; display: grid; gap: 22px; max-width: 760px; }
-.hero p { font-size: 1.25rem; color: var(--muted); }
-.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
+.hero { padding: clamp(40px, 6vw, 68px) 0 clamp(36px, 4vw, 48px); display: grid; gap: 20px; justify-items: center; text-align: center; }
+.hero p { max-width: 720px; font-size: 1.1875rem; color: var(--muted); }
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 6px; }
 .button { padding: 12px 20px; border-radius: 10px; font-weight: 600; text-decoration: none; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
 .button.first { background: var(--accent); border-color: var(--accent); color: var(--bg); }
 .button:hover { border-color: var(--ink); }
-.shot { border-radius: 6px; overflow: hidden; background: var(--card); box-shadow: 0 2px 4px rgb(70 45 20 / .12), 0 30px 70px -14px var(--shadow); }
+.shot { border-radius: 6px; overflow: hidden; background: var(--card); box-shadow: 0 0 0 1px var(--edge), 0 2px 4px rgb(70 45 20 / .12), 0 30px 70px -14px var(--shadow); }
 .shot img { width: 100%; }
-.hero-shot { display: block; }
-.hero .small { font-size: 1rem; }
-.part { padding: clamp(56px, 9vw, 104px) 0 0; display: grid; gap: 28px; }
-.part > div:first-child { max-width: 680px; display: grid; gap: 14px; }
+picture.shot { display: block; }
+.trailer { position: relative; aspect-ratio: 16 / 9; }
+.trailer video { display: block; width: 100%; height: 100%; }
+.trailer video:focus-visible { outline-offset: -3px; }
+.play { position: absolute; inset: 0; width: 100%; border: 0; padding: 5% 0 0; background: none; color: var(--on-red); cursor: pointer; display: grid; place-items: center; }
+.play[hidden] { display: none; }
+.play span { display: flex; align-items: center; gap: 12px; padding: 16px 26px 16px 22px; border-radius: 99px; background: var(--red); font: 600 1.125rem/1 "InterVar", system-ui, sans-serif; box-shadow: 0 12px 30px -8px rgb(70 45 20 / .55); transition: transform .18s ease-out; }
+.play:hover span { transform: scale(1.05); }
+.play:focus-visible { outline-offset: -6px; }
+.hero .small { font-size: .9375rem; }
+.part { margin-top: clamp(56px, 8vw, 92px); padding-top: clamp(24px, 3vw, 32px); border-top: 1px solid var(--rule); display: grid; gap: clamp(28px, 4vw, 44px); scroll-margin-top: 0; }
+.intro { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 14px 48px; }
+.intro > div { display: grid; gap: 14px; align-content: start; }
 .part p { color: var(--muted); }
-.pair { grid-template-columns: minmax(0, 1fr) 280px; align-items: center; gap: 56px; }
-.pair .shot { border-radius: 26px; }
-pre { margin: 0; padding: 18px 20px; border-radius: 12px; background: var(--code); color: #f1f1ee; overflow-x: auto; font: .95rem/1.7 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
-ol { margin: 0; padding-left: 1.3em; display: grid; gap: 14px; max-width: 900px; }
+.both { display: grid; grid-template-columns: minmax(0, 1fr) 236px; align-items: end; padding-bottom: 36px; }
+.both .shot:first-child { margin-right: -110px; }
+.both .shot:last-child { position: relative; margin-bottom: -36px; border-radius: 26px; }
+.code { position: relative; margin: 10px 0; }
+pre { margin: 0; padding: 18px 20px; border-radius: 8px; background: var(--code); color: #f1f1ee; overflow-x: auto; font: .95rem/1.7 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+ol { margin: 0; padding-left: 1.3em; display: grid; gap: 14px; max-width: 960px; }
 ol li, .part > * { min-width: 0; }
-ol pre, ol p { margin-top: 10px; }
+ol p { margin-top: 14px; }
 ul { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; color: var(--muted); }
 dl { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 28px 48px; }
 dt { font-weight: 650; margin-bottom: 4px; }
@@ -69,9 +86,22 @@ dd { margin: 0; color: var(--muted); }
 dl.coins { grid-template-columns: 1fr; gap: 16px; }
 .coins dd { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .coins code { font: 1rem/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: var(--ink); overflow-wrap: anywhere; min-width: 0; }
-.coins button { font: 600 .9375rem "InterVar", system-ui, sans-serif; padding: 6px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
-footer { margin-top: clamp(56px, 9vw, 104px); padding: 20px 0 40px; border-top: 1px solid var(--line); font-size: .9375rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; }
-@media (max-width: 760px) { .pair { grid-template-columns: 1fr; gap: 28px; } .pair .shot { max-width: 280px; } nav a.wide { display: none; } }
+[data-copy] { font: 600 .9375rem "InterVar", system-ui, sans-serif; padding: 6px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+[data-copy][hidden] { display: none; }
+.said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+[data-copy]:hover { border-color: var(--ink); }
+.code [data-copy] { position: absolute; top: 12px; right: 12px; padding: 6px 12px; font-size: .8125rem; background: #2c2c30; border-color: #45454b; color: #f1f1ee; }
+footer { margin-top: clamp(56px, 8vw, 92px); padding: 20px 0 40px; border-top: 3px double var(--ink); font-size: .9375rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; }
+@media (max-width: 760px) {
+  .intro { grid-template-columns: 1fr; }
+  nav a.wide { display: none; }
+  .hero p { font-size: 1.125rem; }
+  .play span { padding: 12px 18px 12px 15px; font-size: 1rem; }
+  .both { grid-template-columns: 1fr; padding: 0; }
+  .both .shot:first-child { display: none; }
+  .both .shot:last-child { width: min(300px, 100%); margin: 0 auto; }
+  .code [data-copy]:not([hidden]) { position: static; display: block; margin: 8px 0 0 auto; }
+}
 </style>
 </head>
 <body>
@@ -88,58 +118,69 @@ footer { margin-top: clamp(56px, 9vw, 104px); padding: 20px 0 40px; border-top: 
     <div class="actions"><a class="button first" href="/demo/">Try the demo</a><a class="button" href="#install">Install it</a></div>
     <p class="small">Free for personal use. With Docker running, it's one small file and about a minute to your first list.</p>
   </section>
-  <picture class="shot hero-shot">
-    <source srcset="/shots/phone-dark.png" media="(max-width: 600px) and (prefers-color-scheme: dark)" width="585" height="1200">
-    <source srcset="/shots/phone.png" media="(max-width: 600px)" width="585" height="1200">
-    <source srcset="/shots/list-dark.png" media="(prefers-color-scheme: dark)"><img src="/shots/list.png" width="1860" height="1500" alt="The list: two top stories, then a section for each topic"></picture>
+  <div class="shot trailer">
+    <video src="/trailer/langosta.mp4" poster="/trailer/poster.jpg" width="1920" height="1080" preload="none" playsinline controls aria-label="The Langosta trailer: one story, five subs, one page"></video>
+    <button class="play" type="button" hidden><span><svg viewBox="0 0 20 20" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M4 2.4v15.2a1 1 0 0 0 1.5.9l12.4-7.6a1 1 0 0 0 0-1.8L5.5 1.5A1 1 0 0 0 4 2.4z"/></svg>Watch the trailer</span></button>
+  </div>
 
   <section class="part">
-    <div>
+    <div class="intro">
       <h2>One story, every sub's comments</h2>
-      <p>The same news gets posted in five different subs, and the good comments are spread over all of them. Langosta puts them on one page. Every sub has its own color, so you always know who's talking.</p>
-      <ul>
-        <li>Turn a sub on or off with a click, or read just one.</li>
-        <li>Switch between the articles they linked to.</li>
-        <li>Pick where it looks: only your subs, or anywhere on Reddit that posted the same link. Or turn it off.</li>
-      </ul>
+      <div>
+        <p>The same news gets posted in five different subs, and the good comments are spread over all of them. Langosta puts them on one page. Every sub has its own color, so you always know who's talking.</p>
+        <ul>
+          <li>Turn a sub on or off with a click, or read just one.</li>
+          <li>Switch between the articles they linked to.</li>
+          <li>Pick where it looks: only your subs, or anywhere on Reddit that posted the same link. Or turn it off.</li>
+        </ul>
+      </div>
     </div>
-    <picture class="shot" style="display:block">
+    <picture class="shot">
       <source srcset="/shots/story-phone-dark.png" media="(max-width: 600px) and (prefers-color-scheme: dark)" width="630" height="1440">
       <source srcset="/shots/story-phone.png" media="(max-width: 600px)" width="630" height="1440">
-      <source srcset="/shots/story-dark.png" media="(prefers-color-scheme: dark)"><img src="/shots/story.png" width="1350" height="1155" loading="lazy" alt="One story with the comments of five subs in one list, each sub in its own color"></picture>
+      <source srcset="/shots/story-dark.png" media="(prefers-color-scheme: dark)"><img src="/shots/story.png" width="1440" height="1200" loading="lazy" alt="One story with the comments of five subs in one list, each sub in its own color"></picture>
   </section>
 
   <section class="part">
-    <div>
+    <div class="intro">
       <h2>The article and the comments, side by side</h2>
-      <p>No more jumping between tabs. The article opens right next to what people say about it, or stacked above if you like that better.</p>
+      <div>
+        <p>No more jumping between tabs. The article opens right next to what people say about it, or stacked above if you like that better.</p>
+      </div>
     </div>
-    <picture class="shot" style="display:block"><source srcset="/shots/post-dark.png" media="(prefers-color-scheme: dark)"><img src="/shots/post.png" width="1860" height="1200" loading="lazy" alt="A post: the article on the left, the comments of five subs on the right"></picture>
+    <picture class="shot"><source srcset="/shots/post-dark.png" media="(prefers-color-scheme: dark)"><img src="/shots/post.png" width="1860" height="1200" loading="lazy" alt="A post: the article on the left, the comments of five subs on the right"></picture>
   </section>
 
-  <section class="part pair">
-    <div>
+  <section class="part">
+    <div class="intro">
       <h2>A post has to earn its place</h2>
-      <p>Langosta compares how much people talk about a post with what its own sub usually gets, so a small sub can beat a huge one. Every topic has a few spots. If nothing good happened today, a spot just stays empty.</p>
-      <p>Topics, subs, words you never want to see, how picky it is: all yours to set. Langosta also notices which topics you open most and gives them more room. A few posts come from Reddit's Popular page, so you don't miss the big stuff. Set that to zero if you don't want it.</p>
+      <div>
+        <p>Langosta compares how much people talk about a post with what its own sub usually gets, so a small sub can beat a huge one. Every topic has a few spots. If nothing good happened today, a spot just stays empty.</p>
+        <p>Topics, subs, words you never want to see, how picky it is: all yours to set. Langosta also notices which topics you open most and gives them more room. A few posts come from Reddit's Popular page, so you don't miss the big stuff. Set that to zero if you don't want it.</p>
+      </div>
     </div>
-    <picture class="shot"><source srcset="/shots/phone-dark.png" media="(prefers-color-scheme: dark)"><img src="/shots/phone.png" width="585" height="1200" loading="lazy" alt="The list on a phone"></picture>
+    <div class="both">
+      <picture class="shot"><source srcset="/shots/list-dark.png" media="(prefers-color-scheme: dark)"><img src="/shots/list.png" width="1860" height="1500" loading="lazy" alt="The list: two top stories, then a section for each topic"></picture>
+      <picture class="shot"><source srcset="/shots/phone-dark.png" media="(prefers-color-scheme: dark)"><img src="/shots/phone.png" width="585" height="1200" loading="lazy" alt="The same list on a phone"></picture>
+    </div>
   </section>
 
   <section class="part" id="install">
-    <div>
+    <div class="intro">
       <h2>Install</h2>
-      <p>You need Docker and a computer that's on when you want to read: a home server, a Raspberry Pi, or just the one you're using now. Run it at home, because Reddit blocks most data centers.</p>
-      <p>Never used Docker? Get <a href="https://docs.docker.com/get-started/get-docker/">Docker Desktop</a> for Windows or a Mac, or <a href="https://docs.docker.com/engine/install/">Docker Engine</a> for Linux and the Pi (64-bit), and start it.</p>
+      <div>
+        <p>You need Docker and a computer that's on when you want to read: a home server, a Raspberry Pi, or just the one you're using now. Run it at home, because Reddit blocks most data centers.</p>
+        <p>Never used Docker? Get <a href="https://docs.docker.com/get-started/get-docker/">Docker Desktop</a> for Windows or a Mac, or <a href="https://docs.docker.com/engine/install/">Docker Engine</a> for Linux and the Pi (64-bit), and start it.</p>
+      </div>
     </div>
     <ol>
-      <li>Open a terminal and run these lines:<pre>mkdir langosta
+      <li>Open a terminal and run these lines:<div class="code"><pre>mkdir langosta
 cd langosta
 curl -O https://raw.githubusercontent.com/Juan-de-Costa-Rica/langosta/main/compose.yaml
-docker compose up -d</pre><p>On Windows, use PowerShell and these ones:</p><pre>mkdir langosta
+docker compose up -d</pre><button type="button" data-copy hidden>Copy</button></div><p>On Windows, use PowerShell and these ones:</p><div class="code"><pre>mkdir langosta
 cd langosta
 curl.exe -O https://raw.githubusercontent.com/Juan-de-Costa-Rica/langosta/main/compose.yaml
-docker compose up -d</pre></li>
+docker compose up -d</pre><button type="button" data-copy hidden>Copy</button></div></li>
       <li>Open <b>http://localhost:8080</b>. Give it about a minute to make the first list.</li>
       <li>It starts with some subs to get you going. Go to Settings and put in your own.</li>
     </ol>
@@ -160,21 +201,37 @@ docker compose up -d</pre></li>
 
   <!-- coffee -->
   <section class="part" id="coffee">
-    <div>
+    <div class="intro">
       <h2>Buy me a coffee</h2>
-      <p>I make Langosta on my own. If it gives you your mornings back, a coffee is very welcome.</p>
+      <div>
+        <p>I make Langosta on my own. If it gives you your mornings back, a coffee is very welcome.</p>
+      </div>
     </div>
     <dl class="coins">
 {{COFFEE}}
     </dl>
-    <script>
-      document.querySelectorAll("[data-copy]").forEach((button) => button.addEventListener("click", async () => {
-        try { await navigator.clipboard.writeText(button.dataset.copy); button.textContent = "Copied"; } catch { button.textContent = "Select it by hand"; }
-      }));
-    </script>
   </section>
   <!-- /coffee -->
 </main>
 <footer><span>Langosta is not connected to Reddit. The posts on this page and in the demo are made up.</span><a href="{{REPO}}">Code on GitHub</a></footer>
+<span class="said" role="status"></span>
+<script>
+  document.querySelectorAll("[data-copy]").forEach((button) => {
+    button.hidden = false;
+    button.addEventListener("click", async () => {
+      const text = button.dataset.copy || button.previousElementSibling.textContent;
+      let said = "Copied";
+      try { await navigator.clipboard.writeText(text); } catch { said = "Select it by hand"; }
+      button.textContent = document.querySelector(".said").textContent = said;
+      setTimeout(() => { button.textContent = "Copy"; }, 2500);
+    });
+  });
+
+  const video = document.querySelector("video"), play = document.querySelector(".play");
+  video.controls = false;
+  play.hidden = false;
+  play.addEventListener("click", () => { video.controls = true; video.play(); video.focus(); });
+  video.addEventListener("play", () => { play.hidden = true; });
+</script>
 </body>
 </html>

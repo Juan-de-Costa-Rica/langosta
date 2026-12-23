@@ -2,7 +2,8 @@
 
 The front page is `index.html`. The demo under /demo/ is the app itself: it runs on the made-up
 posts, and every page and answer is saved. `demo.js` stands in for the server afterwards.
-With Chromium at hand, the front page's pictures are taken from that demo.
+With Chromium at hand, the front page's pictures are taken from that demo. The trailer is not part of
+the repo: its files stay in /trailer/ on the web host.
 """
 import functools
 import json
@@ -34,8 +35,7 @@ PICTURE_HOST = "https://pictures.example"  # articles need a full address for th
 OWN_PATH = re.compile(r"""(?<=["'`(])/(?=(?:posts|assets|settings|subs|session|img|preview|list\.json)\b)|(?<=href: ")/(?=")""")
 STORY = "/demo/posts/bridge1/"
 PAGE_PICTURES = (("list", "/demo/?picture", "1240,1000"), ("post", f"{STORY}?picture", "1240,800"), ("phone", "/demo/?picture", "390,800"),
-                 ("story", f"{STORY}?picture=comments", "900,770"), ("story-phone", f"{STORY}?picture=comments", "420,960"),
-                 ("share", f"{STORY}?picture", "1200,630"))
+                 ("story", f"{STORY}?picture=comments", "960,800"), ("story-phone", f"{STORY}?picture=comments", "420,960"))
 CHROMIUM = os.environ.get("CHROMIUM", "chromium")
 
 
@@ -106,7 +106,7 @@ def save_front(out):
     addresses = {coin: address for coin, address in COFFEE.items() if address}
     if not addresses:
         page = re.sub(r"<!-- coffee -->.*?<!-- /coffee -->", "", page, flags=re.S)
-    rows = [f'<div><dt>{coin}</dt><dd><code>{address}</code><button data-copy="{address}">Copy</button></dd></div>' for coin, address in addresses.items()]
+    rows = [f'<div><dt>{coin}</dt><dd><code>{address}</code><button type="button" data-copy="{address}" hidden>Copy</button></dd></div>' for coin, address in addresses.items()]
     save(out / "index.html", page.replace("{{COFFEE}}", "\n".join(rows)))
     save(out / "robots.txt", "User-agent: *\nDisallow: /demo/\n")  # its news is made up
     for name in ("fonts/Newsreader.var.woff2", "fonts/Inter.var.woff2", "fonts/Newsreader.LICENSE.txt", "fonts/Inter.LICENSE.txt", "img/icon.svg", "img/lobster-mark.svg"):
