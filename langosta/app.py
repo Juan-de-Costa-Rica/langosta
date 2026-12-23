@@ -61,7 +61,8 @@ class App:
         return dict(data, loading=False, posts=rows, order=feed_list.order, top_ids=feed_list.top_ids, frees=iso(feed_list.next_free_at))
 
     def _row(self, post, feed_list):
-        large = self._large_picture(post) if post.get("lead") else ""
+        is_big = post.get("lead") or post["id"] in feed_list.top_ids  # a read top story keeps its place, and its large picture
+        large = self._large_picture(post) if is_big else ""
         return dict(post, how=feed_list.read.get(post["id"], ""), pic=self._picture(post), large_pic=large, media=is_media(post),
                     leaves=iso(feed_list.leaves_at(post)), age=age_text(post, self.clock()))
 

@@ -363,6 +363,9 @@ class Articles(AppTest):
         self.web[self.url] = '<meta property="og:image" content="/bridge.jpg">' + ARTICLE
         self.app.refresher.refresh()
         self.assertEqual(self.rows()["bridge1"]["large_pic"], "https://example.com/bridge.jpg")
+        self.call("/posts/bridge1")
+        row = self.rows()["bridge1"]
+        self.assertEqual((row["how"], row["large_pic"]), ("open", "https://example.com/bridge.jpg"), "a read one keeps its place and its picture")
 
     def test_refused_article_comes_from_the_archive(self):
         self.web[self.url] = self.error(403, b"Just a moment...")
