@@ -35,21 +35,24 @@
 <style>
 @font-face { font-family: "Newsreader"; src: url("/fonts/Newsreader.woff2") format("woff2"); font-weight: 700; font-display: swap; }
 @font-face { font-family: "InterVar"; src: url("/fonts/Inter.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+/* Until the fonts are here: Times and Arial at the same width, so nothing moves. */
+@font-face { font-family: "Newsreader early"; src: local("Times New Roman Bold"), local("TimesNewRomanPS-BoldMT"), local("Liberation Serif Bold"), local("LiberationSerif-Bold"); font-weight: 700; size-adjust: 108%; ascent-override: 68.1%; descent-override: 24.5%; line-gap-override: 0%; }
+@font-face { font-family: "Inter early"; src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans"); font-weight: 400 700; size-adjust: 105.8%; ascent-override: 91.6%; descent-override: 22.8%; line-gap-override: 0%; }
 :root { --bg: #f1e9db; --card: #fffdf8; --ink: #1c1c1e; --muted: #5e564c; --line: #dccfba; --accent: #b9301c; --rule: #cbbb9f; --edge: rgb(70 45 20 / .1); --shadow: rgb(70 45 20 / .38); --code: #1c1c1e; --red: #b9301c; --on-red: #fffdf8; color-scheme: light dark; }
 @media (prefers-color-scheme: dark) { :root { --bg: #211d19; --card: #2b2621; --ink: #ece8e1; --muted: #aea599; --line: #3d362f; --accent: #ff6a4d; --rule: #4a4138; --edge: rgb(255 240 220 / .12); --shadow: rgb(0 0 0 / .6); --code: #121214; } }
 * { box-sizing: border-box; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 1.0625rem/1.55 "InterVar", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 1.0625rem/1.55 "InterVar", "Inter early", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
 main, header, footer { width: min(1080px, 100% - 40px); margin-inline: auto; }
-h1, h2 { font-family: "Newsreader", Georgia, serif; font-weight: 700; letter-spacing: -.02em; line-height: 1.08; text-wrap: balance; margin: 0; }
+h1, h2 { font-family: "Newsreader", "Newsreader early", Georgia, serif; font-weight: 700; letter-spacing: -.02em; line-height: 1.08; text-wrap: balance; margin: 0; }
 h1 { font-size: clamp(2.6rem, 6.1vw, 4.3rem); }
 h2 { font-size: clamp(1.7rem, 3.4vw, 2.3rem); }
 p { margin: 0; text-wrap: pretty; }
 a { color: var(--accent); }
 img { display: block; max-width: 100%; height: auto; }
 header { display: flex; align-items: center; justify-content: space-between; padding: 20px 0 14px; border-bottom: 3px double var(--ink); }
-.name { display: flex; align-items: center; gap: 8px; font: 700 1.6rem/1 "Newsreader", Georgia, serif; color: inherit; text-decoration: none; }
+.name { display: flex; align-items: center; gap: 8px; font: 700 1.6rem/1 "Newsreader", "Newsreader early", Georgia, serif; color: inherit; text-decoration: none; }
 .name img { height: 1.1em; }
 nav { display: flex; align-items: center; gap: 20px; font-size: .9375rem; font-weight: 600; }
 nav a { color: inherit; text-decoration: none; }
@@ -77,7 +80,7 @@ picture.shot { display: block; }
 .trailer video:focus-visible { outline-offset: -3px; }
 .play { position: absolute; inset: 0; width: 100%; border: 0; padding: 5% 0 0; background: none; color: var(--on-red); cursor: pointer; display: grid; place-items: center; }
 .play[hidden] { display: none; }
-.play span { display: flex; align-items: center; gap: 12px; padding: 16px 26px 16px 22px; border-radius: 99px; background: var(--red); font: 600 1.125rem/1 "InterVar", system-ui, sans-serif; box-shadow: 0 12px 30px -8px rgb(70 45 20 / .55); transition: transform .18s ease-out; }
+.play span { display: flex; align-items: center; gap: 12px; padding: 16px 26px 16px 22px; border-radius: 99px; background: var(--red); font: 600 1.125rem/1 "InterVar", "Inter early", system-ui, sans-serif; box-shadow: 0 12px 30px -8px rgb(70 45 20 / .55); transition: transform .18s ease-out; }
 .play:hover span { transform: scale(1.05); }
 .play:focus-visible { outline-offset: -6px; }
 .hero .small { font-size: .9375rem; }
@@ -100,7 +103,7 @@ dd { margin: 0; color: var(--muted); }
 dl.coins { grid-template-columns: 1fr; gap: 16px; }
 .coins dd { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .coins code { font: 1rem/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: var(--ink); overflow-wrap: anywhere; min-width: 0; }
-[data-copy] { font: 600 .9375rem "InterVar", system-ui, sans-serif; padding: 6px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+[data-copy] { font: 600 .9375rem "InterVar", "Inter early", system-ui, sans-serif; padding: 6px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
 [data-copy][hidden] { display: none; }
 .said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 [data-copy]:hover { border-color: var(--ink); }
