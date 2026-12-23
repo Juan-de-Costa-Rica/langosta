@@ -5,6 +5,7 @@ posts, and every page and answer is saved. `demo.js` stands in for the server af
 With Chromium at hand, the front page's pictures are taken from that demo. The trailer is not part of
 the repo: its files stay in /trailer/ on the web host.
 """
+import base64
 import functools
 import json
 import os
@@ -36,7 +37,26 @@ OWN_PATH = re.compile(r"""(?<=["'`(])/(?=(?:posts|assets|settings|subs|session|i
 STORY = "/demo/posts/bridge1/"
 PAGE_PICTURES = (("list", "/demo/?picture", "1240,1000"), ("post", f"{STORY}?picture", "1240,800"), ("phone", "/demo/?picture", "390,800"),
                  ("story", f"{STORY}?picture=comments", "960,800"), ("story-phone", f"{STORY}?picture=comments", "420,960"))
+PICTURE_WIDTHS = {"list": (1860, 1200, 800), "post": (1860, 1200, 800), "story": (1440, 800), "story-phone": (630,), "phone": (585, 390)}
+README_PICTURES = ("list", "post")  # these stay as PNG too
 CHROMIUM = os.environ.get("CHROMIUM", "chromium")
+LIGHTER = """<!doctype html>IMAGES<pre></pre><script>
+window.onload = () => {
+  const made = {};
+  for (const image of document.images) {
+    for (const width of image.dataset.widths.split(" ").map(Number)) {
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = Math.round(width * image.naturalHeight / image.naturalWidth);
+      const pen = canvas.getContext("2d");
+      pen.imageSmoothingQuality = "high";
+      pen.drawImage(image, 0, 0, canvas.width, canvas.height);
+      made[`${image.alt}-${width}`] = canvas.toDataURL("image/webp", 0.82).split(",")[1];
+    }
+  }
+  document.querySelector("pre").textContent = JSON.stringify(made);
+};
+</script>"""
 
 
 def web_page(url, timeout=20):
@@ -120,26 +140,46 @@ class _QuietHandler(SimpleHTTPRequestHandler):
         pass
 
 
+def chromium(url, *options):
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile:
+        return subprocess.run([
+            CHROMIUM, "--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--force-prefers-reduced-motion",
+            "--virtual-time-budget=6000", f"--user-data-dir={profile}", *options, url], capture_output=True, timeout=60, check=True).stdout.decode()
+
+
 def take_pictures(out):
     server = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(_QuietHandler, directory=out))
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    (out / "shots").mkdir(exist_ok=True)
+    address = f"http://127.0.0.1:{server.server_port}"
+    shots = out / "shots"
+    shots.mkdir(exist_ok=True)
 
     def take(name, path, size, dark):
-        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile:
-            subprocess.run([
-                CHROMIUM, "--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--force-prefers-reduced-motion",
-                *(["--blink-settings=preferredColorScheme=0"] if dark else []),
-                "--force-device-scale-factor=1.5", "--virtual-time-budget=6000", f"--user-data-dir={profile}", f"--window-size={size}",
-                f"--screenshot={out}/shots/{name}{'-dark' if dark else ''}.png", f"http://127.0.0.1:{server.server_port}{path}"],
-                capture_output=True, timeout=60, check=True)
+        chromium(address + path, "--force-device-scale-factor=1.5", f"--window-size={size}", f"--screenshot={shots / name}{'-dark' if dark else ''}.png",
+                 *(["--blink-settings=preferredColorScheme=0"] if dark else []))
 
     jobs = [threading.Thread(target=take, args=(*picture, dark)) for picture in PAGE_PICTURES for dark in (False, True)]
     for job in jobs:
         job.start()
     for job in jobs:
         job.join()
+    save_lighter_pictures(shots, address)
     server.shutdown()
+
+
+def save_lighter_pictures(shots, address):
+    """The page's own copies, as WebP in every width it asks for."""
+    page = shots / "lighter.html"
+    wanted = {name + look: widths for name, widths in PICTURE_WIDTHS.items() for look in ("", "-dark")}
+    images = "".join(f'<img src="{name}.png" alt="{name}" data-widths="{" ".join(map(str, widths))}">' for name, widths in wanted.items())
+    page.write_text(LIGHTER.replace("IMAGES", images))
+    made = json.loads(re.search(r"<pre>(.*?)</pre>", chromium(f"{address}/shots/lighter.html", "--dump-dom"), re.S).group(1))
+    page.unlink()
+    for name, content in made.items():
+        save(shots / f"{name}.webp", base64.b64decode(content))
+    for name in wanted:
+        if name.removesuffix("-dark") not in README_PICTURES:
+            (shots / f"{name}.png").unlink()
 
 
 def main(out):

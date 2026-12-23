@@ -53,7 +53,7 @@ a { color: var(--accent); }
 img { display: block; max-width: 100%; height: auto; }
 header { display: flex; align-items: center; justify-content: space-between; padding: 20px 0 14px; border-bottom: 3px double var(--ink); }
 .name { display: flex; align-items: center; gap: 8px; font: 700 1.6rem/1 "Newsreader", "Newsreader early", Georgia, serif; color: inherit; text-decoration: none; }
-.name img { height: 1.1em; }
+.name img { width: auto; height: 1.1em; }
 nav { display: flex; align-items: center; gap: 20px; font-size: .9375rem; font-weight: 600; }
 nav a { color: inherit; text-decoration: none; }
 nav a:hover { color: var(--accent); }
@@ -123,7 +123,7 @@ footer { margin-top: clamp(56px, 8vw, 92px); padding: 20px 0 40px; border-top: 3
 </head>
 <body>
 <header>
-  <a class="name" href="/"><img src="/img/lobster-mark.svg" alt="">Langosta</a>
+  <a class="name" href="/"><img src="/img/lobster-mark.svg" width="49" height="61" alt="">Langosta</a>
   <nav><a href="/demo/">Demo</a><a class="wide" href="#install">Install</a><a href="{{REPO}}">GitHub</a><!-- coffee --><a class="cup" href="#coffee" title="Buy me a coffee" aria-label="Buy me a coffee"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     <g class="steam"><path d="M7.5 7.5c-1.2-1.4 1.2-2.4 0-4"/><path d="M11 7.5c-1.2-1.4 1.2-2.4 0-4"/><path d="M14.5 7.5c-1.2-1.4 1.2-2.4 0-4"/></g>
     <path class="mug" d="M4 10.5h14v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM18 12h1a2.4 2.4 0 0 1 0 4.8h-1.3"/></svg></a><!-- /coffee --></nav>
@@ -154,9 +154,9 @@ footer { margin-top: clamp(56px, 8vw, 92px); padding: 20px 0 40px; border-top: 3
       </div>
     </div>
     <picture class="shot">
-      <source srcset="/shots/story-phone-dark.png" media="(max-width: 600px) and (prefers-color-scheme: dark)" width="630" height="1440">
-      <source srcset="/shots/story-phone.png" media="(max-width: 600px)" width="630" height="1440">
-      <source srcset="/shots/story-dark.png" media="(prefers-color-scheme: dark)"><img src="/shots/story.png" width="1440" height="1200" loading="lazy" alt="One story with the comments of five subs in one list, each sub in its own color"></picture>
+      <source srcset="/shots/story-phone-dark-630.webp" media="(max-width: 600px) and (prefers-color-scheme: dark)" width="630" height="1440">
+      <source srcset="/shots/story-phone-630.webp" media="(max-width: 600px)" width="630" height="1440">
+      <source srcset="/shots/story-dark-1440.webp 1440w, /shots/story-dark-800.webp 800w" sizes="(max-width: 1120px) calc(100vw - 40px), 1080px" media="(prefers-color-scheme: dark)"><img src="/shots/story-800.webp" srcset="/shots/story-1440.webp 1440w, /shots/story-800.webp 800w" sizes="(max-width: 1120px) calc(100vw - 40px), 1080px" width="1440" height="1200" loading="lazy" alt="One story with the comments of five subs in one list, each sub in its own color"></picture>
   </section>
 
   <section class="part">
@@ -166,7 +166,7 @@ footer { margin-top: clamp(56px, 8vw, 92px); padding: 20px 0 40px; border-top: 3
         <p>No more jumping between tabs. The article opens right next to what people say about it, or stacked above if you like that better.</p>
       </div>
     </div>
-    <picture class="shot"><source srcset="/shots/post-dark.png" media="(prefers-color-scheme: dark)"><img src="/shots/post.png" width="1860" height="1200" loading="lazy" alt="A post: the article on the left, the comments of five subs on the right"></picture>
+    <picture class="shot"><source srcset="/shots/post-dark-1860.webp 1860w, /shots/post-dark-1200.webp 1200w, /shots/post-dark-800.webp 800w" sizes="(max-width: 1120px) calc(100vw - 40px), 1080px" media="(prefers-color-scheme: dark)"><img src="/shots/post-800.webp" srcset="/shots/post-1860.webp 1860w, /shots/post-1200.webp 1200w, /shots/post-800.webp 800w" sizes="(max-width: 1120px) calc(100vw - 40px), 1080px" width="1860" height="1200" loading="lazy" alt="A post: the article on the left, the comments of five subs on the right"></picture>
   </section>
 
   <section class="part">
@@ -178,8 +178,8 @@ footer { margin-top: clamp(56px, 8vw, 92px); padding: 20px 0 40px; border-top: 3
       </div>
     </div>
     <div class="both">
-      <picture class="shot"><source srcset="/shots/list-dark.png" media="(prefers-color-scheme: dark)"><img src="/shots/list.png" width="1860" height="1500" loading="lazy" alt="The list: two top stories, then a section for each topic"></picture>
-      <picture class="shot"><source srcset="/shots/phone-dark.png" media="(prefers-color-scheme: dark)"><img src="/shots/phone.png" width="585" height="1200" loading="lazy" alt="The same list on a phone"></picture>
+      <picture class="shot"><source srcset="/shots/list-dark-1860.webp 1860w, /shots/list-dark-1200.webp 1200w, /shots/list-dark-800.webp 800w" sizes="(max-width: 1120px) calc(100vw - 166px), 954px" media="(prefers-color-scheme: dark)"><img src="/shots/list-800.webp" srcset="/shots/list-1860.webp 1860w, /shots/list-1200.webp 1200w, /shots/list-800.webp 800w" sizes="(max-width: 1120px) calc(100vw - 166px), 954px" width="1860" height="1500" loading="lazy" alt="The list: two top stories, then a section for each topic"></picture>
+      <picture class="shot"><source srcset="/shots/phone-dark-585.webp 585w, /shots/phone-dark-390.webp 390w" sizes="(max-width: 760px) 300px, 236px" media="(prefers-color-scheme: dark)"><img src="/shots/phone-390.webp" srcset="/shots/phone-585.webp 585w, /shots/phone-390.webp 390w" sizes="(max-width: 760px) 300px, 236px" width="585" height="1200" loading="lazy" alt="The same list on a phone"></picture>
     </div>
   </section>
 
