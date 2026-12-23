@@ -7,15 +7,18 @@
   <img src="https://langosta.online/shots/list.png" alt="The list: two top stories, then a section for each topic">
 </picture>
 
-A feed never ends. Langosta gives you one list of the posts that stand out in the subs you follow, and
-then you are done. It runs on your own machine, with no account, no ads and no tracking.
+I built this because I was spending too much time on Reddit. I still wanted the good stuff, just not the endless
+scrolling. So Langosta looks at the subs you follow, picks the posts that stand out, and puts them on one list. You read
+it, and then you're done.
 
-- **A list that ends.** Each topic has a few places, and a post has to beat what its own sub usually gets.
-  A small sub can win over a loud one. A place stays empty when nothing stands out.
-- **The article and the comments, side by side.** No tabs. Or stacked, if you like that better.
-- **The same news once.** When several subs talk about one story, their comments share one page.
-- **Articles read aloud**, if you add the optional voice. It runs on your machine too.
-- **Yours.** Topics, subs, hidden words and how picky the list is. Everything stays on your machine.
+It runs on your own machine. No account, no ads, no tracking.
+
+- **The list ends.** Each topic gets a few spots, and a post has to do better than what its sub usually gets. So a small
+  sub can beat a huge one, and if nothing good happened today a spot just stays empty.
+- **Article and comments side by side.** No more jumping between tabs. You can stack them if you like that better.
+- **The same news only once.** If five subs are talking about one story, you get one page with all their comments.
+- **It can read articles out loud**, if you add the voice. That runs on your machine too.
+- **You pick everything.** Topics, subs, words you never want to see, how picky it is.
 
 <picture>
   <source srcset="https://langosta.online/shots/post-dark.png" media="(prefers-color-scheme: dark)">
@@ -24,44 +27,47 @@ then you are done. It runs on your own machine, with no account, no ads and no t
 
 ## Install
 
-Langosta runs in [Docker](https://docs.docker.com/get-started/get-docker/), on any computer that is on when you
-want to read: a home server, or the one you are using now. It needs about 100 MB of memory, and a home internet
-connection, because Reddit blocks most data centers.
+You need [Docker](https://docs.docker.com/get-started/get-docker/) and a computer that's on when you want to read: your
+home server, or just the one you're using now. It only takes about 100 MB of memory. Run it at home, because Reddit
+blocks most data centers and a VPS probably won't work.
 
-1. Get the files and start. In a terminal (PowerShell on Windows), with Docker running:
+1. Start Docker, open a terminal (PowerShell on Windows) and run:
 
        git clone https://github.com/Juan-de-Costa-Rica/langosta
        cd langosta
        docker compose up -d
 
-2. Open <http://localhost:8080>. The first list takes about a minute.
-3. Click Settings and make the topics and subs your own.
+2. Open <http://localhost:8080>. Give it about a minute to make the first list.
+3. Go to Settings and put in your own topics and subs.
 
-If Docker says that port 8080 is in use, put `PORT=8090` (or any free one) in a file named `.env` beside
-`compose.yaml` and start again. Then use that number wherever this page says 8080.
+Port 8080 already taken? Put `PORT=8090` (or whatever is free) in a file named `.env` next to `compose.yaml` and start it
+again. Then use that number wherever I say 8080.
+
+I run it on Linux. I haven't tried it on Windows, a Mac or a Raspberry Pi yet, so if you do,
+[tell me how it went](https://github.com/Juan-de-Costa-Rica/langosta/issues).
 
 ### On your phone and other devices
 
-Any device on your home network can open Langosta: go to `http://` + the address of the computer it runs on +
-`:8080`, for example `http://192.168.1.20:8080`.
+Anything on your home network can open it. Go to `http://` + the address of the computer it runs on + `:8080`, for example
+`http://192.168.1.20:8080`.
 
-To find that address, look on the computer it runs on:
+To find that address, on the computer it runs on:
 
-- Windows: run `ipconfig` and read "IPv4 Address".
+- Windows: run `ipconfig` and look for "IPv4 Address".
 - Mac: System Settings, Wi-Fi, then Details next to your network.
 - Linux: run `hostname -I` and take the first one.
 
-If a phone finds nothing there, check that it is on the same network, and that the computer is awake and its
-firewall lets port 8080 in.
+Nothing there? Check that your phone is on the same network, that the computer is awake, and that its firewall lets port
+8080 in.
 
-There is no password. Whoever can reach that address can read your list and change its settings, but nobody can
-post or vote through it. To keep it to the computer it runs on, put `LISTEN_ON=127.0.0.1` in `.env` and run
+There's no password. Anyone on your network can see your list and change the settings, but nobody can post or vote with
+it, it only reads. If you want it on that one computer only, put `LISTEN_ON=127.0.0.1` in `.env` and run
 `docker compose up -d`.
 
 ### Day to day
 
-Langosta runs in the background and fetches new posts by itself. It starts again whenever Docker does. With Docker
-Desktop, turn on "Start Docker Desktop when you sign in to your computer" in its settings.
+It runs in the background, gets new posts by itself, and comes back whenever Docker does. On Docker Desktop, turn on
+"Start Docker Desktop when you sign in to your computer" in the settings.
 
 Run these in the `langosta` folder:
 
@@ -75,24 +81,27 @@ Run these in the `langosta` folder:
 
 ### Behind a reverse proxy
 
-Point the proxy at port 8080, let it pass the `Host` header on (Caddy and Traefik do; nginx needs
-`proxy_set_header Host $host;`), and put your name for Langosta in `ALLOWED_HOSTS`. If the internet can reach that
-name, have the proxy ask for a login: Langosta has none.
+Point it at port 8080 and put the name you use in `ALLOWED_HOSTS`. The proxy has to pass the `Host` header on. Caddy and
+Traefik do that already, nginx needs `proxy_set_header Host $host;`. If people can reach it from the internet, put a login
+in front of it, because Langosta doesn't have one.
 
 ### When Reddit asks for a login
 
-You do not need a Reddit account. Now and then Reddit stops showing posts to people who are not logged in.
-Langosta then tells you, and works again once you give it the login of a Reddit account. Use a spare
-account, never your main one: Reddit may ban it, and redlib turns on "I am over eighteen" in it.
+You don't need a Reddit account. But every now and then Reddit stops showing posts to people who aren't logged in. When
+that happens Langosta tells you, and you can give it the login of a Reddit account to keep going. Use a spare one, not
+your main one: Reddit might ban it, and redlib turns on "I am over eighteen" in it.
 
-Log in to reddit.com with the spare account, open the browser's developer tools, then Application
-(Firefox: Storage), then Cookies. Copy the value of `reddit_session` and paste it under Settings.
-Close the tab without logging out. A session lasts about six months; Settings shows when it ends.
+1. Log in to reddit.com with the spare account.
+2. Open the browser's developer tools (F12), then Application (Storage in Firefox), then Cookies.
+3. Copy the value of `reddit_session` and paste it in Settings.
+4. Close the tab, but don't log out.
+
+The login is good for about six months, and Settings shows when it runs out.
 
 ## Settings
 
-Topics, subs, hidden words and the shape of the list are on the Settings page, with a backup of all of it.
-The rest is set in a file named `.env` beside `compose.yaml`, one `NAME=value` a line:
+Topics, subs, hidden words and how the list looks are all on the Settings page, and you can save a backup there. The rest
+goes in `.env` next to `compose.yaml`, one `NAME=value` per line:
 
 | Variable | What it does |
 |---|---|
@@ -104,19 +113,20 @@ The rest is set in a file named `.env` beside `compose.yaml`, one `NAME=value` a
 | `KOKORO_URL` | A [Kokoro](https://github.com/remsky/Kokoro-FastAPI) server that reads articles aloud. |
 | `USE_REMOVEPAYWALL` | `on` asks removepaywall.co for an article its site refuses. It sends that article's address to them. |
 
-To have articles read aloud, put these two lines in `.env` and run `docker compose up -d`. The voice needs about 2 GB of
+Want articles read out loud? Put these two lines in `.env` and run `docker compose up -d`. The voice takes about 2 GB of
 memory.
 
     COMPOSE_PROFILES=voice
     KOKORO_URL=http://kokoro:8880
 
-When a site refuses an article, Langosta also looks for a copy in the Wayback Machine.
+If a site won't give up an article, Langosta also checks the Wayback Machine for a copy.
 
 ## How it works
 
-Langosta is plain Python with no packages to install, and browser code with no build step.
-[Redlib](https://github.com/Nachtalb/redlib) (2026.1210.1 or newer) talks to Reddit; Langosta reads Redlib's pages.
-Clips play with [hls.js](https://github.com/video-dev/hls.js).
+It's plain Python with no packages to install, and the browser side has no build step.
+[Redlib](https://github.com/Nachtalb/redlib) (2026.1210.1 or newer) does the talking to Reddit and
+Langosta reads its pages, so big thanks to the people who make it. Videos play with
+[hls.js](https://github.com/video-dev/hls.js).
 
 | Module | Job |
 |---|---|
@@ -127,22 +137,23 @@ Clips play with [hls.js](https://github.com/video-dev/hls.js).
 | `store.py`, `settings.py` | What is remembered |
 | `app.py`, `server.py`, `pages.py` | Serve the pages |
 
-Try it without Reddit, on made-up posts:
+If you want to play with the code without hitting Reddit, there are made-up posts:
 
     python -m tests.fake_redlib 8081 &
     REDLIB_URL=http://127.0.0.1:8081 DATA_DIR=/tmp/langosta python -m langosta
 
-The website is in `website/`: `python -m website.build OUT` writes it, with a demo made by the app itself.
+The website is in `website/`. `python -m website.build OUT` builds it, and the demo is the real app on made-up posts.
 
 Run the tests with `python -m unittest`. The browser checks need Chromium: `python -m tests.browser`.
 
 ## Support
 
-Found a bug, or miss something? [Open an issue](https://github.com/Juan-de-Costa-Rica/langosta/issues).
+Something broken, or an idea? [Open an issue](https://github.com/Juan-de-Costa-Rica/langosta/issues). If you like it, you
+can [buy me a coffee](https://langosta.online/#coffee).
 
 ## License
 
-Free for personal and other noncommercial use, under the [PolyForm Strict License 1.0.0](LICENSE.md).
-[NOTICE.md](NOTICE.md) lists the parts by others.
+Free for personal and any other noncommercial use, under the [PolyForm Strict License 1.0.0](LICENSE.md).
+[NOTICE.md](NOTICE.md) lists the parts other people made.
 
-Langosta is not connected to Reddit.
+Langosta has nothing to do with Reddit the company.

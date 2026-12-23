@@ -151,9 +151,10 @@ async function changeSub(name, action) {
 /** Move a sub to another topic, or remove it. */
 function subMenu(sub, topicKey, move) {
   const REMOVE = "remove";
-  const menu = el("select", { class: "sub-move", title: "Move or remove", "aria-label": `Move or remove r/${sub.sub}`, onchange: async () => {
+  let byKey = false;  // on Windows and Linux an arrow key changes a closed menu, so a move by key asks first
+  const menu = el("select", { class: "sub-move", title: "Move or remove", "aria-label": `Move or remove r/${sub.sub}`, onkeydown: () => { byKey = true; }, onpointerdown: () => { byKey = false; }, onchange: async () => {
     if (menu.value !== REMOVE) {
-      await move(sub.sub, menu.value);
+      if (!byKey || confirm(`Move r/${sub.sub} to ${menu.selectedOptions[0].textContent}?`)) await move(sub.sub, menu.value);
     } else if (confirm(`Remove r/${sub.sub} from your subs? Its posts leave your list. You can add it again any time.`)) {
       const error = await changeSub(sub.sub, "remove");
       if (error) alert(error);
