@@ -27,7 +27,7 @@ export function createSplit(page) {
   };
 
   const divider = el("div", { class: "divider", title: "Drag to resize · double-click for even" }, el("span", { class: "grip" }));
-  const element = el("div", { class: "flow" }, page.source, page.talk, divider);
+  const element = el("main", { class: "flow" }, page.source, page.talk, divider);
   const buttons = el("div", { class: "seg modes" });
   const split = {
     state, element, buttons, sourceName, knownBad, apply, setOpen,

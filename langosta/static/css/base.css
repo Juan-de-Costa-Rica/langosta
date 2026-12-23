@@ -4,7 +4,7 @@
 @font-face { font-family: "InterVar"; src: url("../fonts/Inter.var.woff2") format("woff2-variations"), url("../fonts/Inter.var.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
 
 :root {
-  --bg: #f7f7f5; --card: #ffffff; --ink: #1c1c1e; --muted: #6b6b70; --line: #e6e6e3; --accent: #d9412b;
+  --bg: #f7f7f5; --card: #ffffff; --ink: #1c1c1e; --muted: #6b6b70; --line: #e6e6e3; --accent: #bf331f; --on-accent: #fff;
   color-scheme: light;
 
   /* Type */
@@ -38,9 +38,9 @@
   --hair: color-mix(in srgb, var(--ink) 10%, transparent);
 }
 /* Dark by the system setting unless Light was picked, or always when Dark was. */
-:root[data-theme="dark"] { --bg: #121214; --card: #1a1a1e; --ink: #e8e8ec; --muted: #9a9aa4; --line: #2a2a30; --accent: #ff6a4d; color-scheme: dark; }
+:root[data-theme="dark"] { --bg: #121214; --card: #1a1a1e; --ink: #e8e8ec; --muted: #9a9aa4; --line: #2a2a30; --accent: #ff6a4d; --on-accent: #1c1c1e; color-scheme: dark; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --bg: #121214; --card: #1a1a1e; --ink: #e8e8ec; --muted: #9a9aa4; --line: #2a2a30; --accent: #ff6a4d; color-scheme: dark; }
+  :root:not([data-theme="light"]) { --bg: #121214; --card: #1a1a1e; --ink: #e8e8ec; --muted: #9a9aa4; --line: #2a2a30; --accent: #ff6a4d; --on-accent: #1c1c1e; color-scheme: dark; }
 }
 
 * { box-sizing: border-box; }
@@ -48,11 +48,12 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--s
 a { color: inherit; text-decoration: none; }
 img { display: block; max-width: 100%; }
 .muted { color: var(--muted); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* The colored sub label: text leaning to the ink on a light wash, so a row of them stays calm. */
 .chip {
   display: inline-flex; align-items: center; gap: .35em; font-size: .78rem; font-weight: 600;
-  color: color-mix(in srgb, var(--c) 70%, var(--ink)); background: color-mix(in srgb, var(--c) 9%, transparent);
+  color: color-mix(in srgb, var(--c) 66%, var(--ink)); background: color-mix(in srgb, var(--c) 9%, transparent);
   padding: .12em .55em; border-radius: 99px; white-space: nowrap;
 }
 .chip::before { content: ""; width: .5em; height: .5em; border-radius: 50%; background: var(--c); }
@@ -67,6 +68,7 @@ img { display: block; max-width: 100%; }
 .seg .tool:first-child { border-radius: 8px 0 0 8px; }
 .seg .tool:last-child { border-radius: 0 8px 8px 0; border-left: 0; }
 .th-back { font-size: var(--fs-ui); font-weight: 600; color: var(--accent); }
+@media (pointer: coarse) { .home-head .th-back, .bar > .th-back { padding: 12px 0; margin-block: -12px; } }
 
 /* The page column and masthead of the list and Settings */
 .home-wrap { max-width: 860px; margin: 0 auto; padding: var(--sp-4) var(--sp-4) var(--sp-7); }
@@ -85,7 +87,7 @@ img { display: block; max-width: 100%; }
 .clip-play { position: absolute; inset: 0; display: grid; place-items: center; width: 100%; border: 0; background: transparent; color: transparent; cursor: pointer; }
 .clip-play::after { content: "▶"; display: grid; place-items: center; width: 64px; height: 64px; padding-left: 5px; border-radius: 50%; background: rgba(0, 0, 0, .62); color: #fff; font-size: 24px; transition: transform .15s; }
 .clip-play:hover::after { transform: scale(1.08); }
-.clip-play:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+.clip-play:focus-visible { outline-width: 3px; outline-offset: -3px; }
 
 /* Forms on one line: a box, a button, and a note under them */
 .set-form { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; }

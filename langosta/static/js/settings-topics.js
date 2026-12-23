@@ -11,9 +11,9 @@ export function topicsPart(rows, save) {
 }
 
 function addSubForm() {
-  const name = el("input", { type: "text", placeholder: "Add a sub, like selfhosted", autocomplete: "off", spellcheck: "false" });
-  const topic = el("select", {}, ...topics.map((t) => el("option", { value: t.key }, t.name)));
-  const say = el("span", { class: "muted form-note" });
+  const name = el("input", { type: "text", placeholder: "Add a sub, like selfhosted", "aria-label": "Sub to add", autocomplete: "off", spellcheck: "false" });
+  const topic = el("select", { "aria-label": "Topic for the sub" }, ...topics.map((t) => el("option", { value: t.key }, t.name)));
+  const say = el("span", { class: "muted form-note", role: "status" });
   const add = async (e) => {
     e.preventDefault();
     say.textContent = "Checking…";
@@ -26,7 +26,7 @@ function addSubForm() {
 }
 
 function addTopicForm(rows, save) {
-  const name = el("input", { type: "text", placeholder: "New topic name", maxlength: "30" });
+  const name = el("input", { type: "text", placeholder: "New topic name", "aria-label": "New topic name", maxlength: "30" });
   const add = (e) => {
     e.preventDefault();
     if (!name.value.trim()) return;
@@ -86,7 +86,7 @@ function renameButton(topic, rename) {
 /** Move a sub to another topic, or remove it. */
 function subMenu(sub, topicKey, move) {
   const REMOVE = "remove";
-  const menu = el("select", { class: "sub-move", title: "Move or remove", onchange: async () => {
+  const menu = el("select", { class: "sub-move", title: "Move or remove", "aria-label": `Move or remove r/${sub.sub}`, onchange: async () => {
     if (menu.value !== REMOVE) return move(sub.sub, menu.value);
     if (!confirm(`Remove r/${sub.sub} from your subs? Its posts leave your list. You can add it again any time.`)) {
       menu.value = topicKey;
@@ -108,7 +108,7 @@ function subLine(sub, menu) {
   const usual = Math.round(sub.usual || 0);
   const facts = [sub.opens || sub.skips ? "" : "no reads yet", sub.opens ? `${sub.opens} read` : "", sub.skips ? `${sub.skips} skipped` : "",
     usual ? `~${usual} comment${usual === 1 ? "" : "s"} a post` : ""].filter(Boolean).join(" · ");
-  const button = el("button", { class: "sub-switch", role: "switch" });
+  const button = el("button", { class: "sub-switch", role: "switch", "aria-label": "r/" + sub.sub });
   const line = el("div", { class: "sub-line" }, el("span", { class: "sub-name" }, "r/" + sub.sub), el("span", { class: "muted sub-facts" }, facts), menu, button);
   const draw = () => {
     button.textContent = sub.off ? "Off" : "On";

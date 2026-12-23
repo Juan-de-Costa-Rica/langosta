@@ -209,7 +209,7 @@ class App:
         if age is None:
             return False, f"no posts yet: {self.refresher.last_error or 'the first fetch is running'}"
         if self.redlib.has_trouble:
-            return False, f"the last {self.redlib.failures} posts did not load"
+            return False, f"the last {len(self.redlib.failed)} posts did not load"
         feed_list = self.feed.current()
         if age > STALE_AFTER and feed_list.free_places and not self.refresher.is_running:
             return False, f"the last fetch was {age / 3600:.1f} hours ago"

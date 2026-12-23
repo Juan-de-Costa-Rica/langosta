@@ -64,7 +64,7 @@ function topicsSection(rows, save) {
 }
 
 function listSection(places, saving) {
-  return card("Your list", "#e3a008", "The best of the last day that you have not seen.",
+  return card("Your list", "#b45309", "The best of the last day that you have not seen.",
     el("div", { class: "set-hero" },
       el("div", { class: "hero-n" }, el("b", {}, String(places.cap)), el("span", {}, "places")),
       paperMeter(places),
@@ -94,7 +94,7 @@ function withSize([key, label]) {
 }
 
 function combineSection(places, saving) {
-  return card("Combine similar posts", "#0d9488", "Other posts about the same news join the post you open.",
+  return card("Combine similar posts", "#0f766e", "Other posts about the same news join the post you open.",
     setting("Combine from", segmented([["post", "Off"], ["mine", "My subs"], ["all", "All of Reddit"]], places.mix, saving("mix")),
       "Their comments join in, with a button per post for its article. All of Reddit also counts them toward big news, and asks Reddit more often."));
 }

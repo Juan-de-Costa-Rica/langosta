@@ -11,10 +11,11 @@ const LEAVING_SOON_HOURS = 3;
 
 export function postRow(post, big) {
   const expando = el("div", { class: "expando" });
+  const isVideo = post.video || post.poster || youtubeOf(post.link);
   let thumb = "";
   if (post.media) {
-    thumb = el("button", { class: "th" + (post.pic ? "" : " none"), title: "Show it here", style: pictureStyle(post.pic),
-      onclick: () => toggleMedia(post, row, expando) }, el("span", { class: "th-badge" }, post.video || post.poster || youtubeOf(post.link) ? "▶" : "⤢"));
+    thumb = el("button", { class: "th" + (post.pic ? "" : " none"), title: "Show it here", "aria-label": isVideo ? "Play the video here" : "Show the picture here", style: pictureStyle(post.pic),
+      onclick: () => toggleMedia(post, row, expando) }, el("span", { class: "th-badge" }, isVideo ? "▶" : "⤢"));
   } else if (post.pic) {
     thumb = el("a", { class: "th", href: "/posts/" + post.id, style: pictureStyle(post.pic) });
   }
@@ -24,7 +25,7 @@ export function postRow(post, big) {
     hero,
     rowLink(post),
     thumb,
-    el("button", { class: "skip", title: "Skip: drop it from the list without opening", onclick: () => skip(post, row) }, "✕"),
+    el("button", { class: "skip", title: "Skip: drop it from the list without opening", "aria-label": "Skip this post", onclick: () => skip(post, row) }, "✕"),
     expando);
   return row;
 }

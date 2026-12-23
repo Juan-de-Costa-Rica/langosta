@@ -10,7 +10,7 @@ function allPosts() {
 export function notFoundPage() {
   const onReddit = /^\/(r|u|user|search)([/?]|$)/.test(data.path || "");
   const redditLink = () => el("a", { class: "th-back", href: "https://www.reddit.com" + data.path, target: "_blank", rel: "noopener noreferrer" }, "Open it on Reddit ↗");
-  document.body.append(el("div", { class: "done" },
+  document.body.append(el("main", { class: "done" },
     el("div", { class: "done-mark" }, "–"),
     el("h2", {}, "There is no page here."),
     onReddit ? el("p", { class: "muted" }, "Posts open here. Subs, users and search do not yet.") : "",
@@ -19,7 +19,7 @@ export function notFoundPage() {
 }
 
 export function errorPage() {
-  document.body.append(el("div", { class: "done" },
+  document.body.append(el("main", { class: "done" },
     el("div", { class: "done-mark" }, "!"),
     el("h2", {}, "This page could not load."),
     el("p", { class: "muted" }, data.error || ""),

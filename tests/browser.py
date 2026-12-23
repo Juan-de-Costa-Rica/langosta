@@ -60,6 +60,11 @@ def link_bridge2_to(link):
     return prepare
 
 
+def lead_clip(app, fake):
+    fake.posts.append(Post("yt1", "space", "A launch", 5000, link="https://youtu.be/h77baf0FXPA"))
+    app.refresher.refresh()
+
+
 def youtube_post(app, fake):
     fake.posts.append(Post("yt1", "space", "A launch", link="https://youtu.be/h77baf0FXPA?t=1m5s"))
 
@@ -136,6 +141,10 @@ PAGES = [
 PROBED = [
     Check("story subs", "/posts/bridge1", "story-subs", prepare=link_bridge2_to("https://unreachable.example/bridge")),
     Check("same page twice", "/posts/bridge1", "same-page", prepare=link_bridge2_to("https://example.com/harbor-bridge?utm_source=x"), size="800,600"),
+    Check("names on the list", "/", "names"),
+    Check("names on a post", "/posts/bridge1", "names"),
+    Check("names on the settings", "/settings", "names"),
+    Check("top story on a phone", "/", "lead-row", prepare=lead_clip, size="390,844"),
     Check("two layouts", "/posts/bridge1", "layouts"),
     Check("page width", "/posts/bridge1", "page-width", storage={"layout": "stack"}),
     Check("story clip", "/posts/bridge1", "story-clip", prepare=link_bridge2_to("https://streamable.com/qa13lp")),

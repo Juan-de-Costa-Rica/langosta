@@ -5,7 +5,7 @@ import traceback
 
 from .log import log
 from .posts import LEAD_HOURS, is_outside
-from .redlib import Refused, RedlibDown
+from .redlib import MAX_FAILURES, RedlibDown, Refused
 from .store import DAY
 
 HOUR = 3600
@@ -140,15 +140,16 @@ class Refresher:
         for post in feed_list.unread:
             for other in self.feed.story_of(post["id"]):
                 posts.setdefault(other["id"], other)
-        retry = self.redlib.failures > 0  # one post is enough to see whether Reddit opens them again
+        retries = MAX_FAILURES  # after a failure, enough posts to tell one bad post from a block; one that opens ends it
         for pid, post in posts.items():
             saved = self.store.thread(pid)
             try:
-                if saved is None or self.clock() - saved[0] > COPY_AGE or retry:
+                is_retry = bool(self.redlib.failed) and retries > 0
+                if saved is None or self.clock() - saved[0] > COPY_AGE or is_retry:
+                    retries -= is_retry
                     self.library.thread(pid, calmly=True)
             except Exception as error:
                 log("saving post", pid, "failed:", error)
-            retry = False
             try:
                 if is_outside(post.get("link", "")):
                     self.articles.get(post["link"])

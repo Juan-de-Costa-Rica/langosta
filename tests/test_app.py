@@ -255,16 +255,15 @@ class AnyPost(AppTest):
             self.app.library._recent.clear()
             self.app.store._write("DELETE FROM threads")
             self.assertIn(words, self.page("/posts/text1", 404)["error"])
-        self.assertEqual(self.app.redlib.failures, 0)
+        self.assertFalse(self.app.redlib.failed)
 
     def test_saved_copy_while_reddit_blocks(self):
         self.fake.errors["/comments/"] = (404, "Error: Reddit blocked this request (403 Forbidden)")
         self.app.library._recent.clear()
         data = self.page("/posts/text1")
         self.assertTrue(data["saved_at"].endswith("+00:00"))
-        self.fake.posts.append(Post("new1", "linux", "x"))
-        for _ in range(3):
-            self.assertIn("blocked", self.page("/posts/new1", 502)["error"])
+        for pid in ("new1", "new2", "new3"):
+            self.assertIn("blocked", self.page(f"/posts/{pid}", 502)["error"])
         self.assertEqual(self.call("/healthz")[0], 503)
 
     def test_parts(self):
@@ -406,7 +405,7 @@ class SettingsPage(AppTest):
             self.fake.errors["/comments/"] = (404, "Error: Reddit blocked this request (403 Forbidden)")
             status, _, body = self.call("/session", {"cookie": "x" * 40})
             self.assertEqual((status, "blocked" in json.loads(body)["error"]), (400, True))
-            self.assertEqual(self.app.redlib.failures, 0)
+            self.assertFalse(self.app.redlib.failed)
             self.assertIn(cookie, Path(self.app.session.path).read_text(), "a refused cookie does not replace the old one")
 
     def test_refused_posts_are_noted_until_one_opens(self):
@@ -419,6 +418,22 @@ class SettingsPage(AppTest):
         self.fake.errors.clear()
         self.app.refresher.refresh()
         self.assertEqual(self.page("/")["note"], "")
+
+    def test_one_bad_post_opened_again_and_again_is_no_trouble(self):
+        self.app.refresher.refresh()
+        self.fake.errors["/comments/gated1"] = (404, "Reddit refused this request")
+        for _ in range(4):
+            self.assertEqual(self.call("/posts/gated1")[0], 502)
+        self.assertEqual(self.page("/")["note"], "")
+
+    def test_a_refresh_finds_a_block_by_itself(self):
+        self.app.refresher.refresh()
+        self.fake.errors["/comments/"] = (404, "Error: Reddit blocked this request (403 Forbidden)")
+        self.app.library._recent.clear()
+        self.app.library.thread("bridge1")
+        self.assertEqual(self.page("/")["note"], "")
+        self.app.refresher.refresh()
+        self.assertIn("saved copy", self.page("/")["note"])
 
     def test_a_paused_sub_leaves_the_list(self):
         self.app.refresher.refresh()

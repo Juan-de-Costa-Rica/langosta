@@ -34,16 +34,27 @@ You need Docker and a home internet connection: Reddit blocks most data centers.
 2. Open <http://localhost:8080>. The first list takes about a minute.
 3. Click Settings and make the topics and subs your own.
 
-Langosta itself has no login. Keep it on your own machine or a private network such as Tailscale.
-
 To update, run `git pull && docker compose up -d --build`. To stop, run `docker compose down`; your
 data stays.
 
+### On your phone and other devices
+
+At first only the computer that runs Langosta can open it. To open it from any device on your network:
+
+1. Put `LISTEN_ON=0.0.0.0` in a file named `.env` beside `compose.yaml`, and run `docker compose up -d`.
+2. On the other device, open `http://` + that computer's address + `:8080`, for example `http://192.168.1.20:8080`.
+
+That works at home. To read away from home, install [Tailscale](https://tailscale.com) on the computer and
+the other device, and use the computer's Tailscale address instead.
+
+Do not open port 8080 on your router. Langosta has no password, so anyone who found it could see what you
+read and change your settings.
+
 ### When Reddit asks for a login
 
-Langosta reads Reddit without an account. At times Reddit turns such visitors away; the page then
-says so and asks for a session. Use a spare account, never your main one: Reddit may ban it, and
-redlib turns on "I am over eighteen" in it.
+You do not need a Reddit account. Now and then Reddit stops showing posts to people who are not logged in.
+Langosta then tells you, and works again once you give it the login of a Reddit account. Use a spare
+account, never your main one: Reddit may ban it, and redlib turns on "I am over eighteen" in it.
 
 Log in to reddit.com with the spare account, open the browser's developer tools, then Application
 (Firefox: Storage), then Cookies. Copy the value of `reddit_session` and paste it under Settings.
@@ -57,6 +68,7 @@ The rest is set in a file named `.env` beside `compose.yaml`, one `NAME=value` a
 | Variable | What it does |
 |---|---|
 | `TZ` | Your time zone, for example `Europe/Madrid`. |
+| `LISTEN_ON` | `0.0.0.0` lets other devices on your network open Langosta. Without it, only this computer can. |
 | `SITE_NAME` | The name at the top of the page. |
 | `REDDIT_SESSION_FILE` | Where the Reddit session is kept for redlib. The compose file sets it. |
 | `ALLOWED_HOSTS` | Names you open Langosta by, separated by commas, such as `reddit.example.org`. Addresses, `localhost`, and names under `.local`, `.lan`, `.internal` or `.ts.net` always work. |
@@ -98,8 +110,7 @@ Found a bug, or miss something? [Open an issue](https://github.com/Juan-de-Costa
 
 ## License
 
-Free for personal and other noncommercial use, under the [PolyForm Strict License 1.0.0](LICENSE.md). You may
-run it and read the code. You may not sell it, pass it on or change it. [NOTICE.md](NOTICE.md) lists the parts
-by others.
+Free for personal and other noncommercial use, under the [PolyForm Strict License 1.0.0](LICENSE.md).
+[NOTICE.md](NOTICE.md) lists the parts by others.
 
 Langosta is not connected to Reddit.

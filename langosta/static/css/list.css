@@ -7,10 +7,10 @@
 .masthead .kicker { letter-spacing: .14em; margin-bottom: 2px; }
 /* Phones: the name stays on one line. */
 @media (max-width: 700px) { .list .home-head { flex-wrap: wrap; } .list .home-head h1 { font-size: 2rem; white-space: nowrap; } }
-.left-pill { display: inline-block; white-space: nowrap; font-size: .8rem; font-weight: 700; color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); border-radius: 99px; padding: .15rem .65rem; }
+.left-pill { display: inline-block; white-space: nowrap; font-size: .8rem; font-weight: 700; color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, transparent); border-radius: 99px; padding: .15rem .65rem; }
 
 /* Sections */
-.sec-label { display: flex; align-items: center; gap: 6px; margin: 32px 0 10px; padding-top: 16px; border-top: 2px solid color-mix(in srgb, var(--c, var(--ink)) 55%, var(--line)); font-family: "Newsreader", Georgia, serif; font-size: 1.4rem; font-weight: 700; letter-spacing: -.01em; color: var(--ink); }
+.sec-label { display: flex; align-items: center; gap: 6px; margin: 32px 0 10px; line-height: 1.45; padding-top: 16px; border-top: 2px solid color-mix(in srgb, var(--c, var(--ink)) 55%, var(--line)); font-family: "Newsreader", Georgia, serif; font-size: 1.4rem; font-weight: 700; letter-spacing: -.01em; color: var(--ink); }
 .sec-label .muted { font-family: "InterVar", "Inter", sans-serif; font-size: var(--fs-meta); letter-spacing: 0; font-weight: 500; }
 .lead .sec-label { font-family: "InterVar", "Inter", sans-serif; font-size: var(--fs-xs); letter-spacing: .08em; text-transform: uppercase; border-top: 0; margin-top: var(--sp-5); color: var(--accent); }
 .lead .sec-label .muted { text-transform: none; }
@@ -36,7 +36,7 @@
 .row-link:hover .row-title { color: var(--accent); }
 .row:not(.big) .row-title { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .row-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; font-size: var(--fs-meta); color: var(--muted); }
-.row-meta .pp-flair { border: 0; padding: 0; font-weight: 500; font-size: inherit; color: var(--muted); opacity: .8; }
+.row-meta .pp-flair { border: 0; padding: 0; font-weight: 500; font-size: inherit; color: var(--muted); }
 .row-meta .pp-flair::before { content: "· "; }
 /* Why a post is on the list */
 .row-meta .why { color: var(--accent); font-weight: 600; }
@@ -51,8 +51,9 @@
 .row .th.none .th-badge { position: static; margin: auto; width: 100%; height: 100%; border-radius: 6px; background: transparent; color: var(--muted); font-size: 15px; }
 
 /* Its own column, so the ✕ lines up with or without a picture. */
-.skip { grid-column: 3; font: inherit; font-size: 13px; color: var(--muted); background: none; border: 0; padding: 8px 4px 8px 12px; cursor: pointer; opacity: .35; }
-.row:hover .skip { opacity: .9; }
+.skip { grid-column: 3; font: inherit; font-size: 13px; color: var(--muted); background: none; border: 0; padding: 8px 4px 8px 12px; cursor: pointer; opacity: .75; }
+.row:hover .skip, .skip:focus-visible { opacity: 1; }
+@media (pointer: coarse) { .skip { padding: 15px 8px 15px 14px; margin-right: -8px; } }
 .skip:hover { color: var(--accent); }
 .row.read .skip { visibility: hidden; }
 .row.skipped-line { display: flex; gap: var(--sp-3); align-items: center; justify-content: space-between; font-size: var(--fs-meta); min-height: 0; }
@@ -74,7 +75,7 @@
   .row.big.has-hero { grid-template-columns: minmax(0, 1fr) auto; }
   .row.big.has-hero .hero-pic { grid-column: 1 / -1; height: 190px; margin: var(--sp-3) 0 0; }
   .row.big.has-hero .row-link { grid-row: 2; }
-  .row.big .skip { grid-row: 2; grid-column: 2; }
+  .row.big.has-hero .skip { grid-row: 2; grid-column: 2; }
   .row.big .row-title { font-size: 1.6rem; }
 }
 

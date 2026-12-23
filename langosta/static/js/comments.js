@@ -55,8 +55,8 @@ function commentView(comment, bestId) {
   const element = el("div", { class: classes.filter(Boolean).join(" "), id: "c-" + comment.id, "data-score": comment.score_n,
     style: comment.subColor ? `--sc:${comment.subColor}` : null },
   el("div", { class: "gut" },
-    el("button", { class: "pill", title: "Fold", onclick: toggleFold }, comment.score || "•"),
-    el("button", { class: "rail", title: "Fold this branch", onclick: toggleFold })),
+    el("button", { class: "pill", title: "Fold", "aria-label": `${comment.score || "No"} points, fold or open`, onclick: toggleFold }, comment.score || "•"),
+    el("button", { class: "rail", title: "Fold this branch", tabindex: "-1", "aria-hidden": "true", onclick: toggleFold })),
   el("div", { class: "cm-main" },
     commentHead(comment, bestId, buried, (e) => { if (!e.target.closest("a, button")) toggleFold(); }),
     body,
@@ -125,7 +125,7 @@ export function commentSection(thread, { mixed = false } = {}) {
       el("h2", {}, `${totalOf(thread).toLocaleString()} comments`, el("small", { class: "muted" }, ` · showing ${thread.comments.length}`)),
       el("div", { class: "seg" }, button("Top", sortBy("top")), button("In order", sortBy("order"))),
       button("Fold replies", () => list.querySelectorAll(".cm.d0").forEach((x) => x.classList.toggle("kids-folded"))),
-      el("input", { type: "search", placeholder: "Find in comments…", oninput: (e) => { query = e.target.value.toLowerCase(); draw(); } })),
+      el("input", { type: "search", placeholder: "Find in comments…", "aria-label": "Find in comments", oninput: (e) => { query = e.target.value.toLowerCase(); draw(); } })),
     list);
   section.querySelector(".seg .tool").classList.add("on");
   draw();

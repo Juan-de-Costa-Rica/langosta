@@ -127,7 +127,7 @@ function noSubs() {
 function leadSection(leads) {
   const rows = leads.flatMap((post, i) => (i ? [el("div", { class: "lead-rule" }), postRow(post, true)] : [postRow(post, true)]));
   return el("section", { class: "topic lead", style: `--c:${leads[0].t.color}` },
-    el("div", { class: "sec-label" }, leads.length > 1 ? "Top stories" : "Top story"), ...rows);
+    el("h2", { class: "sec-label" }, leads.length > 1 ? "Top stories" : "Top story"), ...rows);
 }
 
 /** A section per topic. Posts arrive in display order, read ones included. */
@@ -136,14 +136,14 @@ function topicSections(shown, leads) {
     const mine = shown.filter((post) => !leads.includes(post) && !post.popular && post.topic === topic.key);
     if (!mine.length) return [];
     return [el("section", { class: "topic", "data-counts": "", style: `--c:${topic.color}` },
-      el("div", { class: "sec-label" }, topic.name, el("span", { class: "muted" }, ` · ${mine.filter((post) => !post.how).length}`)),
+      el("h2", { class: "sec-label" }, topic.name, el("span", { class: "muted" }, ` · ${mine.filter((post) => !post.how).length}`)),
       ...mine.map((post) => postRow(post)))];
   });
 }
 
 function popularSection(popular) {
   return el("section", { class: "topic popular", style: "--c:var(--muted)" },
-    el("div", { class: "sec-label" }, "Popular on Reddit", el("span", { class: "muted" }, ` · ${popular.length}`)),
+    el("h2", { class: "sec-label" }, "Popular on Reddit", el("span", { class: "muted" }, ` · ${popular.length}`)),
     ...popular.map((post) => postRow(post)));
 }
 

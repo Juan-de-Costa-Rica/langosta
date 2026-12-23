@@ -47,12 +47,12 @@ class RedditSession:
         if not self.can_change or not match:
             raise SettingsError("This does not look like a reddit_session cookie. Copy its whole value and paste it here.")
         previous = self._cookie()
-        failures = self.redlib.failures
+        failed = set(self.redlib.failed)
         self._write(match.group(1))
         problem = self._try()
         if problem:
             self._write(previous)
-            self.redlib.failures = failures
+            self.redlib.failed = failed
             raise SettingsError(f"Reddit did not accept it: {problem}")
         log("new Reddit session saved")
 

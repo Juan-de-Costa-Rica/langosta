@@ -17,7 +17,7 @@ PREFERENCES = f"{SHOW_ADULT}; use_hls=on"
 PAGES = 3  # listing pages read per topic
 PAUSE = 2.0  # seconds between background requests, so Reddit sees a calm reader
 MIN_POSTS = 5  # fewer than this, with some subs refused, is no list
-MAX_FAILURES = 3  # posts in a row that did not load before it counts as trouble
+MAX_FAILURES = 3  # posts that did not load, with none that did in between, before it counts as trouble
 SHARE_LINK = re.compile(r"/r/[A-Za-z0-9_-]+/s/[A-Za-z0-9]+")
 MEDIA_PATHS = ("/img/", "/preview/", "/thumb/", "/emoji/", "/packaged/", "/vid/", "/hls/", "/static/marketplace-assets/")
 
@@ -68,13 +68,13 @@ class Redlib:
     def __init__(self, url, pause=PAUSE):
         self.url = url
         self.pause = pause
-        self.failures = 0  # posts in a row that did not load
+        self.failed = set()  # ids of the posts that did not load since one last did
         self._last_refused = False
         self._turn = threading.Lock()
 
     @property
     def has_trouble(self):
-        return self.failures >= MAX_FAILURES
+        return len(self.failed) >= MAX_FAILURES
 
     @property
     def refuses_posts(self):
@@ -167,13 +167,13 @@ class Redlib:
             for words, reason in UNAVAILABLE:
                 if words in str(error):
                     raise PostUnavailable(reason) from None
-            self.failures += 1
+            self.failed.add(pid)
             self._last_refused = isinstance(error, Refused)
             raise error if isinstance(error, RedditError) else RedditError("redlib sent a page without a post") from error
         finally:
             if calmly:
                 time.sleep(self.pause)
-        self.failures = 0
+        self.failed.clear()
         return thread
 
     def other_discussions(self, post, min_comments):
