@@ -18,9 +18,23 @@
 <meta name="theme-color" content="#f1e9db" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#211d19" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/Newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/Inter.woff2" as="font" type="font/woff2" crossorigin>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoObject",
+  "name": "Langosta: read Reddit like a morning paper",
+  "description": "A 29 second look at Langosta: one list that ends, and one page with the comments of every sub that talks about a story.",
+  "thumbnailUrl": "https://langosta.online/trailer/poster.jpg",
+  "contentUrl": "https://langosta.online/trailer/langosta.mp4",
+  "uploadDate": "2026-12-23T12:37:00-06:00",
+  "duration": "PT29S"
+}
+</script>
 <style>
-@font-face { font-family: "Newsreader"; src: url("/fonts/Newsreader.var.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
-@font-face { font-family: "InterVar"; src: url("/fonts/Inter.var.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Newsreader"; src: url("/fonts/Newsreader.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "InterVar"; src: url("/fonts/Inter.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
 :root { --bg: #f1e9db; --card: #fffdf8; --ink: #1c1c1e; --muted: #5e564c; --line: #dccfba; --accent: #b9301c; --rule: #cbbb9f; --edge: rgb(70 45 20 / .1); --shadow: rgb(70 45 20 / .38); --code: #1c1c1e; --red: #b9301c; --on-red: #fffdf8; color-scheme: light dark; }
 @media (prefers-color-scheme: dark) { :root { --bg: #211d19; --card: #2b2621; --ink: #ece8e1; --muted: #aea599; --line: #3d362f; --accent: #ff6a4d; --rule: #4a4138; --edge: rgb(255 240 220 / .12); --shadow: rgb(0 0 0 / .6); --code: #121214; } }
 * { box-sizing: border-box; }
@@ -59,7 +73,7 @@ nav a:hover { color: var(--accent); }
 .shot img { width: 100%; }
 picture.shot { display: block; }
 .trailer { position: relative; aspect-ratio: 16 / 9; }
-.trailer video { display: block; width: 100%; height: 100%; }
+.trailer img, .trailer video { position: absolute; inset: 0; width: 100%; height: 100%; }
 .trailer video:focus-visible { outline-offset: -3px; }
 .play { position: absolute; inset: 0; width: 100%; border: 0; padding: 5% 0 0; background: none; color: var(--on-red); cursor: pointer; display: grid; place-items: center; }
 .play[hidden] { display: none; }
@@ -119,7 +133,8 @@ footer { margin-top: clamp(56px, 8vw, 92px); padding: 20px 0 40px; border-top: 3
     <p class="small">Free for personal use. With Docker running, it's one small file and about a minute to your first list.</p>
   </section>
   <div class="shot trailer">
-    <video src="/trailer/langosta.mp4" poster="/trailer/poster.jpg" width="1920" height="1080" preload="none" playsinline controls aria-label="The Langosta trailer: one story, five subs, one page"></video>
+    <img src="/trailer/poster-1200.webp" srcset="/trailer/poster-800.webp 800w, /trailer/poster-1200.webp 1200w, /trailer/poster-1920.webp 1920w" sizes="(max-width: 1120px) calc(100vw - 40px), 1080px" width="1920" height="1080" fetchpriority="high" alt="">
+    <video src="/trailer/langosta.mp4" width="1920" height="1080" preload="none" playsinline controls aria-label="The Langosta trailer: one story, five subs, one page"></video>
     <button class="play" type="button" hidden><span><svg viewBox="0 0 20 20" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M4 2.4v15.2a1 1 0 0 0 1.5.9l12.4-7.6a1 1 0 0 0 0-1.8L5.5 1.5A1 1 0 0 0 4 2.4z"/></svg>Watch the trailer</span></button>
   </div>
 

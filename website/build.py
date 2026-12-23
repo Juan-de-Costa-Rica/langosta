@@ -109,8 +109,10 @@ def save_front(out):
     rows = [f'<div><dt>{coin}</dt><dd><code>{address}</code><button type="button" data-copy="{address}" hidden>Copy</button></dd></div>' for coin, address in addresses.items()]
     save(out / "index.html", page.replace("{{COFFEE}}", "\n".join(rows)))
     save(out / "robots.txt", "User-agent: *\nDisallow: /demo/\n")  # its news is made up
-    for name in ("fonts/Newsreader.var.woff2", "fonts/Inter.var.woff2", "fonts/Newsreader.LICENSE.txt", "fonts/Inter.LICENSE.txt", "img/icon.svg", "img/lobster-mark.svg"):
+    for name in ("fonts/Newsreader.LICENSE.txt", "fonts/Inter.LICENSE.txt", "img/icon.svg", "img/lobster-mark.svg"):
         save(out / name, (STATIC / name).read_bytes())
+    for name in ("fonts/Newsreader.woff2", "fonts/Inter.woff2"):  # made by lighter_fonts.py
+        save(out / name, (HERE / name).read_bytes())
 
 
 class _QuietHandler(SimpleHTTPRequestHandler):
