@@ -7,7 +7,7 @@ services:
     init: true
     restart: unless-stopped
     ports:
-      - "${LISTEN_ON:-127.0.0.1}:8080:8080"  # there is no login: this machine only, unless .env opens it
+      - "${LISTEN_ON:-0.0.0.0}:8080:8080"  # every device on your network; 127.0.0.1 in .env keeps it to this computer
     environment:
       TZ: ${TZ:-UTC}
       REDDIT_SESSION_FILE: /reddit/session.txt

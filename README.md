@@ -39,16 +39,12 @@ data stays.
 
 ### On your phone and other devices
 
-At first only the computer that runs Langosta can open it. To open it from any device on your network:
+Any device on your home network can open Langosta: go to `http://` + the address of the computer it runs on +
+`:8080`, for example `http://192.168.1.20:8080`.
 
-1. Put `LISTEN_ON=0.0.0.0` in a file named `.env` beside `compose.yaml`, and run `docker compose up -d`.
-2. On the other device, open `http://` + that computer's address + `:8080`, for example `http://192.168.1.20:8080`.
-
-That works at home. To read away from home, install [Tailscale](https://tailscale.com) on the computer and
-the other device, and use the computer's Tailscale address instead.
-
-Do not open port 8080 on your router. Langosta has no password, so anyone who found it could see what you
-read and change your settings.
+There is no password. Whoever can reach that address can read your list and change its settings, but nobody can
+post or vote through it. To keep it to the computer it runs on, put `LISTEN_ON=127.0.0.1` in a file named `.env`
+beside `compose.yaml` and run `docker compose up -d`.
 
 ### When Reddit asks for a login
 
@@ -68,7 +64,7 @@ The rest is set in a file named `.env` beside `compose.yaml`, one `NAME=value` a
 | Variable | What it does |
 |---|---|
 | `TZ` | Your time zone, for example `Europe/Madrid`. |
-| `LISTEN_ON` | `0.0.0.0` lets other devices on your network open Langosta. Without it, only this computer can. |
+| `LISTEN_ON` | `127.0.0.1` lets only this computer open Langosta. Without it, every device on your network can. |
 | `SITE_NAME` | The name at the top of the page. |
 | `REDDIT_SESSION_FILE` | Where the Reddit session is kept for redlib. The compose file sets it. |
 | `ALLOWED_HOSTS` | Names you open Langosta by, separated by commas, such as `reddit.example.org`. Addresses, `localhost`, and names under `.local`, `.lan`, `.internal` or `.ts.net` always work. |
