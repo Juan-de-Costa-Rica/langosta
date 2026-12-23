@@ -42,6 +42,12 @@ data stays.
 Any device on your home network can open Langosta: go to `http://` + the address of the computer it runs on +
 `:8080`, for example `http://192.168.1.20:8080`.
 
+To find that address, look on the computer it runs on:
+
+- Windows: run `ipconfig` and read "IPv4 Address".
+- Mac: System Settings, Wi-Fi, then Details next to your network.
+- Linux: run `hostname -I` and take the first one.
+
 There is no password. Whoever can reach that address can read your list and change its settings, but nobody can
 post or vote through it. To keep it to the computer it runs on, put `LISTEN_ON=127.0.0.1` in a file named `.env`
 beside `compose.yaml` and run `docker compose up -d`.
@@ -67,7 +73,7 @@ The rest is set in a file named `.env` beside `compose.yaml`, one `NAME=value` a
 | `LISTEN_ON` | `127.0.0.1` lets only this computer open Langosta. Without it, every device on your network can. |
 | `SITE_NAME` | The name at the top of the page. |
 | `REDDIT_SESSION_FILE` | Where the Reddit session is kept for redlib. The compose file sets it. |
-| `ALLOWED_HOSTS` | Names you open Langosta by, separated by commas, such as `reddit.example.org`. Addresses, `localhost`, and names under `.local`, `.lan`, `.internal` or `.ts.net` always work. |
+| `ALLOWED_HOSTS` | Names you open Langosta by, separated by commas, such as `reddit.example.org`. Addresses, `localhost`, and names under `.local`, `.lan`, `.home`, `.internal` or `.ts.net` always work. |
 | `KOKORO_URL` | A [Kokoro](https://github.com/remsky/Kokoro-FastAPI) server that reads articles aloud. |
 | `USE_REMOVEPAYWALL` | `on` asks removepaywall.co for an article its site refuses. It sends that article's address to them. |
 
