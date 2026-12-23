@@ -109,26 +109,32 @@
 .meter-key i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
 .meter-key b { color: var(--ink); font-weight: 650; }
 
-/* Topics and subs, first on the page */
+/* Topics and subs, last on the page */
 .set-topics { margin-top: var(--sp-4); scroll-margin-top: 60px; }
 .add-sub { margin: var(--sp-4) 0 0; }
+.find-sub { display: block; margin: var(--sp-2) 0 0; }
+.find-sub input { width: 100%; }
+.find-sub p { margin: 0; font-size: var(--fs-ui); }
+.find-sub p:not(:empty) { margin-top: var(--sp-3); }
 .add-sub select { font: inherit; font-size: var(--fs-ui); color: var(--ink); background: var(--card); border: 1px solid var(--hair); border-radius: 8px; padding: 7px 8px; }
 .add-topic { margin: var(--sp-5) 0 var(--sp-6); }
 
 /* A card per topic, with its color down the side and washed over the head. */
-.set-topic { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--c); border-radius: 14px; padding: 4px 18px; margin-top: var(--sp-4); }
-.topic-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: -4px -18px 6px; padding: 14px 18px 10px; border-radius: 10px 14px 0 0;
+.set-topic { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--c); border-radius: 14px; padding: 4px 18px; margin-top: var(--sp-3); }
+.topic-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: -4px -18px 6px; padding: 14px 18px 10px; border-radius: 10px 14px 0 0; cursor: pointer;
   font-size: var(--fs-ui); font-weight: 700; color: var(--ink); background: linear-gradient(90deg, color-mix(in srgb, var(--c) 16%, transparent), color-mix(in srgb, var(--c) 3%, transparent) 70%); }
 .topic-head .muted { font-weight: 500; }
-.topic-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
-.topic-name { font: inherit; font-family: "Newsreader", Georgia, serif; font-size: 1.3rem; font-weight: 700; letter-spacing: -.01em; color: inherit; background: none; border: 0; padding: 0; cursor: text; border-bottom: 1px dashed transparent; }
-.topic-name:hover { border-bottom-color: currentColor; }
+.topic-name { font: inherit; font-family: "Newsreader", Georgia, serif; font-size: 1.3rem; font-weight: 700; letter-spacing: -.01em; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.topic-name::before { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 12px 3px 2px; border: solid var(--c); border-width: 0 2.5px 2.5px 0; transform: rotate(-45deg); transition: transform .15s; }
+.topic-name[aria-expanded=true]::before { transform: rotate(45deg); }
 .topic-rename { font: inherit; font-size: 1rem; padding: 2px 6px; border: 1px solid var(--hair); border-radius: 6px; }
-.topic-places { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-meta); font-weight: 500; }
+.topic-state { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.topic-places { margin-left: auto; cursor: default; display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-meta); font-weight: 500; }
 
 /* Subs in two columns: name over facts, then the menu and the switch. */
 .set-subs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; padding-bottom: 8px; }
-.set-subs:empty { display: none; }
+.set-subs:empty, .set-subs[hidden], .sub-line[hidden] { display: none; }
+.topic-head:has(+ [hidden]) { margin-bottom: -4px; }
 .sub-line { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-content: center; align-items: center; gap: 1px 10px; padding: 7px 8px; margin: 0 -8px; border-top: 1px solid var(--line); border-radius: 8px; }
 .sub-line:hover { background: color-mix(in srgb, var(--c) 7%, transparent); border-top-color: transparent; }
 .sub-line:hover + .sub-line { border-top-color: transparent; }

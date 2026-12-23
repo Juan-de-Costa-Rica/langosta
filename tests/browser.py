@@ -148,6 +148,7 @@ PROBED = [
     Check("names on the list", "/", "names"),
     Check("names on a post", "/posts/bridge1", "names"),
     Check("names on the settings", "/settings", "names"),
+    Check("settings topics", "/settings", "settings-topics"),
     Check("top story on a phone", "/", "lead-row", prepare=lead_clip, size="390,844"),
     Check("two layouts", "/posts/bridge1", "layouts"),
     Check("page width", "/posts/bridge1", "page-width", storage={"layout": "stack"}),

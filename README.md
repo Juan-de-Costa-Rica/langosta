@@ -24,18 +24,21 @@ then you are done. It runs on your own machine, with no account, no ads and no t
 
 ## Install
 
-You need Docker and a home internet connection: Reddit blocks most data centers.
+Langosta runs in [Docker](https://docs.docker.com/get-started/get-docker/), on any computer that is on when you
+want to read: a home server, or the one you are using now. It needs about 100 MB of memory, and a home internet
+connection, because Reddit blocks most data centers.
 
-1. Get the files and start:
+1. Get the files and start. In a terminal (PowerShell on Windows), with Docker running:
 
-       git clone https://github.com/Juan-de-Costa-Rica/langosta && cd langosta
+       git clone https://github.com/Juan-de-Costa-Rica/langosta
+       cd langosta
        docker compose up -d
 
 2. Open <http://localhost:8080>. The first list takes about a minute.
 3. Click Settings and make the topics and subs your own.
 
-To update, run `git pull && docker compose up -d --build`. To stop, run `docker compose down`; your
-data stays.
+If Docker says that port 8080 is in use, put `PORT=8090` (or any free one) in a file named `.env` beside
+`compose.yaml` and start again. Then use that number wherever this page says 8080.
 
 ### On your phone and other devices
 
@@ -48,9 +51,33 @@ To find that address, look on the computer it runs on:
 - Mac: System Settings, Wi-Fi, then Details next to your network.
 - Linux: run `hostname -I` and take the first one.
 
+If a phone finds nothing there, check that it is on the same network, and that the computer is awake and its
+firewall lets port 8080 in.
+
 There is no password. Whoever can reach that address can read your list and change its settings, but nobody can
-post or vote through it. To keep it to the computer it runs on, put `LISTEN_ON=127.0.0.1` in a file named `.env`
-beside `compose.yaml` and run `docker compose up -d`.
+post or vote through it. To keep it to the computer it runs on, put `LISTEN_ON=127.0.0.1` in `.env` and run
+`docker compose up -d`.
+
+### Day to day
+
+Langosta runs in the background and fetches new posts by itself. It starts again whenever Docker does. With Docker
+Desktop, turn on "Start Docker Desktop when you sign in to your computer" in its settings.
+
+Run these in the `langosta` folder:
+
+| To | Run |
+|---|---|
+| Update | `git pull`, then `docker compose up -d --build` |
+| Stop it, and keep your data | `docker compose down` |
+| Start it again, or use a changed `.env` | `docker compose up -d` |
+| See what it is doing | `docker compose logs -f` |
+| Remove it and all its data | `docker compose down --volumes --rmi all`, then delete the folder |
+
+### Behind a reverse proxy
+
+Point the proxy at port 8080, let it pass the `Host` header on (Caddy and Traefik do; nginx needs
+`proxy_set_header Host $host;`), and put your name for Langosta in `ALLOWED_HOSTS`. If the internet can reach that
+name, have the proxy ask for a login: Langosta has none.
 
 ### When Reddit asks for a login
 
@@ -70,14 +97,18 @@ The rest is set in a file named `.env` beside `compose.yaml`, one `NAME=value` a
 | Variable | What it does |
 |---|---|
 | `TZ` | Your time zone, for example `Europe/Madrid`. |
+| `PORT` | The port you open Langosta on. Without it, 8080. |
 | `LISTEN_ON` | `127.0.0.1` lets only this computer open Langosta. Without it, every device on your network can. |
 | `SITE_NAME` | The name at the top of the page. |
 | `ALLOWED_HOSTS` | Names you open Langosta by, separated by commas, such as `reddit.example.org`. Addresses, `localhost`, and names under `.local`, `.lan`, `.home`, `.internal` or `.ts.net` always work. |
 | `KOKORO_URL` | A [Kokoro](https://github.com/remsky/Kokoro-FastAPI) server that reads articles aloud. |
 | `USE_REMOVEPAYWALL` | `on` asks removepaywall.co for an article its site refuses. It sends that article's address to them. |
 
-To have articles read aloud, put `KOKORO_URL=http://kokoro:8880` in `.env` and start with
-`docker compose --profile voice up -d`. The voice needs about 2 GB of memory.
+To have articles read aloud, put these two lines in `.env` and run `docker compose up -d`. The voice needs about 2 GB of
+memory.
+
+    COMPOSE_PROFILES=voice
+    KOKORO_URL=http://kokoro:8880
 
 When a site refuses an article, Langosta also looks for a copy in the Wayback Machine.
 

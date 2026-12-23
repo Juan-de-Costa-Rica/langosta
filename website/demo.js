@@ -5,10 +5,13 @@
   const LIST = "/demo/list.json";
   const element = document.getElementById("data");
   const data = JSON.parse(element.textContent);
-  const read = JSON.parse(sessionStorage.getItem("demo-read") || "{}");
+  const kept = () => {
+    try { return JSON.parse(sessionStorage.getItem("demo-read") || "{}"); } catch { return {}; }
+  };
+  const read = kept();
   const remember = (id, how) => {
     read[id] ||= how;
-    sessionStorage.setItem("demo-read", JSON.stringify(read));
+    try { sessionStorage.setItem("demo-read", JSON.stringify(read)); } catch { /* Storage can be blocked; the demo then forgets. */ }
   };
 
   // The pages were saved some time ago; show them as of today.
@@ -34,14 +37,16 @@
   const send = window.fetch.bind(window);
   window.fetch = async (path, options) => {
     if (path === LIST) {
-      Object.assign(read, JSON.parse(sessionStorage.getItem("demo-read") || "{}"));  // posts opened since this page was left
+      Object.assign(read, kept());  // posts opened since this page was left
       return Response.json(markRead(await (await send(path)).json()));
     }
     if (!options || options.method !== "POST") return send(path, options);
     const skipped = /\/posts\/(\w+)\/skip$/.exec(path);
     if (skipped) remember(skipped[1], "skip");
     const keeps = skipped || /\/(on|off)$/.test(path);
-    return Response.json(keeps ? {} : { error: "This is a demo, so nothing is saved. Your own Langosta keeps every change." });
+    const refusal = "This is a demo, so nothing is saved. Your own Langosta keeps every change.";
+    if (path.endsWith("/remove")) return new Response(refusal, { status: 400 });
+    return Response.json(keeps ? {} : { error: refusal });
   };
 
   addEventListener("click", (event) => {

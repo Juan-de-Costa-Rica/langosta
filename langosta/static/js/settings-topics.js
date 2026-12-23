@@ -1,13 +1,36 @@
-// Settings, topics and subs: add, rename and move, with each sub's record and switch.
+// Settings, topics and subs: find, add, rename and move, with each sub's record and switch. Topics are folded until opened.
 
 import { data, el, topics } from "./dom.js";
 import { stepper } from "./settings-controls.js";
 import { post } from "./requests.js";
 import { celebrate, savedReload } from "./settings-toast.js";
+import { session } from "./storage.js";
 
-/** The add-a-sub form, a card per topic and the new-topic form. `rows` are the topics as the server takes them; `save` stores a new version. */
+// The open topics stay open over the reload that follows a change.
+const opened = new Set((session.getItem("open-topics") || "").split(" ").filter(Boolean));
+
+function keepOpen(key, open) {
+  if (open) opened.add(key);
+  else opened.delete(key);
+  session.setItem("open-topics", [...opened].join(" "));
+}
+
+/** The search box, the add-a-sub form, a card per topic and the new-topic form. `rows` are the topics as the server takes them; `save` stores a new version. */
 export function topicsPart(rows, save) {
-  return [addSubForm(), ...topics.map((topic) => topicCard(topic, rows, save)), addTopicForm(rows, save)];
+  const cards = topics.map((topic) => topicCard(topic, rows, save));
+  return [addSubForm(), findBox(cards), ...cards.map((card) => card.element), addTopicForm(rows, save)];
+}
+
+/** Shows only the subs whose name holds what is typed, in their topics. */
+function findBox(cards) {
+  const none = el("p", { class: "muted", role: "status" });
+  const find = () => {
+    const word = input.value.trim().toLowerCase().replace(/^\/?r\//, "");
+    const found = cards.map((card) => card.find(word)).reduce((sum, count) => sum + count, 0);
+    none.textContent = word && !found ? "None of your subs has that in its name." : "";
+  };
+  const input = el("input", { type: "search", placeholder: `Find one of your ${data.subs.length} subs`, "aria-label": "Find one of your subs", autocomplete: "off", spellcheck: "false", oninput: find });
+  return el("div", { class: "set-form find-sub" }, input, none);
 }
 
 function addSubForm() {
@@ -19,6 +42,7 @@ function addSubForm() {
     say.textContent = "Checking…";
     const answer = await post("/subs", { sub: name.value, topic: topic.value });
     if (answer.error) { say.textContent = answer.error; return; }
+    keepOpen(topic.value, true);
     say.textContent = `r/${answer.sub} added. Its posts join your list in a minute or two.`;
     setTimeout(() => savedReload(`r/${answer.sub} added`), 1200);
   };
@@ -39,20 +63,50 @@ function addTopicForm(rows, save) {
 function topicCard(topic, rows, save) {
   const subs = data.subs.filter((sub) => sub.topic === topic.key);
   const entry = rows.find((t) => t.key === topic.key);
+  const change = (part) => save(rows.map((row) => (row === entry ? { ...row, ...part } : row)));
   const move = (name, to) => {
-    entry.subs = entry.subs.filter((other) => other !== name);
-    rows.find((t) => t.key === to).subs.push(name);
-    save(rows);
+    keepOpen(to, true);
+    return save(rows.map((row) => {
+      if (row === entry) return { ...row, subs: row.subs.filter((other) => other !== name) };
+      return row.key === to ? { ...row, subs: [...row.subs, name] } : row;
+    }));
   };
   const remove = () => {
     save(rows.filter((other) => other !== entry));
   };
-  return el("section", { class: "topic set-topic", style: `--c:${topic.color}` },
-    el("div", { class: "topic-head" }, el("i", { class: "topic-dot" }), renameButton(topic, (name) => save(rows.map((row) => (row === entry ? { ...row, name } : row)))),
-      el("span", { class: "muted" }, `${subs.filter((sub) => !sub.off).length} of ${subs.length} on`),
-      placesControl(topic, subs, (slots) => save(rows.map((row) => (row === entry ? { ...row, slots } : row)))),
+  const lines = subs.map((sub) => ({ name: sub.sub.toLowerCase(), element: subLine(sub, subMenu(sub, topic.key, move), () => drawState()) }));
+  const body = el("div", { class: "set-subs", id: `subs-${topic.key}` }, ...lines.map((line) => line.element));
+  const fold = el("button", { class: "topic-name", "aria-controls": body.id }, topic.name);
+  const rename = renameButton(topic, fold, (name) => change({ name }));
+  const show = (open) => {
+    fold.setAttribute("aria-expanded", String(open));
+    body.hidden = rename.hidden = !open;
+  };
+  const toggle = (event) => {
+    if (event.target !== fold && event.target.closest("button, input, .topic-places")) return;
+    if (!searching) keepOpen(topic.key, body.hidden);
+    show(body.hidden);
+  };
+  let searching = false;
+  const find = (word) => {
+    searching = Boolean(word);
+    const found = lines.filter((line) => line.name.includes(word));
+    for (const line of lines) line.element.hidden = !found.includes(line);
+    element.hidden = searching && !found.length;
+    show(searching || opened.has(topic.key));
+    return found.length;
+  };
+  const state = el("span", { class: "topic-state" });
+  const drawState = () => state.replaceChildren(
+    el("span", { class: "muted" }, `${subs.filter((sub) => !sub.off).length} of ${subs.length} on`),
+    placesControl(topic, subs, (slots) => change({ slots })));
+  drawState();
+  const element = el("section", { class: "topic set-topic", style: `--c:${topic.color}` },
+    el("div", { class: "topic-head", onclick: toggle }, fold, rename, state,
       subs.length ? "" : el("button", { class: "tool", title: "Remove this empty topic", onclick: remove }, "Remove")),
-    el("div", { class: "set-subs" }, ...subs.map((sub) => subLine(sub, subMenu(sub, topic.key, move)))));
+    body);
+  show(opened.has(topic.key));
+  return { element, find };
 }
 
 /** A topic with no sub on holds no places, so it says why in place of the stepper. */
@@ -64,37 +118,47 @@ function placesControl(topic, subs, setPlaces) {
     stepper(data.places.slots[topic.key], 0, 15, setPlaces));
 }
 
-function renameButton(topic, rename) {
-  const button = el("button", { class: "topic-name", title: "Rename", onclick: () => {
-    const input = el("input", { type: "text", value: topic.name, maxlength: "30", class: "topic-rename" });
+/** Turns the topic's name, `label`, into a field. */
+function renameButton(topic, label, rename) {
+  const button = el("button", { class: "tool", "aria-label": `Rename ${topic.name}`, onclick: () => {
+    const input = el("input", { type: "text", value: topic.name, maxlength: "30", class: "topic-rename", "aria-label": "Topic name" });
     input.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") input.blur();
-      if (e.key === "Escape") { input.value = topic.name; input.blur(); }
+      if (e.key === "Escape") input.value = topic.name;
+      if (e.key === "Enter" || e.key === "Escape") button.focus();
     });
     input.addEventListener("blur", () => {
       const name = input.value.trim();
       if (name && name !== topic.name) rename(name);
-      else input.replaceWith(button);
+      else input.replaceWith(label);
     });
-    button.replaceWith(input);
+    label.replaceWith(input);
     input.focus();
     input.select();
-  } }, topic.name);
+  } }, "Rename");
   return button;
+}
+
+/** Turn a sub "on" or "off", or "remove" it. Returns what went wrong, or "". */
+async function changeSub(name, action) {
+  try {
+    const response = await fetch(`/subs/${name}/${action}`, { method: "POST" });
+    return response.ok ? "" : await response.text();
+  } catch {
+    return "The server did not answer. Try again.";
+  }
 }
 
 /** Move a sub to another topic, or remove it. */
 function subMenu(sub, topicKey, move) {
   const REMOVE = "remove";
   const menu = el("select", { class: "sub-move", title: "Move or remove", "aria-label": `Move or remove r/${sub.sub}`, onchange: async () => {
-    if (menu.value !== REMOVE) return move(sub.sub, menu.value);
-    if (!confirm(`Remove r/${sub.sub} from your subs? Its posts leave your list. You can add it again any time.`)) {
-      menu.value = topicKey;
-      return;
+    if (menu.value !== REMOVE) {
+      await move(sub.sub, menu.value);
+    } else if (confirm(`Remove r/${sub.sub} from your subs? Its posts leave your list. You can add it again any time.`)) {
+      const error = await changeSub(sub.sub, "remove");
+      if (error) alert(error);
+      else savedReload(`r/${sub.sub} removed`);
     }
-    const response = await fetch(`/subs/${sub.sub}/remove`, { method: "POST" });
-    if (response.ok) { savedReload(`r/${sub.sub} removed`); return; }
-    alert(await response.text());
     menu.value = topicKey;
   } },
   el("option", { value: topicKey, selected: "selected" }, "Move…"),
@@ -103,8 +167,8 @@ function subMenu(sub, topicKey, move) {
   return menu;
 }
 
-/** A sub, what was done with its posts lately, its menu and its On/Off switch. */
-function subLine(sub, menu) {
+/** A sub, what was done with its posts lately, its menu and its On/Off switch. `changed` is called after a switch. */
+function subLine(sub, menu, changed) {
   const usual = Math.round(sub.usual || 0);
   const facts = [sub.opens || sub.skips ? "" : "no reads yet", sub.opens ? `${sub.opens} read` : "", sub.skips ? `${sub.skips} skipped` : "",
     usual ? `~${usual} comment${usual === 1 ? "" : "s"} a post` : ""].filter(Boolean).join(" · ");
@@ -117,10 +181,11 @@ function subLine(sub, menu) {
     button.classList.toggle("is-off", sub.off);
   };
   button.addEventListener("click", async () => {
-    const response = await fetch(`/subs/${sub.sub}/${sub.off ? "on" : "off"}`, { method: "POST" });
-    if (!response.ok) return;
+    const error = await changeSub(sub.sub, sub.off ? "on" : "off");
+    if (error) { alert(error); return; }
     sub.off = !sub.off;
     draw();
+    changed();
     celebrate(`r/${sub.sub} ${sub.off ? "off" : "on"}`);
   });
   draw();

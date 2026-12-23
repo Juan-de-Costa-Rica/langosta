@@ -18,8 +18,8 @@ export function settingsPage() {
   // A topic without a number of its own keeps learning how many places it deserves.
   const rows = topics.map((topic) => ({ key: topic.key, name: topic.name, slots: places.chosen[topic.key], subs: [...topic.subs] }));
   const sections = [
-    topicsSection(rows, (topicRows) => save({ topics: topicRows })), listSection(places, saving), cutSection(places, saving), combineSection(places, saving),
-    lookSection(), systemSection(),
+    listSection(places, saving), cutSection(places, saving), combineSection(places, saving), lookSection(), systemSection(),
+    topicsSection(rows, (topicRows) => save({ topics: topicRows })),
   ];
   document.body.append(el("main", { class: "home-wrap set-page" }, header(), jumpRow(sections), ...sections));
   document.getElementById(location.hash.slice(1))?.scrollIntoView();
@@ -60,7 +60,7 @@ function setting(label, control, help, tag) {
 
 function topicsSection(rows, save) {
   return section("Topics and subs", "#d9412b",
-    "Click a topic's name to rename it. Places set how many of its posts the list holds. Off pauses a sub.", "set-topics", ...topicsPart(rows, save));
+    "Click a topic to see its subs. Places set how many of its posts the list holds. Off pauses a sub.", "set-topics", ...topicsPart(rows, save));
 }
 
 function listSection(places, saving) {
