@@ -38,7 +38,7 @@ function articleOf(post) {
 
 /** {make, label}: `make` builds fresh elements each call. Throws when there is nothing to show. */
 export async function sourceFor(post, storyThread) {
-  if (post.image || post.video || isStreamable(post)) return mediaSource((await storyThread(post.id)).post || {});
+  if (post.image || post.video || isStreamable(post)) return mediaSource((await storyThread(post.id)).post || {}, post.id);
   const youtube = youtubeOf(post.link);
   if (youtube) return { make: () => [youtubeCard(youtube, post)] };
   if (!isOutside(post.link)) {
@@ -50,12 +50,12 @@ export async function sourceFor(post, storyThread) {
   return { make: () => [articleView(article, post.id)], label: `${article.site}${copyNote(article)} · ${readTime(article)}` };
 }
 
-function mediaSource(found) {
+function mediaSource(found, id) {
   let pictures = found.image ? [found.image] : [];
   if (found.gallery && found.gallery.length) pictures = found.gallery;
   if (!found.video && !pictures.length) throw new Error("the video is not there any more");
   const make = () => (found.video
-    ? [videoPlayer(found, { className: "big-img" })]
+    ? [videoPlayer(found, id, { className: "big-img" })]
     : pictures.map((url) => el("img", { class: "big-img", src: url, alt: "", onclick: () => lightbox(url) })));
   return { make };
 }

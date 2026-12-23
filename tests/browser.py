@@ -156,6 +156,7 @@ PROBED = [
     Check("split pane", "/posts/bridge1", "split-pane", prepare=text_story),
     Check("youtube", "/posts/yt1", "youtube", prepare=youtube_post),
     Check("clip player", "/posts/clip1", "clip-player"),
+    Check("video address expired", "/posts/clip1", "video-expired", real_time=True),
     Check("listen", "/posts/bridge1", "listen", voice=True, real_time=True),
     Check("listen in trouble", "/posts/bridge1", "listen-trouble", voice=True, real_time=True),
 ]

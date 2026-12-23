@@ -41,7 +41,7 @@ function storyFacts(post, story, row) {
 }
 
 function cardMedia(post) {
-  if (post.video) return videoPlayer(post, { className: "pp-video" });
+  if (post.video) return videoPlayer(post, post.id, { className: "pp-video" });
   if (!post.image) return "";
   return el("figure", { class: "pp-image", onclick: () => lightbox(post.image) },
     el("img", { src: post.image, alt: "" }), el("figcaption", {}, "🔍 Tap for full size"));

@@ -212,7 +212,9 @@ class FakeRedlib:
             return 200, listing_page([p for p in self.posts if p.sub.lower() in wanted], compact), "text/html"
         if path.startswith(("/img/", "/preview/")):
             return 200, PICTURE, "image/svg+xml"
-        if path.startswith(("/packaged/", "/vid/")):
+        if path.startswith("/packaged/expired/"):
+            return 403, "Forbidden", "text/plain"
+        if path.startswith(("/packaged/", "/packaged-external/", "/vid/")):
             return 200, VIDEO, "video/mp4"
         return 404, "nothing", "text/plain"
 

@@ -70,6 +70,9 @@ class _Clean(HTMLParser):
             href = self._url(a.get("href"))
             if href:
                 extra = f' href="{html.escape(href, quote=True)}"'
+            if href.startswith("/giphy/"):  # redlib puts a video in this link, and nothing else
+                self.out.append(f'<a{extra}><img src="{html.escape(href, quote=True)}" loading="lazy" alt="GIF">')
+                return
         elif tag == "img":
             src = self._url(a.get("src"))
             if not src:

@@ -11,8 +11,9 @@ const STREAM_OPTIONS = {
   enableWorker: false, // the security policy allows no blob scripts, and these streams need no conversion
 };
 
-/** A player for `post` ({video, hls, poster, width, height}). `play: true` starts it at once. */
-export function videoPlayer(post, { className = "", play = false } = {}) {
+/** A player for `post` ({video, hls, poster, width, height, link}), which is Reddit's post `id`. `play: true` starts it at once. */
+export function videoPlayer(post, id, { className = "", play = false } = {}) {
+  let renewed = false;
   const video = el("video", { class: className, playsinline: "", preload: "none", poster: post.poster || null });
   if (post.width && post.height) video.style.aspectRatio = `${post.width} / ${post.height}`;
   const button = el("button", { class: "clip-play", type: "button", "aria-label": "Play", onclick: start }, "▶");
@@ -22,15 +23,39 @@ export function videoPlayer(post, { className = "", play = false } = {}) {
     button.remove();
     video.controls = true;
     video.addEventListener("play", () => pauseOthers(video));
-    if (post.hls) await openStream(video, post);
-    else video.src = post.video;
+    video.addEventListener("error", recover);
+    await load(post);
+  }
+
+  async function load(source) {
+    if (source.hls) await openStream(video, source);
+    else video.src = source.video;
     if (!video.isConnected) return closePlayer(video); // closed while the player loaded
     video.play().catch(() => {}); // a browser may want one more click; the controls are there for it
+  }
+
+  // Reddit's video addresses stop working after some hours, and the page may have been open longer.
+  async function recover() {
+    if (!video.isConnected) return;
+    if (!renewed) {
+      renewed = true;
+      const fresh = await fetch(`/posts/${id}/media.json`).then((answer) => answer.json()).catch(() => ({}));
+      if (fresh.video && fresh.video !== post.video) return load(fresh);
+    }
+    closePlayer(video);
+    box.replaceChildren(failure(post, id));
   }
 
   if (play) start();
   else if (post.hls) whenIdle(loadHls); // so that Play finds the player ready
   return box;
+}
+
+function failure(post, id) {
+  const outside = /^https?:/.test(post.link || "") ? post.link : "";
+  const link = el("a", { href: outside || `https://www.reddit.com/comments/${id}`, target: "_blank", rel: "noopener noreferrer" },
+    `Watch it on ${outside ? new URL(outside).hostname.replace(/^www\./, "") : "Reddit"} ↗`);
+  return el("p", { class: "clip-fail muted", role: "status" }, "This video did not load. ", link);
 }
 
 /** Pause what plays inside `box`, before it goes out of sight. */

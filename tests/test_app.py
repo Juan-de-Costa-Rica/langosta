@@ -326,6 +326,9 @@ class AnyPost(AppTest):
     def test_media_pass_through_with_ranges(self):
         status, headers, body = self.call("/packaged/moon/muxed-medium.mp4", headers={"Range": "bytes=100-199"})
         self.assertEqual((status, headers["Content-Range"], body), (206, f"bytes 100-199/{len(VIDEO)}", VIDEO[100:200]))
+        # A Streamable clip that Reddit hosts, as r/formula1 has many.
+        status, headers, _ = self.call("/packaged-external/t3_x/3p/streamable/y/video.mp4?v=1&e=2&s=3")
+        self.assertEqual((status, headers["Content-Type"]), (200, "video/mp4"))
 
 
 class Articles(AppTest):

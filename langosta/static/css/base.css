@@ -84,6 +84,7 @@ img { display: block; max-width: 100%; }
 .clip { position: relative; width: fit-content; max-width: 100%; }
 .clip:has(> .pp-video), .clip:has(> .big-img) { width: 100%; }
 .clip video { display: block; max-width: 100%; background: #000; }
+.clip-fail { margin: 0; padding: var(--sp-4); border: 1px dashed var(--hair); border-radius: 10px; }
 .clip-play { position: absolute; inset: 0; display: grid; place-items: center; width: 100%; border: 0; background: transparent; color: transparent; cursor: pointer; }
 .clip-play::after { content: "▶"; display: grid; place-items: center; width: 64px; height: 64px; padding-left: 5px; border-radius: 50%; background: rgba(0, 0, 0, .62); color: #fff; font-size: 24px; transition: transform .15s; }
 .clip-play:hover::after { transform: scale(1.08); }

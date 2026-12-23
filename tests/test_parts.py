@@ -45,6 +45,10 @@ class Parsing(unittest.TestCase):
         with self.assertRaises(ValueError):
             parse.thread("<title>Error</title>")
 
+    def test_a_gif_in_a_comment_shows(self):
+        said = parse.clean('<a href="/giphy/Ab1/gif"><video class="giphy-embed" src="/giphy/Ab1/mp4" autoplay></video></a>')
+        self.assertEqual(said, '<a href="/giphy/Ab1/gif"><img src="/giphy/Ab1/gif" loading="lazy" alt="GIF"></a>')
+
     def test_clean_keeps_only_safe_html(self):
         dirty = '<p onclick="x()">Hi <script>bad()</script><a href="javascript:x">y</a><img src="//evil/x.png"><a href="/r/a?b=1&amp;c=2">z</a></p>'
         self.assertEqual(parse.clean(dirty), '<p>Hi <a>y</a><a href="/r/a?b=1&amp;c=2">z</a></p>')

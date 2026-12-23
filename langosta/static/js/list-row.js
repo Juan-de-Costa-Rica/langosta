@@ -120,7 +120,7 @@ async function loadMedia(post, row, expando) {
 }
 
 function mediaElements(post, media) {
-  if (media.video) return [videoPlayer(media, { play: true })];
+  if (media.video) return [videoPlayer(media, post.id, { play: true })];
   let pictures = media.image ? [media.image] : [];
   if (media.gallery && media.gallery.length) pictures = media.gallery;
   // A YouTube post plays at once: the click on its ▶ asked for it.

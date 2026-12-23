@@ -21,7 +21,7 @@ SUBS_PER_FEED = 50  # a longer combined feed shows little but its loudest subs
 MAX_REFUSALS = 5  # in a row, before a fetch stops asking for each sub by itself
 MAX_FAILURES = 3  # posts that did not load, with none that did in between, before it counts as trouble
 SHARE_LINK = re.compile(r"/r/[A-Za-z0-9_-]+/s/[A-Za-z0-9]+")
-MEDIA_PATHS = ("/img/", "/preview/", "/thumb/", "/emoji/", "/packaged/", "/vid/", "/hls/", "/static/marketplace-assets/")
+MEDIA_PATHS = ("/img/", "/preview/", "/thumb/", "/emoji/", "/packaged/", "/packaged-external/", "/vid/", "/hls/", "/giphy/", "/static/marketplace-assets/")
 
 # redlib names the sub when its rules are the cause: "r/x is gated and only available with a Reddit session".
 CLOSED_SUB = re.compile(r"r/\w+ (is|has been) ")
