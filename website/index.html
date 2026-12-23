@@ -31,9 +31,18 @@ img { display: block; max-width: 100%; height: auto; }
 header { display: flex; align-items: center; justify-content: space-between; padding: 20px 0 14px; border-bottom: 3px double var(--ink); }
 .name { display: flex; align-items: center; gap: 8px; font: 700 1.6rem/1 "Newsreader", Georgia, serif; color: inherit; text-decoration: none; }
 .name img { height: 1.1em; }
-nav { display: flex; gap: 20px; font-size: .9375rem; font-weight: 600; }
+nav { display: flex; align-items: center; gap: 20px; font-size: .9375rem; font-weight: 600; }
 nav a { color: inherit; text-decoration: none; }
 nav a:hover { color: var(--accent); }
+.cup { display: grid; place-items: center; width: 32px; height: 32px; margin: -4px -4px -4px -6px; }
+.cup svg { overflow: visible; transform-origin: 50% 90%; }
+.steam path { animation: steam 2.8s ease-in-out infinite; }
+.steam path:nth-child(2) { animation-delay: -.9s; }
+.steam path:nth-child(3) { animation-delay: -1.8s; }
+.cup:hover svg, .cup:focus-visible svg { animation: cheers .7s ease-in-out; }
+@keyframes steam { 0% { opacity: 0; transform: translateY(2px); } 45% { opacity: .85; } 100% { opacity: 0; transform: translateY(-2.5px); } }
+@keyframes cheers { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-14deg); } 55% { transform: rotate(10deg); } 80% { transform: rotate(-4deg); } }
+@media (prefers-reduced-motion: reduce) { .steam path, .cup:hover svg, .cup:focus-visible svg { animation: none; } }
 .hero { padding: clamp(48px, 9vw, 96px) 0 48px; display: grid; gap: 22px; max-width: 760px; }
 .hero p { font-size: 1.25rem; color: var(--muted); }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
@@ -68,7 +77,9 @@ footer { margin-top: clamp(56px, 9vw, 104px); padding: 20px 0 40px; border-top: 
 <body>
 <header>
   <a class="name" href="/"><img src="/img/lobster-mark.svg" alt="">Langosta</a>
-  <nav><a href="/demo/">Demo</a><a class="wide" href="#install">Install</a><!-- coffee --><a class="wide" href="#coffee">Buy me a coffee</a><!-- /coffee --><a href="{{REPO}}">GitHub</a></nav>
+  <nav><a href="/demo/">Demo</a><a class="wide" href="#install">Install</a><a href="{{REPO}}">GitHub</a><!-- coffee --><a class="cup" href="#coffee" title="Buy me a coffee" aria-label="Buy me a coffee"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <g class="steam"><path d="M7.5 7.5c-1.2-1.4 1.2-2.4 0-4"/><path d="M11 7.5c-1.2-1.4 1.2-2.4 0-4"/><path d="M14.5 7.5c-1.2-1.4 1.2-2.4 0-4"/></g>
+    <path class="mug" d="M4 10.5h14v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM18 12h1a2.4 2.4 0 0 1 0 4.8h-1.3"/></svg></a><!-- /coffee --></nav>
 </header>
 <main>
   <section class="hero">
