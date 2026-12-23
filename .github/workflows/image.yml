@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
 
+# Of two quick pushes only the newer one may become "latest".
+concurrency:
+  group: image
+  cancel-in-progress: true
+
 permissions:
   contents: read
 

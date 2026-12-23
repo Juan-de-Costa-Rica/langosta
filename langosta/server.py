@@ -183,6 +183,7 @@ class Handler(BaseHTTPRequestHandler):
             for name in PASSED_HEADERS:
                 if response.headers.get(name):
                     self.send_header(name, response.headers[name])
+            self.send_header("X-Content-Type-Options", "nosniff")
             if not response.headers.get("Content-Length"):
                 self.send_header("Connection", "close")
             self.end_headers()

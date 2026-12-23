@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Langosta: read Reddit like a morning paper</title>
-<meta name="description" content="The posts worth your time from the subs you follow, on one list that ends. Articles open beside the comments. Self-hosted, with no account, ads or tracking.">
+<meta name="description" content="The posts worth your time from the subs you follow, on one list that ends. One story, with the comments of every sub that talks about it. Self-hosted, with no account, ads or tracking.">
 <link rel="canonical" href="https://langosta.online/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://langosta.online/">
 <meta property="og:title" content="Read Reddit like a morning paper">
-<meta property="og:description" content="The posts worth your time, on one list that ends. Articles beside the comments. On your own machine.">
+<meta property="og:description" content="One list that ends. One story, with every sub's comments. On your own machine.">
 <meta property="og:image" content="https://langosta.online/shots/share.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="light dark">
@@ -50,9 +50,10 @@ nav a:hover { color: var(--accent); }
 .pair { grid-template-columns: minmax(0, 1fr) 280px; align-items: center; gap: 56px; }
 .pair .shot { border-radius: 26px; }
 pre { margin: 0; padding: 18px 20px; border-radius: 12px; background: #1c1c1e; color: #f1f1ee; overflow-x: auto; font: .95rem/1.7 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
-ol { margin: 0; padding-left: 1.3em; display: grid; gap: 14px; max-width: 760px; }
+ol { margin: 0; padding-left: 1.3em; display: grid; gap: 14px; max-width: 900px; }
 ol li, .part > * { min-width: 0; }
-ol pre { margin-top: 10px; }
+ol pre, ol p { margin-top: 10px; }
+ul { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; color: var(--muted); }
 dl { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 28px 48px; }
 dt { font-weight: 650; margin-bottom: 4px; }
 dd { margin: 0; color: var(--muted); }
@@ -72,9 +73,9 @@ footer { margin-top: clamp(56px, 9vw, 104px); padding: 20px 0 40px; border-top: 
 <main>
   <section class="hero">
     <h1>Read Reddit like a morning paper.</h1>
-    <p>A feed never ends. Langosta gives you one list of the posts that stand out in the subs you follow, and then you are done. It runs on your own machine, with no account, no ads and no tracking.</p>
+    <p>A feed never ends. Langosta picks the posts that stand out in the subs you follow and puts them on one list. You read it, and then you're done. It runs on your own machine, with no account, no ads and no tracking.</p>
     <div class="actions"><a class="button first" href="/demo/">Try the demo</a><a class="button" href="#install">Install it</a></div>
-    <p class="small">Free for personal use. One small file and Docker, and your first list is there in about a minute.</p>
+    <p class="small">Free for personal use. With Docker running, it's one small file and about a minute to your first list.</p>
   </section>
   <picture class="shot hero-shot">
     <source srcset="/shots/phone-dark.png" media="(max-width: 600px) and (prefers-color-scheme: dark)" width="585" height="1200">
@@ -83,8 +84,24 @@ footer { margin-top: clamp(56px, 9vw, 104px); padding: 20px 0 40px; border-top: 
 
   <section class="part">
     <div>
+      <h2>One story, every sub's comments</h2>
+      <p>The same news gets posted in five different subs, and the good comments are spread over all of them. Langosta puts them on one page. Every sub has its own color, so you always know who's talking.</p>
+      <ul>
+        <li>Turn a sub on or off with a click, or read just one.</li>
+        <li>Switch between the articles they linked to.</li>
+        <li>Pick where it looks: only your subs, or anywhere on Reddit that posted the same link. Or turn it off.</li>
+      </ul>
+    </div>
+    <picture class="shot" style="display:block">
+      <source srcset="/shots/story-phone-dark.png" media="(max-width: 600px) and (prefers-color-scheme: dark)" width="630" height="1080">
+      <source srcset="/shots/story-phone.png" media="(max-width: 600px)" width="630" height="1080">
+      <source srcset="/shots/story-dark.png" media="(prefers-color-scheme: dark)"><img src="/shots/story.png" width="1350" height="1020" loading="lazy" alt="One story with the comments of three subs in one list, each sub in its own color"></picture>
+  </section>
+
+  <section class="part">
+    <div>
       <h2>The article and the comments, side by side</h2>
-      <p>No more tabs. The article opens next to what people say about it, or stacked above. When several subs talk about the same news, you see it once: their comments share one page, and one click switches between their sources.</p>
+      <p>No more jumping between tabs. The article opens right next to what people say about it, or stacked above if you like that better.</p>
     </div>
     <picture class="shot" style="display:block"><source srcset="/shots/post-dark.png" media="(prefers-color-scheme: dark)"><img src="/shots/post.png" width="1860" height="1200" loading="lazy" alt="A post: the article on the left, the comments of three subs on the right"></picture>
   </section>
@@ -92,8 +109,8 @@ footer { margin-top: clamp(56px, 9vw, 104px); padding: 20px 0 40px; border-top: 
   <section class="part pair">
     <div>
       <h2>A post has to earn its place</h2>
-      <p>Each post is measured against what its own sub usually gets, so a small sub can beat a loud one. Each topic has a few places. A place stays empty when nothing stands out.</p>
-      <p>You choose the topics, the subs, how picky the list is and which words never show up. Langosta learns which topics you open most and gives them more room.</p>
+      <p>Langosta compares how much people talk about a post with what its own sub usually gets, so a small sub can beat a huge one. Every topic has a few spots. If nothing good happened today, a spot just stays empty.</p>
+      <p>Topics, subs, words you never want to see, how picky it is: all yours to set. Langosta also notices which topics you open most and gives them more room. A few posts come from Reddit's Popular page, so you don't miss the big stuff. Set that to zero if you don't want it.</p>
     </div>
     <picture class="shot"><source srcset="/shots/phone-dark.png" media="(prefers-color-scheme: dark)"><img src="/shots/phone.png" width="585" height="1200" loading="lazy" alt="The list on a phone"></picture>
   </section>
@@ -101,29 +118,32 @@ footer { margin-top: clamp(56px, 9vw, 104px); padding: 20px 0 40px; border-top: 
   <section class="part" id="install">
     <div>
       <h2>Install</h2>
-      <p>Langosta runs in Docker, on any computer that is on when you want to read: a home server, a Raspberry Pi, or the one you are using now. It needs a home internet connection, because Reddit blocks most data centers.</p>
-      <p>New to Docker? Install <a href="https://docs.docker.com/get-started/get-docker/">Docker Desktop</a> first, and start it.</p>
+      <p>You need Docker and a computer that's on when you want to read: a home server, a Raspberry Pi, or just the one you're using now. Run it at home, because Reddit blocks most data centers.</p>
+      <p>Never used Docker? Get <a href="https://docs.docker.com/get-started/get-docker/">Docker Desktop</a> for Windows or a Mac, or <a href="https://docs.docker.com/engine/install/">Docker Engine</a> for Linux and the Pi (64-bit), and start it.</p>
     </div>
     <ol>
-      <li>Open a terminal (PowerShell on Windows) and run these lines. On Windows, write <b>curl.exe</b> in place of curl.<pre>mkdir langosta
+      <li>Open a terminal and run these lines:<pre>mkdir langosta
 cd langosta
 curl -O https://raw.githubusercontent.com/Juan-de-Costa-Rica/langosta/main/compose.yaml
+docker compose up -d</pre><p>On Windows, use PowerShell and these ones:</p><pre>mkdir langosta
+cd langosta
+curl.exe -O https://raw.githubusercontent.com/Juan-de-Costa-Rica/langosta/main/compose.yaml
 docker compose up -d</pre></li>
-      <li>Open <b>http://localhost:8080</b>. The first list takes about a minute.</li>
-      <li>Click Settings and make the topics and subs your own.</li>
+      <li>Open <b>http://localhost:8080</b>. Give it about a minute to make the first list.</li>
+      <li>It starts with some subs to get you going. Go to Settings and put in your own.</li>
     </ol>
-    <p>It starts again whenever Docker does. The <a href="{{REPO}}#day-to-day">guide</a> shows how to update it, use another port or remove it.</p>
+    <p>It comes back whenever Docker does. The <a href="{{REPO}}#day-to-day">guide</a> shows how to update it, change the port or remove it.</p>
   </section>
 
   <section class="part">
     <div><h2>Good to know</h2></div>
     <dl>
       <div><dt>What does it cost?</dt><dd>Nothing, for personal and other noncommercial use. See the <a href="{{REPO}}/blob/main/LICENSE.md">license</a>.</dd></div>
-      <div><dt>Do I need a Reddit account?</dt><dd>No. Reddit lets anyone read without one. Now and then it stops doing that for a while. If it happens to you, Langosta tells you and shows how to connect a Reddit account, so you can keep reading.</dd></div>
-      <div><dt>Where does my data go?</dt><dd>It stays on your machine, with no tracking. Langosta asks Reddit for posts and the linked sites for articles. When a site refuses, it asks the Wayback Machine for a copy.</dd></div>
-      <div><dt>Can I vote or comment?</dt><dd>No. Langosta only reads.</dd></div>
-      <div><dt>Does it change how I use Reddit?</dt><dd>That is the point. There is no endless scroll and no vote count to chase. When the list is read, there is nothing left to refresh.</dd></div>
-      <div><dt>Can I read on my phone?</dt><dd>Yes, and on any other device on your home network. Open the address of the computer Langosta runs on. <a href="{{REPO}}#on-your-phone-and-other-devices">Here is how</a>.</dd></div>
+      <div><dt>Do I need a Reddit account?</dt><dd>No. Reddit lets anyone read without one. Now and then it stops doing that for a while. If that happens, Langosta tells you and shows how to connect a Reddit account, so you can keep reading.</dd></div>
+      <div><dt>Where does my data go?</dt><dd>What you read and set stays on your machine, and nobody tracks you through Langosta. Reddit, the sites it gets articles and pictures from, and sometimes the Wayback Machine do see requests from your home, like when you visit them yourself.</dd></div>
+      <div><dt>Can I vote or comment?</dt><dd>No, it only reads.</dd></div>
+      <div><dt>Does it change how I use Reddit?</dt><dd>That's the point. No endless scroll, no votes to chase. When you've read the list, you're done.</dd></div>
+      <div><dt>Can I read on my phone?</dt><dd>Yes, and on anything else on your home network. Just open the address of the computer it runs on. <a href="{{REPO}}#on-your-phone-and-other-devices">Here is how</a>.</dd></div>
     </dl>
   </section>
 
@@ -131,7 +151,7 @@ docker compose up -d</pre></li>
   <section class="part" id="coffee">
     <div>
       <h2>Buy me a coffee</h2>
-      <p>Langosta is made by one person. If it gives you your mornings back, a coffee is very welcome.</p>
+      <p>I make Langosta on my own. If it gives you your mornings back, a coffee is very welcome.</p>
     </div>
     <dl class="coins">
 {{COFFEE}}

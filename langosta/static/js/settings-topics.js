@@ -123,8 +123,10 @@ function renameButton(topic, label, rename) {
   const button = el("button", { class: "tool", "aria-label": `Rename ${topic.name}`, onclick: () => {
     const input = el("input", { type: "text", value: topic.name, maxlength: "30", class: "topic-rename", "aria-label": "Topic name" });
     input.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== "Escape") return;
+      e.preventDefault(); // or the same Enter presses the button
       if (e.key === "Escape") input.value = topic.name;
-      if (e.key === "Enter" || e.key === "Escape") button.focus();
+      button.focus();
     });
     input.addEventListener("blur", () => {
       const name = input.value.trim();

@@ -32,8 +32,10 @@ REPO = "https://github.com/Juan-de-Costa-Rica/langosta"
 COFFEE = {"Bitcoin": "", "Ethereum": "0x55DE05974F8590ee9F4d013E1b63FcC68661136E"}  # receiving addresses; the section shows once one is filled in
 PICTURE_HOST = "https://pictures.example"  # articles need a full address for their picture
 OWN_PATH = re.compile(r"""(?<=["'`(])/(?=(?:posts|assets|settings|subs|session|img|preview|list\.json)\b)|(?<=href: ")/(?=")""")
-PAGE_PICTURES = (("list", "/demo/", "1240,1000"), ("post", "/demo/posts/bridge1/", "1240,800"), ("phone", "/demo/", "390,800"),
-                 ("share", "/demo/posts/bridge1/", "1200,630"))
+STORY = "/demo/posts/bridge1/"
+PAGE_PICTURES = (("list", "/demo/?picture", "1240,1000"), ("post", f"{STORY}?picture", "1240,800"), ("phone", "/demo/?picture", "390,800"),
+                 ("story", f"{STORY}?picture=comments", "900,680"), ("story-phone", f"{STORY}?picture=comments", "420,720"),
+                 ("share", f"{STORY}?picture", "1200,630"))
 CHROMIUM = os.environ.get("CHROMIUM", "chromium")
 
 
@@ -125,7 +127,7 @@ def take_pictures(out):
                 CHROMIUM, "--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--force-prefers-reduced-motion",
                 *(["--blink-settings=preferredColorScheme=0"] if dark else []),
                 "--force-device-scale-factor=1.5", "--virtual-time-budget=6000", f"--user-data-dir={profile}", f"--window-size={size}",
-                f"--screenshot={out}/shots/{name}{'-dark' if dark else ''}.png", f"http://127.0.0.1:{server.server_port}{path}?picture"],
+                f"--screenshot={out}/shots/{name}{'-dark' if dark else ''}.png", f"http://127.0.0.1:{server.server_port}{path}"],
                 capture_output=True, timeout=60, check=True)
 
     jobs = [threading.Thread(target=take, args=(*picture, dark)) for picture in PAGE_PICTURES for dark in (False, True)]

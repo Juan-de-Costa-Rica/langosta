@@ -12,6 +12,7 @@ class Config:
     allowed_hosts: tuple = ()  # more names this server may be reached by, see server.py
     session_file: str = ""  # where redlib finds its Reddit login; empty: it is set up by hand
     kokoro_url: str = ""  # empty: no read-aloud
+    time_zone: str = ""  # empty: the browser knows the date better than a server on UTC
     use_removepaywall: bool = False  # sends the address of a refused article to removepaywall.co
 
     @classmethod
@@ -24,5 +25,6 @@ class Config:
             allowed_hosts=tuple(host.strip().lower() for host in env.get("ALLOWED_HOSTS", "").split(",") if host.strip()),
             session_file=env.get("REDDIT_SESSION_FILE", cls.session_file),
             kokoro_url=env.get("KOKORO_URL", cls.kokoro_url).rstrip("/"),
+            time_zone=env.get("TZ", "").replace("UTC", ""),
             use_removepaywall=env.get("USE_REMOVEPAYWALL", "").lower() in ("1", "on", "true", "yes"),
         )

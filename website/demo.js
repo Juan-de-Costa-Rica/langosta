@@ -3,6 +3,7 @@
 (() => {
   const LISTED = [];  // {id, title} in list order; the build fills it in
   const LIST = "/demo/list.json";
+  const picture = new URLSearchParams(location.search).get("picture");  // set while the front page's pictures are taken
   const element = document.getElementById("data");
   const data = JSON.parse(element.textContent);
   const kept = () => {
@@ -53,7 +54,13 @@
     alert("This site is made up, like every post in the demo.");
   }, true);
 
-  if (location.search === "?picture") return;
+  if (picture === "comments") {  // a story's subs and comments, without the article
+    localStorage.setItem("layout", "stack");
+    const style = document.createElement("style");
+    style.textContent = ".bar, .inline-src, .open-src, .outline, .fab { display: none !important; }";
+    document.head.append(style);
+  }
+  if (picture !== null) return;
   const note = document.createElement("a");
   note.href = "/";
   note.textContent = "Demo · About Langosta";

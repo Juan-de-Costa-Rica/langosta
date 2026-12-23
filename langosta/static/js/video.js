@@ -27,11 +27,13 @@ export function videoPlayer(post, id, { className = "", play = false } = {}) {
     await load(post);
   }
 
-  async function load(source) {
+  async function load(source, from = 0) {
+    if (from) video.addEventListener("loadedmetadata", () => { video.currentTime = from; }, { once: true });
     if (source.hls) await openStream(video, source);
     else video.src = source.video;
     if (!video.isConnected) return closePlayer(video); // closed while the player loaded
-    video.play().catch(() => {}); // a browser may want one more click; the controls are there for it
+    // Another source may have taken its place meanwhile. A browser may also want one more click; the controls are there for it.
+    if (video.getClientRects().length) video.play().catch(() => {});
   }
 
   // Reddit's video addresses stop working after some hours, and the page may have been open longer.
@@ -39,23 +41,26 @@ export function videoPlayer(post, id, { className = "", play = false } = {}) {
     if (!video.isConnected) return;
     if (!renewed) {
       renewed = true;
-      const fresh = await fetch(`/posts/${id}/media.json`).then((answer) => answer.json()).catch(() => ({}));
-      if (fresh.video && fresh.video !== post.video) return load(fresh);
+      const from = video.currentTime;
+      // Not media.json: asking for that counts as reading the post.
+      const { post: fresh } = await fetch(`/posts/${id}/comments.json`).then((answer) => answer.json()).catch(() => ({}));
+      if (fresh?.video && fresh.video !== post.video) return load(fresh, from);
     }
     closePlayer(video);
-    box.replaceChildren(failure(post, id));
+    box.replaceChildren(failure(post, id, () => box.replaceWith(videoPlayer(post, id, { className, play: true }))));
   }
 
-  if (play) start();
+  if (play) queueMicrotask(start); // the caller puts the player on the page first
   else if (post.hls) whenIdle(loadHls); // so that Play finds the player ready
   return box;
 }
 
-function failure(post, id) {
+function failure(post, id, retry) {
   const outside = /^https?:/.test(post.link || "") ? post.link : "";
   const link = el("a", { href: outside || `https://www.reddit.com/comments/${id}`, target: "_blank", rel: "noopener noreferrer" },
     `Watch it on ${outside ? new URL(outside).hostname.replace(/^www\./, "") : "Reddit"} ↗`);
-  return el("p", { class: "clip-fail muted", role: "status" }, "This video did not load. ", link);
+  return el("p", { class: "clip-fail muted", role: "status" }, "This video did not load. ",
+    el("button", { class: "tool", onclick: retry }, "Try again"), " ", link);
 }
 
 /** Pause what plays inside `box`, before it goes out of sight. */

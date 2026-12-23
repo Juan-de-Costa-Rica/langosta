@@ -94,7 +94,8 @@ function troubleNote() {
 }
 
 function masthead() {
-  const date = new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+  // Some browsers hide the time zone, so the server's date wins when its owner set TZ. Noon, so no zone moves that date.
+  const date = (data.today ? new Date(data.today + "T12:00:00") : new Date()).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
   return el("div", { class: "masthead" }, el("div", { class: "kicker" }, date), el("h1", {}, el("a", { href: "/", title: "Load the list again" }, mastMark(), data.name)));
 }
 

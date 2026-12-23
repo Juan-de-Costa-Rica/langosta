@@ -6,7 +6,7 @@ const asked = (part) => performance.getEntriesByType("resource").some((entry) =>
 const play = await until(() => document.querySelector(".clip-play"));
 Object.assign(data.post, { hls: "", video: "/packaged/expired/clip.mp4?e=1" });
 play.click();
-const renewed = await until(() => asked("/media.json") && asked("/hls/landing/"));
+const renewed = await until(() => asked("/comments.json") && asked("/hls/landing/"));
 // The made-up video holds no picture, so the new address fails as well.
 const said = await until(() => document.querySelector(".clip-fail a"));
 report(!renewed ? "no new address was asked for" : !said ? "nothing says that the video failed" : "ok");

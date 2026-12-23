@@ -8,16 +8,18 @@
 </picture>
 
 I built this because I was spending too much time on Reddit. I still wanted the good stuff, just not the endless
-scrolling. So Langosta looks at the subs you follow, picks the posts that stand out, and puts them on one list. You read
-it, and then you're done.
+scrolling. So Langosta looks at the subs you follow, picks the posts that stand out, and puts them on one list, plus a
+few from Reddit's Popular page (set that to zero if you don't want them). You read it, and then you're done.
 
 It runs on your own machine. No account, no ads, no tracking.
 
 - **The list ends.** Each topic gets a few spots, and a post has to do better than what its sub usually gets. So a small
   sub can beat a huge one, and if nothing good happened today a spot just stays empty.
+- **One story, every sub's comments.** When five subs are talking about the same thing, you get one page with the
+  comments from all of them, each sub in its own color. Turn subs on and off, switch between the articles they linked to,
+  and pick if it looks in your subs only, or anywhere on Reddit that posted the same link.
 - **Article and comments side by side.** No more jumping between tabs. You can stack them if you like that better.
-- **The same news only once.** If five subs are talking about one story, you get one page with all their comments.
-- **It can read articles out loud**, if you add the voice. That runs on your machine too.
+- **It can read articles out loud**, in English and Spanish, if you add the voice. That runs on your machine too.
 - **You pick everything.** Topics, subs, words you never want to see, how picky it is.
 
 <picture>
@@ -35,21 +37,28 @@ centers and a VPS probably won't work.
 [Docker Desktop](https://docs.docker.com/get-started/get-docker/) for Windows or a Mac, or
 [Docker Engine](https://docs.docker.com/engine/install/) for Linux. Start it and wait until it says it's running.
 
-1. Open a terminal (PowerShell on Windows, Terminal on a Mac) and run these four lines. On Windows, type `curl.exe`
-   instead of `curl`.
+1. Open a terminal and run these four lines:
 
        mkdir langosta
        cd langosta
        curl -O https://raw.githubusercontent.com/Juan-de-Costa-Rica/langosta/main/compose.yaml
        docker compose up -d
 
+   On Windows, use PowerShell and these ones:
+
+       mkdir langosta
+       cd langosta
+       curl.exe -O https://raw.githubusercontent.com/Juan-de-Costa-Rica/langosta/main/compose.yaml
+       docker compose up -d
+
 2. Open <http://localhost:8080>. Give it about a minute to make the first list.
-3. Go to Settings and put in your own topics and subs.
+3. It starts with some subs to get you going. Go to Settings and put in your own.
 
 On Linux, if Docker says "permission denied", put `sudo` in front of the `docker` commands.
 
 Port 8080 already taken? Put `PORT=8090` (or whatever is free) in a file named `.env` next to `compose.yaml` and start it
-again. Then use that number wherever I say 8080.
+again. Then use that number wherever I say 8080. On Windows, make that file with `Add-Content .env "PORT=8090"`, because
+Notepad likes to call it `.env.txt` and then it doesn't work.
 
 I run it on Linux. I haven't tried it on Windows, a Mac or a Raspberry Pi yet, so if you do,
 [tell me how it went](https://github.com/Juan-de-Costa-Rica/langosta/issues).
@@ -81,7 +90,7 @@ Run these in the `langosta` folder:
 
 | To | Run |
 |---|---|
-| Update | the `curl` line again, then `docker compose pull`, then `docker compose up -d` |
+| Update | the `curl` line again, then `docker compose pull`, then `docker compose up -d`. It replaces `compose.yaml`, so keep your own changes in `.env` |
 | Stop it, and keep your data | `docker compose down` |
 | Start it again, or use a changed `.env` | `docker compose up -d` |
 | See what it is doing | `docker compose logs -f` |
@@ -113,7 +122,7 @@ goes in `.env` next to `compose.yaml`, one `NAME=value` per line:
 
 | Variable | What it does |
 |---|---|
-| `TZ` | Your time zone, for the times in the log, for example `Europe/Madrid`. |
+| `TZ` | Your time zone, for example `Europe/Madrid`. You only need it if the date on the list is off, because some private browsers hide yours. |
 | `PORT` | The port you open Langosta on. Without it, 8080. |
 | `LISTEN_ON` | `127.0.0.1` lets only this computer open Langosta. Without it, every device on your network can. |
 | `SITE_NAME` | The name at the top of the page. |
