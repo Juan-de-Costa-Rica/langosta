@@ -25,7 +25,7 @@ export function answerJumper(scroller) {
   };
   const forget = (e) => { if (!["n", "p", "x"].includes(e.key) && !e.target.closest?.(".fab")) current = null; };
   for (const move of ["wheel", "touchmove", "pointerdown", "keydown"]) document.addEventListener(move, forget, { passive: true });
-  document.body.append(el("button", { class: "fab", title: "Next answer (n)", onclick: () => go(1) }, "↓ Next answer"));
+  document.body.append(el("button", { class: "fab", title: "Next answer (n)", "aria-label": "Next answer", onclick: () => go(1) }, el("i", {}, "↓"), el("span", {}, "Next answer")));
   document.addEventListener("keydown", (e) => {
     if (e.target.tagName === "INPUT" || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === "n") go(1);
@@ -64,9 +64,6 @@ export function threadMap(scroller) {
 }
 
 function mapBar(answer, share, shade) {
-  // In a story's mix a bar takes its sub's color, never paler than half, so subs stay apart.
-  const color = answer.style.getPropertyValue("--sc");
-  const look = color ? `--bc:${color};--o:${Math.max(0.5, shade).toFixed(2)}` : `--o:${shade.toFixed(2)}`;
-  return el("i", { style: `flex:${share};${look}`, class: answer.classList.contains("folded") ? "f" : "",
+  return el("i", { style: `flex:${share};--o:${shade.toFixed(2)}`, class: answer.classList.contains("folded") ? "f" : "",
     title: answer.querySelector(".cm-head b")?.textContent || "", onclick: () => toTop(answer) });
 }

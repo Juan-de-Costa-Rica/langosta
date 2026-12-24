@@ -282,7 +282,8 @@ class TheList(AppTest):
                                Post("else2", "quiet", "Same", 3, 2, link=link)]
         self.app.refresher.refresh()
         self.assertEqual((self.rows()["kernel1"]["also"], self.rows()["kernel1"]["also_n"]), (["europe"], 170))
-        self.assertEqual([o["id"] for o in self.page("/posts/kernel1")["story"]], ["else1"])
+        for visit in ("the first time", "once it is read"):
+            self.assertEqual([o["id"] for o in self.page("/posts/kernel1")["story"]], ["else1"], visit)
 
     def test_a_refused_combined_feed_is_read_sub_by_sub(self):
         self.fake.errors["/r/technology+"] = (404, "Reddit refused this combined feed")

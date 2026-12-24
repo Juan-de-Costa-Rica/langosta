@@ -2,6 +2,7 @@
 
 import { data, el, mastMark, pictureStyle, renew, setTabIcon, topicOf, topics, until } from "./dom.js";
 import { cogIcon } from "./icons.js";
+import { lastLine } from "./last-line.js";
 import { postRow } from "./list-row.js";
 import { getJson, post as send } from "./requests.js";
 import { sessionPart, wantsSession } from "./session.js";
@@ -138,7 +139,7 @@ function draw() {
 function askForSession(wrap) {
   wrap.append(head(),
     el("section", { class: "welcome" }, el("h2", {}, data.session.missing ? "Reddit asks for a login" : "Reddit does not let us in yet"),
-      el("p", { class: "notice" }, data.error),
+      data.session.missing ? "" : el("p", { class: "notice" }, data.error),
       ...sessionPart(async () => redraw(await getJson("/list.json") || {}))));
   askAgain(wrap, ASK_ERROR_MS); // Reddit may let us in again by itself
 }
@@ -230,7 +231,7 @@ function theEnd() {
   // A countdown, never a clock time: some browsers report UTC to pages.
   const next = data.frees ? `The next place frees up in ${until(data.frees)}.` : "Places fill as posts that stand out come in.";
   const said = el("p", { class: "muted", role: "status" });
-  const button = el("button", { class: "bring-more", onclick: async () => {
+  const button = el("button", { class: "main-btn bring-more", onclick: async () => {
     button.disabled = true;
     const fresh = await send("/more", {});
     if (fresh.error) {
@@ -247,6 +248,7 @@ function theEnd() {
   } }, ["", "Bring one more", "Bring two more", "Bring three more"][data.more]);
   return el("section", { class: "finished" }, mastMark(),
     el("h2", {}, data.posts.length ? "You have read it all." : "Nothing worth reading right now."),
+    data.posts.length ? el("p", { class: "last-line" }, lastLine(data.today)) : "",
     el("p", { class: "fin-next" }, next), data.more ? button : "", said);
 }
 

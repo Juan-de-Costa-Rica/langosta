@@ -2,6 +2,7 @@
 
 import { chip, el, topicOf } from "./dom.js";
 import { totalOf } from "./comments.js";
+import { sign } from "./icons.js";
 import { richText, plainText } from "./text.js";
 import { videoPlayer } from "./video.js";
 import { lightbox } from "./lightbox.js";
@@ -17,16 +18,14 @@ export function postCard(thread, { media = true, story, row } = {}) {
     if (comments) comments.scrollIntoView({ behavior: "smooth", block: "start" });
   } }, `${(story ? story.comments : totalOf(thread)).toLocaleString()} comments ↓`);
   const kids = [
-    el("div", { class: "pp-meta" }, ...(story ? storyFacts(post, story, row) : postFacts(post, topic)), toComments),
+    el("div", { class: "pp-meta" }, ...(story ? storyFacts(post, story) : postFacts(post, topic)), toComments),
     el("h1", { class: "pp-title" + (post.title.length > 90 ? " long" : "") }, post.title),
     row || "",
   ];
   if (media) kids.push(cardMedia(post));
   if (post.body) kids.push(...cardText(post.body));
   if (post.kind === "text" && post.link) kids.push(linkedPost(post.link));
-  // The stripe takes the topic's color, or a story's first sub color to match its chip.
-  const stripe = story ? story.subs[0].color : topic.color;
-  return el("header", { class: "pp", style: `--c:${stripe}` }, ...kids);
+  return el("header", { class: "pp" }, ...kids);
 }
 
 function postFacts(post, topic) {
@@ -34,10 +33,9 @@ function postFacts(post, topic) {
     el("span", { class: "pp-facts" }, `u/${post.author} · ${post.age} · ▲ ${post.score}`)];
 }
 
-/** A story is from all its subs, so no single author or score. With a row of sources, the comments' buttons name the subs. */
-function storyFacts(post, story, row) {
-  return [...(row ? [] : story.subs.map((sub) => chip(sub, { color: sub.color }))),
-    el("span", { class: "pp-facts" }, `${post.age} · ${story.threads} posts`)];
+/** A story is from all its subs, so no single author or score. The bar of subs names them. */
+function storyFacts(post, story) {
+  return [el("span", { class: "pp-facts" }, `${post.age} · ${story.threads} posts`)];
 }
 
 /** What a post about another post on Reddit links to. Our own server opens Reddit's addresses. */
@@ -51,7 +49,7 @@ function cardMedia(post) {
   if (post.video) return videoPlayer(post, post.id, { className: "pp-video" });
   if (!post.image) return "";
   return el("figure", { class: "pp-image", onclick: () => lightbox(post.image) },
-    el("img", { src: post.image, alt: "" }), el("figcaption", {}, "🔍 Tap for full size"));
+    el("img", { src: post.image, alt: "" }), el("figcaption", {}, sign("expand"), "Full size"));
 }
 
 /** A long text shows its first lines and "Read more". */
@@ -59,5 +57,5 @@ function cardText(html) {
   const body = richText("md pp-body", html);
   if (plainText(html).length <= 700) return [body];
   body.classList.add("clamp");
-  return [body, el("button", { class: "more", onclick: (e) => { body.classList.remove("clamp"); e.target.remove(); } }, "Read more ▾")];
+  return [body, el("button", { class: "more", onclick: (e) => { body.classList.remove("clamp"); e.target.remove(); } }, "Read more", sign("down"))];
 }

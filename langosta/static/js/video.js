@@ -2,6 +2,7 @@
 // Reddit's own clips play from their HLS stream: small pieces, with sound, in a size that fits the player.
 
 import { el } from "./dom.js";
+import { sign } from "./icons.js";
 
 const STREAM_OPTIONS = {
   capLevelToPlayerSize: true,
@@ -16,7 +17,7 @@ export function videoPlayer(post, id, { className = "", play = false } = {}) {
   let renewed = false;
   const video = el("video", { class: className, playsinline: "", preload: "none", poster: post.poster || null });
   if (post.width && post.height) video.style.aspectRatio = `${post.width} / ${post.height}`;
-  const button = el("button", { class: "clip-play", type: "button", "aria-label": "Play", onclick: start }, "▶");
+  const button = el("button", { class: "clip-play", type: "button", "aria-label": "Play", onclick: start }, el("i", {}, sign("play")));
   const box = el("div", { class: "clip" }, video, button);
 
   async function start() {

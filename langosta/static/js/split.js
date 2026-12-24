@@ -4,6 +4,7 @@
 import { closeOnBack } from "./back-closes.js";
 import { data, el } from "./dom.js";
 import { sideIcon, stackIcon } from "./icons.js";
+import { drawMini } from "./listen.js";
 import { local } from "./storage.js";
 import { pausePlayers } from "./video.js";
 
@@ -77,6 +78,7 @@ export function createSplit(page) {
     // The pane and the stacked copy each have their own players; one of the two is out of sight now.
     if (animate) (open ? page.talk.querySelectorAll(".inline-src") : [page.source]).forEach((hidden) => pausePlayers(hidden));
     split.onApply();
+    drawMini();  // the article's own Listen bar came or went
   }
 
   function layoutButton(label, help, stacked, icon) {

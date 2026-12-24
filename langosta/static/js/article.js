@@ -24,7 +24,7 @@ export function articleView(article, postId) {
     el("h2", { class: "ar-title" }, article.title),
     article.byline ? el("div", { class: "ar-by muted" }, `By ${article.byline}`) : "",
     data.tts ? listenBar(postId, article) : "",
-    article.image ? el("img", { class: "ar-img", src: article.image, alt: "", onclick: () => lightbox(article.image) }) : "",
+    article.image ? el("img", { class: "ar-img", src: article.image, alt: "", onclick: () => lightbox(article.image), onerror: (event) => event.target.remove() }) : "",
     article.start_only && article.dek ? el("p", { class: "ar-dek" }, article.dek) : "",
     body,
     article.start_only ? el("p", { class: "ar-start muted" }, startOnly) : "",

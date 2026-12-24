@@ -14,7 +14,7 @@ const STYLES = [
 
 /** The tiles, `now` picked. The picked one plays twice, any under the pointer plays on; at rest each shows how it ends. */
 export function readPicker(now, on) {
-  const pick = (key) => { if (key !== now) on(key); };
+  const pick = (key) => (key === now ? true : on(key));
   const box = tileBox("read-picker", "When you read a post");
   box.append(...tiles(STYLES.map(([key, title, help]) => ({ key, title, help, sketch: stage(key) })), now, pick));
   return box;

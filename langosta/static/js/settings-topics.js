@@ -1,6 +1,6 @@
 // Settings, topics and subs: find, add, rename and move, with each sub's record and switch. Topics are folded until opened.
 
-import { data, el, topics } from "./dom.js";
+import { data, el, reveal, topics } from "./dom.js";
 import { stepper } from "./settings-controls.js";
 import { post } from "./requests.js";
 import { change, renewCounts } from "./settings-save.js";
@@ -24,7 +24,7 @@ function keepOpen(key, open) {
 export function topicsPart(rows, save, redrawCounts) {
   const order = orderLine(save.mostReadFirst);
   const cards = topics.map((topic) => topicCard(topic, rows, save, redrawCounts, order.draw));
-  return [addSubForm(), findBox(cards), order.element, ...cards.map((card) => card.element), addTopicForm(rows, save.topics)];
+  return [addSubForm(), el("div", { class: "topic-tools" }, order.element, findBox(cards)), ...cards.map((card) => card.element), addTopicForm(rows, save.topics)];
 }
 
 /** Says who orders the topics, with the way back from the reader's own order. */
@@ -123,6 +123,7 @@ function topicCard(topic, rows, save, redrawCounts, drawOrder) {
     if (event.target !== fold && event.target.closest("button, input, .topic-places")) return;
     if (!searching) keepOpen(topic.key, body.hidden);
     show(body.hidden);
+    if (!body.hidden) reveal(body);
   };
   let searching = false;
   const find = (word) => {
@@ -136,10 +137,10 @@ function topicCard(topic, rows, save, redrawCounts, drawOrder) {
   const state = el("span", { class: "topic-state" });
   const drawState = () => state.replaceChildren(
     el("span", { class: "muted" }, `${subs.filter((sub) => !sub.off).length} of ${subs.length} on`),
-    placesControl(subs, places, setPlaces));
+    rename, placesControl(subs, places, setPlaces));
   drawState();
   const element = el("section", { class: "topic set-topic", style: `--c:${topic.color}` },
-    el("div", { class: "topic-head", onclick: toggle }, topics.length > 1 ? topicGrip(topic.name, moveTo) : "", fold, rename, state,
+    el("div", { class: "topic-head", onclick: toggle }, topics.length > 1 ? topicGrip(topic.name, moveTo) : "", fold, state,
       subs.length ? "" : el("button", { class: "tool", title: "Remove this empty topic", onclick: remove }, "Remove")),
     body);
   show(opened.has(topic.key));
@@ -202,7 +203,7 @@ function subMenu(sub, topicKey, move) {
   } },
   el("option", { value: topicKey, selected: "selected" }, "Move…"),
   ...topics.filter((other) => other.key !== topicKey).map((other) => el("option", { value: other.key }, other.name)),
-  el("option", { value: REMOVE }, "✕ Remove r/" + sub.sub));
+  el("option", { value: REMOVE }, "Remove r/" + sub.sub));
   return menu;
 }
 
@@ -210,9 +211,9 @@ function subMenu(sub, topicKey, move) {
 function subLine(sub, menu, changed) {
   const usual = Math.round(sub.usual || 0);
   const facts = [sub.opens || sub.skips ? "" : "no reads yet", sub.opens ? `${sub.opens} read` : "", sub.skips ? `${sub.skips} skipped` : "",
-    usual ? `~${usual} comment${usual === 1 ? "" : "s"} a post` : ""].filter(Boolean).join(" · ");
+    usual ? `~${usual} comment${usual === 1 ? "" : "s"}` : ""].filter(Boolean).join(" · ");
   const button = el("button", { class: "sub-switch", role: "switch", "aria-label": "r/" + sub.sub });
-  const line = el("div", { class: "sub-line" }, el("span", { class: "sub-name" }, "r/" + sub.sub), el("span", { class: "muted sub-facts" }, facts), menu, button);
+  const line = el("div", { class: "sub-line" }, el("span", { class: "sub-name" }, "r/" + sub.sub), el("span", { class: "muted sub-facts" }, facts, usual ? el("span", { class: "a-post" }, " a post") : ""), menu, button);
   const draw = () => {
     button.textContent = sub.off ? "Off" : "On";
     button.setAttribute("aria-checked", String(!sub.off));

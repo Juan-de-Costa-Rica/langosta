@@ -163,10 +163,10 @@ class _Build:
         for post in self.pool.posts + self.pool.popular:
             if age_hours(post, self.now) <= LIST_HOURS and not self.settings.hides(post):
                 candidates.setdefault(post["id"], post)
-        remembered = [dict(post, id=pid) for pid, post in self.memory.items() if pid not in candidates]
         for post in listed_extras(self.store, self.settings, self.now):
-            if post["id"] not in self.memory and age_hours(post, self.now) <= LIST_HOURS and not self.settings.hides(post):
+            if age_hours(post, self.now) <= LIST_HOURS and not self.settings.hides(post):
                 candidates.setdefault(post["id"], post)
+        remembered = [dict(post, id=pid) for pid, post in self.memory.items() if pid not in candidates]
         self.members = candidates
         apart = _recent(self.store.state("apart", {}), self.now)
         self.groups = stories.group_stories([*candidates.values(), *remembered], apart)

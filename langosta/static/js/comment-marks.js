@@ -14,11 +14,11 @@ export function markOf(comment, sub) {
   const scores = (least) => !comment.score || comment.score === "•" || comment.score_n >= least;
   const text = plainText(comment.body);
   const words = text.split(" ").length;
-  if (/^outoftheloop$/i.test(sub) && comment.depth === 0 && /^answer\s*:/i.test(text)) return mark("answer", "✓", "Answer");
-  if (comment.flair && EXPERT_SUBS.test(sub) && scores(5)) return mark("expert", "◆", "Expert");
-  if (SOURCES.test(comment.body) && scores(10)) return mark("sources", "§", "Has sources");
-  if (words >= LONG_WORDS && scores(20)) return mark("long", "¶", `${Math.round(words / 230)} min read`);
+  if (/^outoftheloop$/i.test(sub) && comment.depth === 0 && /^answer\s*:/i.test(text)) return mark("Answer");
+  if (comment.flair && EXPERT_SUBS.test(sub) && scores(5)) return mark("Expert");
+  if (SOURCES.test(comment.body) && scores(10)) return mark("Has sources");
+  if (words >= LONG_WORDS && scores(20)) return mark(`${Math.round(words / 230)} min read`);
   return "";
 }
 
-const mark = (kind, sign, label) => el("span", { class: `mark mark-${kind}` }, el("i", {}, sign), label);
+const mark = (label) => el("span", { class: "mark" }, label);

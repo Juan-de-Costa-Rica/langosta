@@ -1,6 +1,7 @@
 // YouTube links: the card before playing and the player. YouTube is not contacted until a click.
 
 import { el, pictureStyle } from "./dom.js";
+import { sign } from "./icons.js";
 
 const VIDEO_LINK = /^https?:\/\/(?:(?:www|m|music)\.)?(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|(shorts|live|embed)\/)|youtu\.be\/)([A-Za-z0-9_-]{11})(?![A-Za-z0-9_-])/;
 
@@ -31,10 +32,10 @@ export function youtubeCard(video, post) {
   const play = () => card.replaceWith(youtubePlayer(video));
   card.append(
     el("button", { class: "th yt-th", title: "Play here", style: pictureStyle(post.thumb), onclick: play },
-      el("span", { class: "yt-go" }, "▶")),
+      el("span", { class: "yt-go" }, sign("play"))),
     el("span", { class: "sf-text" }, el("span", { class: "k" }, site), el("span", { class: "sf-why" }, "A video. It plays here when you click Play.")),
     el("span", { class: "sf-links" },
-      el("button", { class: "tool yt-play", onclick: play }, "▶ Play"),
+      el("button", { class: "tool yt-play", onclick: play }, sign("play"), "Play"),
       el("a", { class: "tool", href: post.link, target: "_blank", rel: "noopener" }, "Open ↗")));
   return card;
 }

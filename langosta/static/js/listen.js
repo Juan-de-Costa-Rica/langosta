@@ -1,6 +1,7 @@
 // Reads an article aloud: the server voices it in short pieces, fetched in order while the earlier ones play.
 
 import { data } from "./dom.js";
+import { sign } from "./icons.js";
 import { miniPlayer } from "./listen-controls.js";
 import { silence } from "./silence.js";
 import { local } from "./storage.js";
@@ -45,7 +46,7 @@ function progress() {
   mini.fill.style.width = `${(100 * done / total).toFixed(1)}%`;
   // About 15 characters make a second of speech at 1x.
   const seconds = Math.round((total - done) / 15 / rate());
-  mini.left.textContent = seconds >= 90 ? `${Math.round(seconds / 60)} min left` : `${seconds} s left`;
+  mini.left.textContent = seconds >= 50 ? `${Math.round(seconds / 60)} min left` : "almost done";
 }
 
 /** Jump to a share (0 to 1) of the article's length. */
@@ -73,29 +74,35 @@ function draw() {
 
 function drawControls() {
   const state = player.state;
-  const label = { loading: "◌ Starting…", playing: "❚❚ Pause", paused: "▶ Resume" }[state && state.name] || "▶ Listen";
+  const label = { loading: ["pause", "Starting…"], playing: ["pause", "Pause"], paused: ["play", "Resume"] }[state && state.name] || ["play", "Listen"];
   for (const control of player.controls) {
     const mine = state && state.pid === control.pid ? state : null;
-    let text = "▶ Listen";
-    if (mine) text = mine.name === "loading" && mine.i > 0 ? "❚❚ Pause" : label;
-    control.play.textContent = text;
+    let [icon, text] = ["play", "Listen"];
+    if (mine) [icon, text] = mine.name === "loading" && mine.i > 0 ? ["pause", "Pause"] : label;
+    control.play.replaceChildren(sign(icon), text);
     control.play.classList.toggle("on", Boolean(mine && ["playing", "loading"].includes(mine.name)));
     if (control.rate) control.rate.textContent = `${rate()}×`;
     if (control.note) control.note.textContent = mine ? mine.note : "";
   }
 }
 
-function drawMini() {
+/** Whether the article's own Listen bar can be seen, which makes the mini-player a second one. */
+function isBarOnScreen(pid) {
+  return player.controls.some(({ pid: other, note, play }) => {
+    if (other !== pid || !note || !play.checkVisibility() || play.closest("[inert]")) return false;
+    const { top, bottom } = play.getBoundingClientRect();
+    return bottom > 0 && top < innerHeight;
+  });
+}
+
+export function drawMini() {
   const state = player.state;
   const live = isLive(state);
   if (!live && !player.mini) return;
   const mini = (player.mini ||= miniPlayer());
-  mini.el.hidden = !live;
+  mini.el.hidden = !live || isBarOnScreen(state.pid);
   if (!live) return;
-  let icon = "❚❚";
-  if (state.name === "paused") icon = "▶";
-  else if (state.name === "loading" && state.i === 0) icon = "◌";
-  mini.play.textContent = icon;
+  mini.play.replaceChildren(sign(state.name === "paused" ? "play" : "pause"));
   mini.play.classList.toggle("wait", state.name === "loading");
   const article = player.articles.get(state.pid);
   mini.title.textContent = article ? article.title : "";
@@ -129,7 +136,7 @@ export async function toggle(pid) {
   // Browsers block sound a script starts later, so the click unlocks the element with silence.
   audio.src = silence();
   audio.play().catch(() => {});
-  const state = { pid, pieces: [], i: 0, urls: new Map(), busy: false, name: "loading", audio, note: "Asking the voice…", t0: performance.now(), playingPiece: false };
+  const state = { pid, pieces: [], i: 0, urls: new Map(), busy: false, name: "loading", audio, note: "Asking the voice…", playingPiece: false };
   player.state = state;
   if (!audio.dataset.wired) wire(audio);
   draw();
@@ -187,12 +194,7 @@ function playOrWait() {
   audio.defaultPlaybackRate = audio.playbackRate = rate();
   state.playingPiece = true;
   state.name = "playing";
-  if (state.i === 0 && state.t0) {
-    state.note = `First sound after ${((performance.now() - state.t0) / 1000).toFixed(1)} s`;
-    state.t0 = 0;
-  } else {
-    state.note = `${state.i + 1} / ${state.pieces.length}`;
-  }
+  state.note = `${state.i + 1} / ${state.pieces.length}`;
   audio.play().catch((error) => fail(state, "the browser would not play it: " + error.name));
   draw();
   pump();

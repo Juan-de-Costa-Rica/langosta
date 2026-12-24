@@ -1,7 +1,7 @@
 // One post in the list: title and facts, its picture, the media that opens under it, and skip. What a read one looks like is a choice on Settings.
 
 import { chip, data, el, pictureStyle, until } from "./dom.js";
-import { storyPalette } from "./story-colors.js";
+import { sign } from "./icons.js";
 import { lightbox } from "./lightbox.js";
 import { local } from "./storage.js";
 import { closePlayers, videoPlayer } from "./video.js";
@@ -18,12 +18,12 @@ export function postRow(post, big) {
   let thumb = "";
   if (post.media) {
     thumb = el("button", { class: "th" + (post.pic ? "" : " none"), title: "Show it here", "aria-label": isVideo ? "Play the video here" : "Show the picture here", style: pictureStyle(post.pic),
-      onclick: () => toggleMedia(post, row, expando) }, el("span", { class: "th-badge" }, isVideo ? "▶" : "⤢"));
+      onclick: () => toggleMedia(post, row, expando) }, el("span", { class: "th-badge" }, sign(isVideo ? "play" : "expand")));
   } else if (post.pic) {
     thumb = el("a", { class: "th", href: "/posts/" + post.id, style: pictureStyle(post.pic) });
   }
   const hero = big && post.pic ? heroPicture(post, () => toggleMedia(post, row, expando)) : "";
-  const classes = ["row", post.how && "read", post.how && data.read_style === "gray" && "gray", big && "big", big && post.title.length > 120 && "long", !thumb && "no-th", hero && "has-hero"];
+  const classes = ["row", post.how && "read", post.how && data.read_style === "gray" && "gray", big && "big", big && post.title.length > 120 && "long", hero && "has-hero"];
   const row = el("div", { class: classes.filter(Boolean).join(" "), "data-id": post.id },
     hero,
     rowLink(post),
@@ -35,8 +35,8 @@ export function postRow(post, big) {
 
 /** The ✕, or for a read post what can be undone, else the room it took. */
 function skipButton(post, onclick) {
-  if (post.how) return post.how === "skip" ? undoButton(post) : el("span", { class: "skip gone", "aria-hidden": "true" }, "✕");
-  return el("button", { class: "skip", title: "Skip: drop it from the list without opening", "aria-label": "Skip this post", onclick }, "✕");
+  if (post.how) return post.how === "skip" ? undoButton(post) : el("span", { class: "skip gone", "aria-hidden": "true" }, sign("close"));
+  return el("button", { class: "skip", title: "Skip: drop it from the list without opening", "aria-label": "Skip this post", onclick }, sign("close"));
 }
 
 function undoButton(post) {
@@ -51,7 +51,7 @@ function thinRow(post) {
   const isSkip = post.how === "skip";
   return el("div", { class: "row read thin", "data-id": post.id },
     el("a", { class: "thin-link", href: "/posts/" + post.id, title: leavesTitle(post) },
-      el("span", { class: "thin-mark", role: "img", "aria-label": isSkip ? "Skipped" : "Read" }, isSkip ? "✕" : "✓"),
+      el("span", { class: "thin-mark", role: "img", "aria-label": isSkip ? "Skipped" : "Read" }, sign(isSkip ? "close" : "check")),
       el("span", { class: "row-title" }, post.title),
       chip(post, post.t)),
     isSkip ? undoButton(post) : "");
@@ -68,28 +68,24 @@ function heroPicture(post, expand) {
     href: post.media ? null : "/posts/" + post.id, onclick: post.media ? expand : null, "aria-label": "Picture" });
 }
 
-/** The title and the line of facts. A story told in several threads gets a dot per sub and per other source. */
+/** The title and the line of facts. A story told in several threads counts its other subs and sites. */
 function rowLink(post) {
   const subs = post.also_threads ? [post.sub, ...(post.also || [])] : [post.sub];
-  const colorOf = (sub) => storyPalette[Math.max(0, subs.indexOf(sub)) % storyPalette.length];
-  const dot = (sub) => el("i", { style: `--c:${colorOf(sub)}` });
-  const sources = subs.length > 1 ? post.also_src || [] : [];  // from one sub, the dots would all look the same
-  const label = subs.length > 1
-    ? el("span", { class: "chip stackchip", title: "Comments from " + subs.map((sub) => "r/" + sub).join(", ") },
-      el("span", { class: "dots" }, ...subs.map(dot)), `${post.sub} +${subs.length - 1}`)
-    : chip(post, post.t);
+  // The other sites this story is told on.
+  const sites = new Set((subs.length > 1 && post.also_src || []).map(({ domain }) => domain).filter((domain) => domain !== post.domain));
+  const label = chip(post, post.t);
+  if (subs.length > 1) {
+    label.append(` +${subs.length - 1}`);
+    label.title = "Comments from " + subs.map((sub) => "r/" + sub).join(", ");
+  }
   const comments = post.also_threads
     ? `${((Number(post.comments_n) || 0) + (post.also_n || 0)).toLocaleString()} comments`
     : `${post.comments || 0} comments`;
-  const sourceDots = sources.length
-    ? el("span", { class: "tdots", title: "More sources: " + sources.map((source) => `${source.domain} (r/${source.sub})`).join(", ") },
-      ...sources.map((source) => dot(source.sub)))
-    : "";
   return el("a", { class: "row-link", href: "/posts/" + post.id },
-    el("span", { class: "row-title" }, post.title, sourceDots),
+    el("span", { class: "row-title" }, post.title),
     el("span", { class: "row-meta" }, label, el("span", { title: leavesTitle(post) }, post.age.replace(" ago", "")),
       leavesSoon(post),
-      post.domain && !/^(self\.|gallery$)/.test(post.domain) ? el("span", {}, post.domain) : "",
+      post.domain && !/^(self\.|gallery$)/.test(post.domain) ? el("span", { class: "site", title: sites.size ? `Also on ${[...sites].join(", ")}` : null }, post.domain + (sites.size ? ` +${sites.size}` : "")) : "",
       post.flair ? el("span", { class: "pp-flair" }, post.flair) : "",
       el("span", { class: "talk" }, post.why?.endsWith("comments") ? "" : el("span", {}, comments), post.why ? el("span", { class: "why" }, post.why) : "")));
 }

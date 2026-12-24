@@ -48,7 +48,7 @@ export function storyComments(thread) {
   }
   const addAll = () => subs.forEach((group) => on.add(group.sub));
 
-  /** One bar for the subs of the story as it is now, each sub as wide as its share. */
+  /** One bar for the subs of the story as it is now, each piece as long as the sub's share, over their names. */
   function fillRow() {
     subs = groupBySub([here, ...data.story.map((post) => ({ id: post.id, sub: post.sub, total: post.comments_n }))], here);
     row.hidden = subs.length < 2;
@@ -56,15 +56,16 @@ export function storyComments(thread) {
       "aria-label": `r/${sub}, ${total.toLocaleString()} comments`,
       onclick: () => choose(() => (on.has(sub) ? on.delete(sub) : on.add(sub))) }, sub));
     // "only" covers the count on hover, so nothing moves.
-    const chips = subs.map(({ sub, total }, i) => el("span", { class: "mix-chip", style: `--c:${storyColor(sub)};--n:${Math.max(1, total)}` }, buttons[i],
+    const chips = subs.map(({ sub, total }, i) => el("span", { class: "mix-chip", style: `--c:${storyColor(sub)};` }, buttons[i],
       el("span", { class: "mix-end" }, el("span", { class: "mix-n" }, total.toLocaleString()),
         el("button", { class: "mix-only", title: `Only r/${sub}'s answers`, onclick: () => choose(() => { on.clear(); on.add(sub); }) }, "only"))));
-    const allButton = subs.length > 2 ? el("button", { class: "mix-all", title: "Every sub's answers in one list", onclick: () => choose(addAll) }, "All") : "";
-    row.replaceChildren(...chips, allButton);
+    const allButton = subs.length > 2 ? el("button", { class: "mix-all", title: "Every sub's answers in one list", onclick: () => choose(addAll) }, "Show all") : "";
+    const pieces = subs.map(({ sub, total }) => el("i", { style: `--c:${storyColor(sub)};flex-grow:${Math.max(1, total)}` }));
+    row.replaceChildren(el("span", { class: "mix-bar", "aria-hidden": "true" }, ...pieces), ...chips, allButton);
     paint = () => {
       row.classList.toggle("all-on", on.size === subs.length);
       subs.forEach(({ sub }, i) => {
-        chips[i].classList.toggle("off", !on.has(sub));
+        for (const part of [chips[i], pieces[i]]) part.classList.toggle("off", !on.has(sub));
         buttons[i].setAttribute("aria-pressed", on.has(sub));
       });
     };

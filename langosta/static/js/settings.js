@@ -19,9 +19,11 @@ function page(redrawn = false) {
   const saving = (key) => (value) => save({ [key]: value });
   const counts = [placesCount(redrawn), pickySetting(saving)];
   const redrawCounts = () => {
-    const fresh = [placesCount(true), pickySetting(saving)];
+    const fresh = [placesCount(true)];
+    // While a choice is being saved its button already shows it, and the page is drawn anew soon.
+    if (!document.querySelector("main").inert) fresh.push(pickySetting(saving));
     fresh.forEach((element, i) => counts[i].replaceWith(element));
-    counts.splice(0, counts.length, ...fresh);
+    counts.splice(0, fresh.length, ...fresh);
   };
   const saveCount = (part) => saveNumber(part, () => { redrawCounts(); celebrate(); });
   // A topic without a number of its own keeps learning how many places it deserves.
@@ -83,25 +85,22 @@ function header() {
     el("div", { class: "head-right" }, el("a", { class: "th-back", href: "/", onclick: leaveSaved }, "‹ All posts")));
 }
 
-/** The jump row fits one line with these. */
-const SHORT_NAMES = { "when-you-read-a-post": "Read posts", "combine-similar-posts": "Similar posts" };
-
 function jumpRow(sections) {
-  const link = (section) => el("a", { href: "#" + section.id, style: `--h:${section.dataset.hue}`, onclick: (event) => {
+  const link = (section) => el("a", { href: "#" + section.id, onclick: (event) => {
     event.preventDefault();
     section.scrollIntoView({ behavior: "smooth", block: "start" });
-  } }, SHORT_NAMES[section.id] || section.dataset.title);
+  } }, section.dataset.title);
   return el("nav", { class: "set-jump", "aria-label": "Settings sections" }, ...sections.map(link));
 }
 
 const slug = (title) => title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
-function section(title, hue, subtitle, className, ...parts) {
-  return el("section", { class: className, id: slug(title), "data-title": title, "data-hue": hue, style: `--h:${hue}` },
+function section(title, subtitle, className, ...parts) {
+  return el("section", { class: className, id: slug(title), "data-title": title },
     el("h2", { class: "set-title" }, title), el("p", { class: "set-sub" }, subtitle), ...parts);
 }
 
-const card = (title, hue, subtitle, ...parts) => section(title, hue, subtitle, "set-card", ...parts);
+const part = (title, subtitle, ...parts) => section(title, subtitle, "set-part", ...parts);
 
 /** A setting: its name, then the control over a line of help. */
 function setting(label, control, help) {
@@ -111,8 +110,7 @@ function setting(label, control, help) {
 }
 
 function topicsSection(...parts) {
-  return section("Topics and subs", "#d9412b",
-    "Click a topic to see its subs. Places set how many of its posts the list holds. Off pauses a sub.", "set-topics", ...topicsPart(...parts));
+  return section("Topics and subs", "Open a topic to see its subs. Places set how many of its posts the list holds. Off pauses a sub.", "set-topics", ...topicsPart(...parts));
 }
 
 /** The number of places, and a dot for each. A `redrawn` one does not play its entrance again. */
@@ -125,14 +123,14 @@ function placesCount(redrawn) {
 }
 
 function listSection(places, saving, count) {
-  return card("Your list", "#b45309", "The best of the last day that you have not seen.",
+  return part("Your list", "The best of the last day that you have not seen.",
     count,
     setting("Top stories", segmented([["both", "Big news + For you"], ["big", "Big news"], ["off", "None"]], places.top, saving("top")),
       "Big news is what several subs are talking about. For you is the one post that stands out most in your subs."));
 }
 
 function readSection(places, saving) {
-  return card("When you read a post", "#db2777", "What happens to it on your list.",
+  return part("When you read a post", "What happens to it on your list.",
     readPicker(places.read_style, saving("read_style")));
 }
 
@@ -145,7 +143,7 @@ function pickySetting(saving) {
 }
 
 function cutSection(places, saving, saveCount, picky) {
-  return card("What makes the cut", "#7c3aed", "Which posts may take a place.",
+  return part("What makes the cut", "Which posts may take a place.",
     picky,
     setting("Per sub", stepper(places.per_sub, 1, 5, (per_sub) => saveCount({ per_sub })), "At most this many posts of one sub in a topic."),
     setting("From Popular", stepper(places.popular, 0, 10, (popular) => saveCount({ popular })), "Posts from Reddit's Popular page, outside your subs."),
@@ -159,17 +157,17 @@ function withSize([key, label]) {
 }
 
 function combineSection(places, saving) {
-  return card("Combine similar posts", "#0f766e", "Other posts about the same news join the post you open.",
+  return part("Combine similar posts", "Other posts about the same news join the post you open.",
     setting("Combine from", segmented([["post", "Off"], ["mine", "My subs"], ["all", "All of Reddit"]], places.mix, saving("mix")),
       "Their comments join in, with a button per post for its article. All of Reddit also counts them toward big news, and asks Reddit more often."));
 }
 
 function lookSection() {
-  return card("Look", "#2563eb", "On this device. Auto follows your system.", themePicker());
+  return part("Look", "On this device. Auto follows your system.", themePicker());
 }
 
 function systemSection() {
-  return card("Reddit and backup", "#475569", "What this Langosta reads with, and a copy of your settings.",
+  return part("Reddit and backup", "What this Langosta reads with, and a copy of your settings.",
     el("div", { class: "set-row" }, el("div", { class: "set-label" }, "Reddit session"),
       el("div", { class: "set-ctl" }, ...sessionPart(() => refresh("Reddit session saved")))),
     setting("Backup", backupControl(), "Your topics, subs and settings in one file. The Reddit session is not in it."));

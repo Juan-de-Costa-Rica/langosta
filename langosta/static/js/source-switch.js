@@ -29,7 +29,11 @@ export function sourceSwitch(page, own) {
   // With no source of its own, the opened post is on screen anyway, as its text or card.
   const isShown = () => (isOwn(current) && !own.present) || split.state.open
     || (split.state.stacked && !section().classList.contains("folded"));
-  const paint = () => pills.forEach((pill, i) => pill.classList.toggle("off", !(all[i] === current && isShown())));
+  const paint = () => pills.forEach((pill, i) => {
+    const isPicked = all[i] === current && isShown();
+    pill.classList.toggle("off", !isPicked);
+    pill.setAttribute("aria-pressed", isPicked);
+  });
   split.onApply = paint;
   own.onFold = paint;
   split.pickSource = () => {

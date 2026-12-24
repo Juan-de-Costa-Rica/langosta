@@ -13,6 +13,9 @@ let show = () => {};
 /** A list open in another tab hears this, and shows the change. */
 const tellTabs = () => local.setItem("settings-changed", Date.now());
 
+/** What was clicked shows it at once; the page is drawn anew when that small movement is over. */
+const MOVING_MS = 200;
+
 /** `draw(fresh, word, focused)` draws the page anew, says `word` and gives the focus back. */
 export function drawWith(draw) {
   show = draw;
@@ -34,6 +37,7 @@ export async function change(request, word) {
   if (page.inert) return {};  // the second of two fast presses
   const focused = document.activeElement;
   page.inert = true;
+  const moved = new Promise((resolve) => { setTimeout(resolve, MOVING_MS); });
   await sending;
   let answer = waiting ? await post("/settings", waiting) : {};
   if (!answer.error) {
@@ -42,6 +46,7 @@ export async function change(request, word) {
   }
   if (!answer.error) {
     tellTabs();
+    await moved;
     await refresh(typeof word === "function" ? word(answer) : word, focused);
   }
   page.inert = false;
@@ -49,10 +54,11 @@ export async function change(request, word) {
   return answer;
 }
 
-/** Save some settings. */
+/** Save some settings; whether that worked. */
 export async function save(part) {
   const answer = await change(() => post("/settings", part), "Saved");
-  if (answer.error) alert(answer.error);
+  if (answer.error) setTimeout(() => alert(answer.error), 50);  // once the choice went back
+  return !answer.error;
 }
 
 /** Save a number, or the order of the topics, in place. Once nothing waits, the last `saved` is called, with the new counts in `data`. */

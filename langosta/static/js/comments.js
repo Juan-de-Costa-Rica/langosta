@@ -1,8 +1,9 @@
 // The comment section of a post: the tree, sorting, finding and folding.
 
-import { chip, data, el, topicOf } from "./dom.js";
+import { chip, data, el, reveal, topicOf } from "./dom.js";
 import { richText, plainText } from "./text.js";
 import { markOf } from "./comment-marks.js";
+import { sign } from "./icons.js";
 
 /** Comments at or below this score stay readable but quiet. */
 const BURIED_SCORE = -10;
@@ -42,14 +43,15 @@ function isShort(comment) {
 /** The element of a comment, also kept as its `view`. */
 function commentView(comment, bestId) {
   if (comment.bot) {
-    comment.view = el("details", { class: "cm bot" }, el("summary", {}, `🤖 ${comment.author} notice`), richText("md", comment.body),
+    comment.view = el("details", { class: "cm bot" }, el("summary", {}, `${comment.author} notice`), richText("md", comment.body),
       ...comment.kids.map((kid) => commentView(kid, bestId)));
     return comment.view;
   }
   const body = richText("md cm-body", comment.body);
   const long = comment.body.length > 1100;
   if (long) body.classList.add("clamp");
-  const toggleFold = () => element.classList.toggle("folded");
+  const parts = () => [...element.querySelectorAll(":scope > .cm-main > :is(.cm-body, .cm-kids)")];
+  const toggleFold = () => { if (!element.classList.toggle("folded")) reveal(...parts()); };
   const buried = comment.score_n <= BURIED_SCORE;
   const classes = ["cm", `d${comment.depth}`, comment.id === bestId && "best", buried && "neg", comment.subColor && comment.depth === 0 && "has-sub"];
   const element = el("div", { class: classes.filter(Boolean).join(" "), id: "c-" + comment.id, "data-score": comment.score_n,
@@ -60,9 +62,9 @@ function commentView(comment, bestId) {
   el("div", { class: "cm-main" },
     commentHead(comment, bestId, buried, (e) => { if (!e.target.closest("a, button")) toggleFold(); }),
     body,
-    long ? el("button", { class: "more", onclick: (e) => { body.classList.remove("clamp"); e.target.remove(); element.classList.add("whole"); } }, "Read more ▾") : "",
+    long ? el("button", { class: "more", onclick: (e) => { body.classList.remove("clamp"); e.target.remove(); element.classList.add("whole"); } }, "Read more", sign("down")) : "",
     comment.kids.length ? replies(comment, bestId) : "",
-    comment.kids.length && comment.depth === 0 ? repliesLine(comment, () => element.classList.remove("kids-folded")) : ""));
+    comment.kids.length && comment.depth === 0 ? repliesLine(comment, () => { element.classList.remove("kids-folded"); reveal(parts()[1]); }) : ""));
   comment.view = element;
   return element;
 }
@@ -76,9 +78,9 @@ function commentHead(comment, bestId, buried, onclick) {
     comment.sub && comment.depth === 0 ? chip(comment, subTopic()) : "",
     el("b", {}, comment.author || "[deleted]"),
     comment.op ? el("span", { class: "op" }, "OP") : "",
-    comment.id === bestId ? el("span", { class: "top" }, "★ Top answer") : "",
+    comment.id === bestId ? el("span", { class: "top" }, el("i", {}, "★"), " Top answer") : "",
     markIn(comment),
-    buried ? el("span", { class: "neg-tag" }, "▼ buried") : "",
+    buried ? el("span", { class: "neg-tag" }, "buried") : "",
     comment.flair ? el("span", { class: "cm-flair" }, comment.flair) : "",
     el("span", { class: "muted" }, comment.age),
     el("span", { class: "snippet" }, plainText(comment.body).slice(0, 160) || "[picture]"),

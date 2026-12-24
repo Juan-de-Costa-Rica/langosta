@@ -12,7 +12,7 @@ export const wantsSession = () => data.session.failing && data.session.can_chang
 export function sessionPart(onSaved) {
   const session = data.session;
   if (!session.can_change) return [el("p", { class: "set-help" }, "The Reddit login is set up in redlib, not here.")];
-  return [el("p", { class: "set-help" }, stateOf(session)), howTo(session.failing), sessionForm(onSaved)];
+  return [el("p", { class: "set-help" }, stateOf(session)), howTo(session.failing), sessionForm(session, onSaved)];
 }
 
 function stateOf({ missing, failing, expires }) {
@@ -35,9 +35,9 @@ function howTo(open) {
       el("li", {}, "Do not log out of that account: logging out ends the session. Close the tab instead.")));
 }
 
-function sessionForm(onSaved) {
+function sessionForm(session, onSaved) {
   const input = el("input", { type: "password", placeholder: "reddit_session", autocomplete: "off", "aria-label": "Reddit session" });
-  const button = el("button", { class: "tool", type: "submit" }, "Save and try it");
+  const button = el("button", { class: session.failing ? "main-btn" : "tool", type: "submit" }, "Save and try it");
   const say = el("span", { class: "muted form-note", role: "status" });
   const save = async (event) => {
     event.preventDefault();

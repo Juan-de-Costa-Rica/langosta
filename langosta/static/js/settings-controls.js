@@ -1,21 +1,38 @@
 // The controls of Settings: segmented switches, steppers, word chips, theme tiles and the dot meter.
 
 import { el, topics } from "./dom.js";
+import { sign } from "./icons.js";
 import { post } from "./requests.js";
 import { change } from "./settings-save.js";
 import { celebrate } from "./settings-toast.js";
 import { local } from "./storage.js";
 
-/** A row of choices: [[value, label, hint]]. */
+/** Show `picked` as the choice among `buttons` before the server has it, and take that back if `save` answers false. */
+async function pick(buttons, picked, save) {
+  const before = buttons.map((button) => button.getAttribute("aria-checked") === "true");
+  const show = (isOn) => buttons.forEach((button, i) => {
+    button.classList.toggle("on", isOn(button, i));
+    button.setAttribute("aria-checked", String(isOn(button, i)));
+  });
+  show((button) => button === picked);
+  if (await save() === false) show((_, i) => before[i]);
+}
+
+/** A row of choices: [[value, label, hint]]. `on(value)` saves the picked one. */
 export function segmented(choices, now, on) {
-  return el("div", { class: "seg", role: "radiogroup" }, ...choices.map(([value, label, hint]) =>
+  const buttons = choices.map(([value, label, hint]) =>
     el("button", { class: "tool" + (now === value ? " on" : ""), role: "radio", "aria-checked": String(now === value), title: hint || null,
-      onclick: () => { if (value !== now) on(value); } }, label)));
+      onclick: ({ currentTarget }) => { if (value !== now) pick(buttons, currentTarget, () => on(value)); } }, label));
+  return el("div", { class: "seg", role: "radiogroup" }, ...buttons);
 }
 
 export function toggle(isOn, on, label) {
-  return el("button", { class: "sub-switch" + (isOn ? "" : " is-off"), role: "switch", "aria-checked": String(isOn), "aria-label": label,
-    onclick: () => on(!isOn) });
+  const button = el("button", { class: "sub-switch" + (isOn ? "" : " is-off"), role: "switch", "aria-checked": String(isOn), "aria-label": label,
+    onclick: async () => {
+      button.classList.toggle("is-off", isOn);
+      if (await on(!isOn) === false) button.classList.toggle("is-off", !isOn);
+    } });
+  return button;
 }
 
 /** The hidden words as chips that a click removes, and a box for one more. */
@@ -25,7 +42,7 @@ export function hiddenWords(words, on) {
     event.preventDefault();
     if (input.value.trim()) on([...words, input.value.trim()]);
   };
-  const remove = (word) => el("button", { class: "tool word", title: `Show posts with "${word}" again`, onclick: () => on(words.filter((other) => other !== word)) }, `${word} ✕`);
+  const remove = (word) => el("button", { class: "tool word", title: `Show posts with "${word}" again`, onclick: () => on(words.filter((other) => other !== word)) }, word, sign("close"));
   return el("div", { class: "words" }, ...words.map(remove),
     el("form", { class: "set-form", onsubmit: add }, input, el("button", { class: "tool", type: "submit" }, "Hide")));
 }
@@ -56,11 +73,12 @@ export function stepper(value, min, max, on) {
     el("button", { class: "tool", "aria-label": "More", onclick: () => step(1) }, "+"));
 }
 
-/** Tiles that each draw a tiny page: [{key, title, help, sketch}]. */
-export function tiles(choices, now, pick) {
-  return choices.map(({ key, title, help, sketch }) =>
-    el("button", { class: "tp-tile" + (now === key ? " on" : ""), role: "radio", "aria-checked": String(now === key), onclick: () => pick(key) },
-      sketch, el("b", {}, title), el("span", {}, help)));
+/** Tiles that each draw a tiny page: [{key, title, help, sketch}]. `save(key)` keeps the picked one. */
+export function tiles(choices, now, save) {
+  const all = choices.map(({ key, title, help, sketch }) =>
+    el("button", { class: "tp-tile" + (now === key ? " on" : ""), role: "radio", "aria-checked": String(now === key), onclick: ({ currentTarget }) => pick(all, currentTarget, () => save(key)) },
+      sketch, el("b", {}, title), el("span", {}, help), el("i", { class: "tp-check" }, sign("check"))));
+  return all;
 }
 
 export const tileBox = (className, label) => el("div", { class: className, role: "radiogroup", "aria-label": label });
@@ -68,11 +86,11 @@ export const tileBox = (className, label) => el("div", { class: className, role:
 const lines = () => [0, 1, 2, 3].map(() => el("i", { class: "tp-line" }));
 
 export function themePicker() {
-  const choices = [["", "Auto", "Follows your system, day and night."], ["light", "Light", "Warm paper."], ["dark", "Dark", "Easy on the eyes at night."]];
+  const choices = [["", "Auto", "Follows your system, day and night."], ["light", "Light", "White paper."], ["dark", "Dark", "Easy on the eyes at night."]];
   const box = tileBox("top-picker theme-picker", "Theme");
   const sketch = (key) => el("div", { class: "tp-page th-sketch th-" + (key || "auto"), "aria-hidden": "true" },
     el("i", { class: "tp-bar tp-big" }), el("i", { class: "tp-rule" }), ...lines());
-  const pick = (key) => {
+  const choose = (key) => {
     if (key) {
       local.setItem("theme", key);
       document.documentElement.dataset.theme = key;
@@ -84,7 +102,7 @@ export function themePicker() {
     celebrate();
   };
   const draw = () => box.replaceChildren(...tiles(
-    choices.map(([key, title, help]) => ({ key, title, help, sketch: sketch(key) })), local.getItem("theme") || "", pick));
+    choices.map(([key, title, help]) => ({ key, title, help, sketch: sketch(key) })), local.getItem("theme") || "", choose));
   draw();
   return box;
 }

@@ -1,14 +1,6 @@
 /* The list: a newspaper front page. Serif headlines, a big lead, sections under a colored rule. */
 
-.list .home-wrap { max-width: 940px; padding-top: var(--sp-5); }
-.list .home-head { padding-bottom: var(--sp-2); margin-bottom: 0; }
-.list .head-right { margin-bottom: 6px; } /* level with the name; browsers disagree on the baseline of a picture */
-.list .home-head h1 { margin: 0; font-family: "Newsreader", Georgia, serif; font-size: 2.5rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.05; }
-.masthead h1 a { display: flex; align-items: baseline; gap: .2em; }
-.masthead .kicker { letter-spacing: .14em; margin-bottom: 2px; }
-/* Phones: the name stays on one line. */
-@media (max-width: 700px) { .list .home-head { flex-wrap: wrap; } .list .home-head h1 { font-size: 2rem; white-space: nowrap; } }
-@media (max-width: 420px) { .list .home-head { gap: var(--sp-2); } .list .home-head h1 { font-size: 1.75rem; } }
+.list .home-head { margin-bottom: 0; }
 /* The count, for screen readers; the tab shows it too. */
 .left-said { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
@@ -28,7 +20,7 @@
 @media (prefers-reduced-motion: reduce) { .cog svg { transition: none; } }
 
 /* Sections */
-.sec-label { margin: 28px 0 2px; line-height: 1.45; padding-top: 16px; border-top: 2px solid color-mix(in srgb, var(--c, var(--ink)) 55%, var(--line)); font-family: "Newsreader", Georgia, serif; font-size: 1.4rem; font-weight: 700; letter-spacing: -.01em; color: var(--ink); }
+.sec-label { margin: 28px 0 2px; line-height: 1.45; padding-top: 16px; border-top: 2px solid color-mix(in srgb, color-mix(in srgb, #fff var(--lift), var(--c, var(--ink))) calc(var(--tone) + 5%), var(--bg)); font-family: "Newsreader", Georgia, serif; font-size: 1.4rem; font-weight: 700; letter-spacing: -.01em; color: var(--ink); }
 .lead .sec-label { margin-bottom: 6px; font-family: "InterVar", "Inter", sans-serif; font-size: var(--fs-xs); letter-spacing: .08em; text-transform: uppercase; border-top: 0; margin-top: var(--sp-5); color: var(--accent); }
 /* The top ends like the masthead, so the first section under either needs no rule of its own. */
 .topic.lead { border-bottom: 3px double var(--ink); padding-bottom: var(--sp-4); }
@@ -36,72 +28,77 @@
 /* Between two top stories: a rule outside the rows, so it never fades with a read one. */
 .lead-rule { border-top: 1px solid var(--line); margin: 6px 0; }
 
-/* Rows, with a full-bleed hover and a hairline inset to the text */
-.row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 0 var(--sp-3); align-items: center; margin: 0 -14px; padding: 0 14px; border-radius: 10px; border-bottom: 1px solid transparent; transition: opacity .18s, transform .18s; }
+/* Rows, with a hairline between them */
+.row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 0 var(--sp-3); align-items: center; margin: 0 -14px; padding: 0 14px; border-bottom: 1px solid transparent; transition: opacity .18s, transform .18s; }
 .row::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 0; border-bottom: 1px solid var(--line); }
 .row.big, .topic .row:last-child { border-bottom: 0; }
 .row.big:has(+ .lead-rule)::after, .topic .row:last-child::after { display: none; }
-.row:hover { background: color-mix(in srgb, var(--c, var(--accent)) 4%, transparent); }
 .row.leaving { opacity: 0; transform: translateX(16px); }
 .row.back { animation: row-back .45s cubic-bezier(.3, 1.3, .5, 1) backwards; }
 @keyframes row-back { from { opacity: 0; transform: translateY(12px); } }
 @media (prefers-reduced-motion: reduce) { .row.back { animation: none; } }
 /* A read post: gray and whole, or one thin line in its place until a fresh one takes it. */
-.row.gray > :not(.thin-undo) { opacity: .42; }
-.row.gray:hover > :not(.thin-undo) { opacity: .75; }
+.row.gray :is(.why, .soon, .chip) { color: var(--muted); font-weight: 500; }
+.row.gray .row-title { color: var(--muted); }
+.row.gray :is(.th, .hero-pic) { opacity: .45; filter: grayscale(1); }
+.row.gray .chip::before { opacity: .45; }
 .row.read .thin-undo { grid-column: 3; }
 .row.thin { display: flex; gap: 12px; }
 .thin-link { flex: 1; min-width: 0; min-height: 31px; display: flex; align-items: center; gap: 10px; color: var(--muted); }
 .thin-undo { flex: none; padding: 6px 0; border: 0; background: none; color: var(--muted); font: 600 var(--fs-meta)/1 var(--sans); cursor: pointer; }
 .thin-undo:hover { color: var(--accent); }
-.row.thin:not(.big) .row-title { flex: 1; min-width: 0; display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-family: inherit; font-size: .84rem; font-weight: 450; letter-spacing: 0; }
+.row.thin:not(.big) .row-title { flex: 1; min-width: 0; display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 1rem; font-weight: 500; }
 .row.thin:hover .row-title { color: var(--ink); }
 .row.thin .chip { flex: none; font-size: var(--fs-meta); font-weight: 500; color: var(--muted); }
 .row.thin:has(+ .lead-rule)::after { display: none; }
-.thin-mark { flex: none; display: grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; background: var(--soft2); font-size: 9px; font-weight: 700; }
+.thin-mark { flex: none; display: grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; background: var(--soft2); font-size: 10px; }
 @media (pointer: coarse) { .thin-link { min-height: 42px; } .thin-undo { padding: 14px 0; } }
 .row.seen .row-title { color: var(--muted); }
 .row-link { min-width: 0; min-height: 72px; display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 14px 0; }
-.row-title { font-family: "Newsreader", Georgia, serif; font-size: 1.28rem; font-weight: 600; line-height: 1.22; letter-spacing: -.005em; }
-.row-link:hover .row-title { color: var(--accent); }
+.row-title { text-decoration: underline 1px transparent; text-underline-offset: .18em; transition: text-decoration-color .18s; overflow-wrap: anywhere; text-wrap: pretty; font-family: "Newsreader", Georgia, serif; font-size: 1.28rem; font-weight: 600; line-height: 1.22; letter-spacing: -.005em; }
+.row-link:hover .row-title, .thin-link:hover .row-title { text-decoration-color: var(--accent); }
 .row:not(.big) .row-title { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .row-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; font-size: var(--fs-meta); color: var(--muted); }
 .row-meta .pp-flair { border: 0; padding: 0; font-weight: inherit; font-size: inherit; color: var(--muted); }
 /* How much it is talked about, and why it is on the list: on a narrow line they move down together. */
 .row-meta .talk { display: inline-flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
-.row-meta .why { color: var(--accent); font-weight: 600; }
+.row-meta .why { color: var(--ink); }
+.row.big:not(.gray) .why { font-weight: 600; }
 /* Close to leaving: ink, so it reads as a fact, not as a reason to open the post. */
 .row-meta .soon { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
 
 /* The small picture on the right, only when there is one. The hairline gives dark ones an edge. */
-.row .th { position: relative; width: 100px; height: 70px; margin: 9px 0; border-radius: 8px; border: 0; padding: 0; background: var(--soft2) center/cover; box-shadow: inset 0 0 0 1px var(--hair); cursor: pointer; display: block; }
-.row.big .th { width: 92px; height: 66px; border-radius: 4px; box-shadow: none; }
+.row .th { position: relative; width: 100px; height: 70px; margin: 9px 0; border-radius: var(--r-pic); border: 0; padding: 0; background: var(--soft2) center/cover; box-shadow: inset 0 0 0 1px var(--hair); cursor: pointer; display: block; }
+.row.big .th { width: 92px; height: 66px; border-radius: var(--r-pic); box-shadow: none; }
 .row.big .th.none { width: 40px; height: 40px; }
-.th-badge { position: absolute; right: 3px; bottom: 3px; min-width: 18px; height: 18px; border-radius: 9px; background: rgba(0,0,0,.65); color: #fff; font-size: 10px; display: grid; place-items: center; }
-.row .th.none .th-badge { position: static; margin: auto; width: 100%; height: 100%; border-radius: 6px; background: transparent; color: var(--muted); font-size: 15px; }
+.th-badge { position: absolute; right: 3px; bottom: 3px; min-width: 18px; height: 18px; border-radius: 9px; background: rgba(0,0,0,.65); color: #fff; font-size: 11px; display: grid; place-items: center; }
+.row .th.none .th-badge { position: static; margin: auto; width: 100%; height: 100%; border-radius: 6px; background: transparent; color: var(--muted); font-size: 18px; }
 
-/* Its own column, so the ✕ lines up with or without a picture. */
-.skip { grid-column: 3; font: inherit; font-size: 13px; color: var(--muted); background: none; border: 0; padding: 8px 4px 8px 12px; cursor: pointer; opacity: .75; }
-@media (hover: hover) { .skip { opacity: .45; } }
+/* The ✕ has a column of its own; with room beside the page it hangs there, so pictures end where the rules do. */
+.skip { grid-column: 3; font-size: 14px; line-height: 1; color: var(--muted); background: none; border: 0; padding: 8px 4px 8px 12px; cursor: pointer; }
+@media (hover: hover) { .skip { opacity: .75; } }
 .row:hover .skip, .skip:focus-visible { opacity: 1; }
 .skip.gone { visibility: hidden; }
 @media (pointer: coarse) { .skip { padding: 15px 8px 15px 14px; margin-right: -8px; } }
 .skip:hover { color: var(--accent); }
 .row.skipped-line { display: flex; gap: var(--sp-3); align-items: center; justify-content: space-between; font-size: var(--fs-meta); min-height: 0; padding-block: 9px; }
+.skipped-line .tool { padding: 4px 0; border: 0; background: none; color: var(--muted); font-size: var(--fs-meta); font-weight: 600; }
+.skipped-line .tool:hover { color: var(--accent); }
 .skipped-line:has(.tool) > .muted:first-child { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 
 @media (max-width: 700px) {
   .row:not(.big) .row-title { -webkit-line-clamp: 4; }
   .row:not(.big) .th { width: 84px; height: 63px; }
+  .row:not(.big):has(.th) .site { display: none; } /* or the facts take three lines */
 }
 
 /* Top stories */
 .row.big { grid-template-columns: minmax(0, 1fr) auto; }
-.row.big .row-title { font-size: 2.1rem; line-height: 1.12; font-weight: 700; letter-spacing: -.015em; }
+.row.big .row-title { text-wrap: balance; font-size: 2.1rem; line-height: 1.12; font-weight: 700; letter-spacing: -.015em; }
 /* A very long lead headline would run to ten lines. */
 .row.big.long .row-title { font-size: 1.55rem; line-height: 1.18; }
 .row.big.has-hero { grid-template-columns: minmax(0, 1fr) 42% auto; gap: 0 var(--sp-5); }
-.row.big.has-hero .hero-pic { display: block; grid-column: 2; grid-row: 1; height: 240px; margin: 14px 0; border: 0; padding: 0; border-radius: 4px; background: var(--soft2) center/cover; cursor: pointer; }
+.row.big.has-hero .hero-pic { display: block; grid-column: 2; grid-row: 1; height: 240px; margin: 14px calc(-1 * var(--sp-3)) 14px 0; border: 0; padding: 0; border-radius: var(--r-pic); background: var(--soft2) 50% 25%/cover; cursor: pointer; }
 .row.big.has-hero .row-link { grid-column: 1; grid-row: 1; }
 .row.big.has-hero .th { display: none; }
 .row.big .skip { grid-column: 3; grid-row: 1; }
@@ -116,43 +113,50 @@
   .row.big .row-title { font-size: 1.6rem; }
 }
 
-/* A story told in several threads: a dot per sub in its chip, a dot per other source after the headline. */
-.chip.stackchip::before { display: none; }
-.stackchip .dots { display: inline-flex; }
-.stackchip .dots i { width: .85em; height: .85em; border-radius: 50%; background: var(--c); border: 2px solid var(--bg); margin-left: -.4em; }
-.stackchip .dots i:first-child { margin-left: 0; }
-.tdots { display: inline-flex; gap: 3px; margin-left: 8px; vertical-align: middle; }
-.tdots i { width: .42em; height: .42em; border-radius: 50%; background: var(--c); }
-
 /* Media opened under a row */
 .expando { grid-column: 1 / -1; display: none; padding: 0 0 var(--sp-3); }
 .row.open .expando { display: block; }
-.expando img, .expando video { display: block; max-width: 100%; max-height: 72vh; border-radius: 8px; margin: 0 0 var(--sp-2); background: #000; cursor: zoom-in; }
+.expando img, .expando video { display: block; max-width: 100%; max-height: 72vh; border-radius: var(--r-pic); margin: 0 0 var(--sp-2); background: #000; cursor: zoom-in; }
 .expando video { cursor: auto; }
 .exp-go { font-size: var(--fs-ui); font-weight: 600; color: var(--accent); }
 
 /* The fold of read posts: one quiet line that ends the page */
 .sunk { margin-top: var(--sp-5); border-top: 1px solid var(--line); }
-.sunk summary { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; list-style: none; color: var(--muted); font-size: var(--fs-ui); font-weight: 600; cursor: pointer; }
-.sunk summary::-webkit-details-marker { display: none; }
-.sunk summary::before { content: ""; border: 4px solid transparent; border-left: 5px solid; border-right: 0; transition: transform .2s; }
-.sunk[open] summary::before { transform: rotate(90deg); }
+.sunk summary { display: flex; align-items: center; justify-content: center; min-height: 44px; color: var(--muted); font-size: var(--fs-ui); font-weight: 600; }
 .sunk summary:hover { color: var(--ink); }
-@media (prefers-reduced-motion: reduce) { .sunk summary::before { transition: none; } }
 
-/* Nothing to read, and waiting for the first posts */
-.finished { max-width: 560px; margin: 10vh auto 0; text-align: center; }
-.fin-rule { width: 64px; height: 3px; margin: 0 auto var(--sp-5); background: var(--accent); border-radius: 2px; }
-.finished .mast-mark { display: block; width: 46px; height: auto; margin: 0 auto var(--sp-3); transform-origin: 50% 90%; animation: nap 3.6s ease-in-out infinite; }
+/* All read. The lobster naps, and a small line sends the reader off. */
+.finished .last-line { margin-bottom: var(--sp-4); font: italic 1.15rem/1.4 var(--serif); color: var(--ink2); }
+.list-end .finished { margin-top: 72px; }
+.finished .mast-mark { display: block; width: 40px; height: auto; margin: 0 auto var(--sp-3); transform-origin: 50% 90%; animation: nap 3.6s ease-in-out infinite; }
 @keyframes nap { 50% { transform: rotate(-5deg) scale(1.03); } }
-.bring-more { margin-top: var(--sp-4); padding: 11px 20px; border: 0; border-radius: 99px; background: var(--accent); color: var(--on-accent); font: 650 .85rem/1 var(--sans); cursor: pointer; transition: transform .25s cubic-bezier(.3, 1.7, .5, 1); }
-.bring-more:hover { transform: scale(1.05); }
-.bring-more:disabled { opacity: .6; cursor: default; }
-@media (prefers-reduced-motion: reduce) { .finished .mast-mark { animation: none; } .bring-more { transition: none; } }
-.finished h2 { font-family: "Newsreader", Georgia, serif; font-size: 2.2rem; font-weight: 700; letter-spacing: -.015em; margin: 0 0 var(--sp-4); }
-.fin-next { font-weight: 600; margin: 0 0 var(--sp-1); }
+@media (prefers-reduced-motion: reduce) { .finished .mast-mark { animation: none; } }
+.bring-more { margin: var(--sp-3) 0; }
 
 /* The first visit */
 .welcome { max-width: 620px; margin: 8vh auto 0; }
 .welcome h2 { font-family: var(--serif); font-size: 2rem; letter-spacing: -.015em; margin: 0 0 var(--sp-3); }
 .welcome .set-help { max-width: none; font-size: var(--fs-body); color: var(--ink2); }
+.welcome .notice { padding: 0; border: 0; background: none; font-size: var(--fs-body); }
+.welcome .set-form { margin-top: var(--sp-4); }
+
+@media (min-width: 1060px) {
+  .row { grid-template-columns: minmax(0, 1fr) auto; }
+  .row > .skip { position: absolute; left: 100%; top: 50%; margin-left: -8px; padding: 8px; transform: translateY(-50%); }
+  .row.big.has-hero { grid-template-columns: minmax(0, 1fr) 44%; }
+  .row.big.has-hero .hero-pic { margin-right: 0; }
+}
+/* A phone has it at the end of the facts, under the picture, so the words get the width. */
+@media (max-width: 700px) {
+  .row:not(.thin, .skipped-line) { grid-template-columns: minmax(0, 1fr) auto; }
+  .row > .skip { position: absolute; right: 0; bottom: 0; margin: 0; padding: 15px 14px; }
+  .row > .row-link .row-meta { padding-right: 30px; }
+  .row:has(.th:not(.none)):not(.has-hero) > .row-link .row-meta { padding-right: 0; }
+  .row:not(.big) > .th:not(.none) { align-self: start; margin: 16px 0 34px; }
+}
+
+/* Small movements under the pointer */
+.skip .sign { transition: transform .2s; }
+.row .th, .hero-pic { transition: filter .2s; }
+@media (hover: hover) { .skip:hover .sign { transform: rotate(90deg); } .row:not(.gray) :is(.th, .hero-pic):hover { filter: brightness(1.07); } }
+@media (prefers-reduced-motion: reduce) { .skip .sign { transition: none; } }

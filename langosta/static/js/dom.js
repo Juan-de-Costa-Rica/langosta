@@ -10,11 +10,10 @@ export function renew(fresh) {
   topics.splice(0, topics.length, ...data.topics || []);
 }
 
-/** The topic of a sub, ignoring case; "news", then the first topic, when unknown. */
+/** The topic of a sub, ignoring case. A sub the reader does not follow has none, and is gray. */
 export function topicOf(sub) {
   const name = (sub || "").toLowerCase();
-  return topics.find((topic) => topic.subs.some((other) => other.toLowerCase() === name))
-    || topics.find((topic) => topic.key === "news") || topics[0];
+  return topics.find((topic) => topic.subs.some((other) => other.toLowerCase() === name)) || { color: "var(--muted)" };
 }
 
 /** An element. `on*` attributes become listeners, false and null are skipped, strings become text. */
@@ -63,6 +62,12 @@ export function ago(iso) {
 /** The mark of a masthead. */
 export function mastMark() {
   return el("img", { class: "mast-mark", src: new URL("../img/lobster-mark.svg", import.meta.url).href, alt: "" });
+}
+
+/** Let what was just opened come in softly. */
+export function reveal(...elements) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  for (const element of elements) element?.animate([{ opacity: 0, transform: "translateY(-4px)" }, { opacity: 1, transform: "none" }], { duration: 180, easing: "ease-out" });
 }
 
 /** Put the unread count in the tab icon, or a check mark at zero. */

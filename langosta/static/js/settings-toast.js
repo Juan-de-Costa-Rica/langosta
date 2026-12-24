@@ -1,10 +1,11 @@
 // The "Saved" toast on Settings.
 
 import { el } from "./dom.js";
+import { sign } from "./icons.js";
 
 export function celebrate(word = "Saved") {
   document.querySelector(".set-toast")?.remove();
-  const toast = el("div", { class: "set-toast", role: "status" }, el("b", {}, "✓"), word);
+  const toast = el("div", { class: "set-toast", role: "status" }, el("b", {}, sign("check")), word);
   document.body.append(toast);
   setTimeout(() => toast.classList.add("gone"), 1800);
   setTimeout(() => toast.remove(), 2300);

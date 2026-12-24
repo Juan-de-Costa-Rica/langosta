@@ -3,6 +3,7 @@
 import { data, el, pictureStyle } from "./dom.js";
 import { articleView, copyNote, readTime } from "./article.js";
 import { lightbox } from "./lightbox.js";
+import { drawMini } from "./listen.js";
 import { listenChip } from "./listen-controls.js";
 import { pausePlayers } from "./video.js";
 import { youtubeCard, youtubeOf } from "./youtube.js";
@@ -31,7 +32,7 @@ export function ownSource(page) {
     el("button", { class: "tool", onclick: () => split.setOpen(false) }, "‹ Back to comments"));
   if (post.kind === "image") {
     const urls = post.gallery && post.gallery.length ? post.gallery : [post.image];
-    pane.append(paneHead, ...pictures(urls), el("div", { class: "hint" }, "Click a picture to zoom to full size."));
+    pane.append(paneHead, el("h2", { class: "ar-title pic-title" }, post.title), ...pictures(urls), el("div", { class: "hint" }, "Click a picture to zoom to full size."));
     own.inline.append(...pictures(urls));
     own.columnPicture = el("figure", { class: "pp-image col-only", onclick: () => split.setOpen(true) },
       el("img", { src: post.image || (post.gallery || [])[0], alt: "" }), el("figcaption", {}, "Open the picture →"));
@@ -103,9 +104,9 @@ function failCard(post, reason) {
   const site = post.domain || siteOf(post.link) || "the site";
   const why = reason === "not an article" ? `A link to ${site}.` : `Can't show it here: ${reason}.`;
   const copy = () => el("a", { class: "tool", href: "https://removepaywall.co/search?url=" + encodeURIComponent(post.link), target: "_blank",
-    rel: "noopener", title: "removepaywall.co tries archive.today, Wayback and a proxy" }, "Copy ↗");
+    rel: "noopener", title: "removepaywall.co tries archive.today, Wayback and a proxy" }, "Find a copy ↗");
   return el("div", { class: "src-fail" },
-    el("span", { class: "th", style: pictureStyle(post.thumb) }, post.thumb ? "" : "↗"),
+    el("span", { class: "th", style: pictureStyle(post.thumb) }),
     el("span", { class: "sf-text" }, el("span", { class: "k" }, site), el("span", { class: "sf-why" }, why)),
     el("span", { class: "sf-links" },
       el("a", { class: "tool", href: post.link, target: "_blank", rel: "noopener" }, "Open ↗"),
@@ -115,17 +116,18 @@ function failCard(post, reason) {
 /** The head of an inline source: what it is, and a button that folds it away. */
 export function foldHead(label, section, onFold, extra = "") {
   const button = el("button", { class: "tool fold-btn", onclick: () => setFolded(section, !section.classList.contains("folded"), onFold) },
-    section.classList.contains("folded") ? "Show ▾" : "Fold ▴");
+    section.classList.contains("folded") ? "Show" : "Fold");
   return el("div", { class: "inline-head" }, el("span", { class: "k" }, label), extra, button);
 }
 
 export function setFolded(section, folded, onFold) {
   section.classList.toggle("folded", folded);
   const button = section.querySelector(".fold-btn");
-  if (button) button.textContent = folded ? "Show ▾" : "Fold ▴";
+  if (button) button.textContent = folded ? "Show" : "Fold";
   if (folded) {
     pausePlayers(section);
     section.scrollIntoView({ block: "nearest" });
   }
+  drawMini();
   onFold();
 }

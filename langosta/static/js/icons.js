@@ -1,4 +1,4 @@
-// The little pictures: the two layouts, the cog of Settings, and the lobster that acts on its tiles.
+// The little pictures: the signs on buttons, the two layouts, the cog of Settings, and the lobster that acts on its tiles.
 
 export function drawing(width, height, shapes, corner = "0 0") {
   const namespace = "http://www.w3.org/2000/svg";
@@ -9,6 +9,27 @@ export function drawing(width, height, shapes, corner = "0 0") {
     for (const [name, value] of Object.entries(attrs)) shape.setAttribute(name, value);
     svg.append(shape);
   }
+  return svg;
+}
+
+const pen = { fill: "none", stroke: "currentColor", "stroke-width": 1.6, "stroke-linecap": "round", "stroke-linejoin": "round" };
+const bar = (x) => ["rect", { x, y: 3, width: 3, height: 10, rx: 0.9, fill: "currentColor" }];
+// Drawn here, because a symbol the font lacks looks different on every phone and computer.
+const SIGNS = {
+  close: [["path", { d: "M4.2 4.2l7.6 7.6M11.8 4.2l-7.6 7.6", ...pen }]],
+  check: [["path", { d: "M3.4 8.6l3.1 3 6.1-7", ...pen, "stroke-width": 1.9 }]],
+  play: [["path", { d: "M5 3.4v9.2a.7.7 0 0 0 1.07.6l7.2-4.6a.7.7 0 0 0 0-1.2l-7.2-4.6A.7.7 0 0 0 5 3.4z", fill: "currentColor" }]],
+  pause: [bar(3.6), bar(9.4)],
+  expand: [["path", { d: "M9.6 3H13v3.4M13 3L9.2 6.8M6.4 13H3V9.6M3 13l3.8-3.8", ...pen }]],
+  down: [["path", { d: "M4 6.2l4 4 4-4", ...pen }]],
+  find: [["path", { d: "M8 13V6M4.8 9L8 5.8 11.2 9M4 2.8h8", ...pen }]],
+};
+
+/** A sign as tall as a line's letters, in the color of the words beside it: "close", "check", "play", "pause", "expand", "down" or "find". */
+export function sign(name) {
+  const svg = drawing(16, 16, SIGNS[name]);
+  svg.setAttribute("class", `sign sign-${name}`);
+  svg.setAttribute("aria-hidden", "true");
   return svg;
 }
 
@@ -33,7 +54,6 @@ export function cogIcon() {
     const radius = 8.4 + 1.28 * Math.tanh(2.2 * Math.cos(8 * turn));
     return `${(12 + radius * Math.sin(turn)).toFixed(2)} ${(12 - radius * Math.cos(turn)).toFixed(2)}`;
   });
-  const pen = { fill: "none", stroke: "currentColor", "stroke-width": 1.6, "stroke-linejoin": "round" };
   return drawing(24, 24, [["path", { d: `M${points.join("L")}Z`, ...pen }], ["circle", { cx: 12, cy: 12, r: 2.9, ...pen }]]);
 }
 
