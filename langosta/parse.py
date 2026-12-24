@@ -112,6 +112,7 @@ def _listed_media(kind, thumb):
     return {
         "image": f"/img/{file.group(1)}" if kind == "image" and file else "",
         "video": kind in ("gif", "video"),
+        "gif": kind == "gif",
         "poster": thumb if kind in ("gif", "video") else ""}
 
 
@@ -147,6 +148,17 @@ def listing(page):
             "score_n": int(_first(r'class="post_score" title="(-?\d+)"', body) or 0),
         })
     return out
+
+
+def light_gifs(page):
+    """{post id: the light, silent video of its GIF, with a still and the size}, from a listing in redlib's card layout."""
+    found = {}
+    for pid, body in re.findall(r'<div class="post[^"]*" id="([a-z0-9]+)">(.*?)<div class="post_footer">', page, re.S):
+        tag = _first(r'(<video class="post_media_video[^"]*post_media_gif.*?</video>)', body)
+        if tag:
+            facts = _video(tag)
+            found[pid] = {name: facts[name] for name in ("video", "poster", "width", "height")}
+    return found
 
 
 def next_page(page):

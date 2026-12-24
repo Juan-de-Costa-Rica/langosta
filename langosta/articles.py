@@ -142,6 +142,14 @@ def removepaywall_copy(url):
     return dict(article, copy=f"{answer.get('source') or 'a copy'} copy via removepaywall.co")
 
 
+def video_file(link):
+    """The video file that a link leads to, or ""."""
+    imgur = re.match(r"https?://(?:i\.)?imgur\.com/(\w+)\.(?:gifv|mp4|webm)\b", link)
+    if imgur:
+        return f"https://i.imgur.com/{imgur.group(1)}.mp4"
+    return streamable_video(link)
+
+
 def streamable_video(link):
     """The video file behind a streamable.com page, or ""."""
     match = re.match(r"https?://(?:www\.)?streamable\.com/(?:[eo]/)?([A-Za-z0-9]+)/?(?:[?#]|$)", link)

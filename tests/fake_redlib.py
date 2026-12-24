@@ -11,6 +11,12 @@ import urllib.parse
 from dataclasses import dataclass, field
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+def _frame(code):
+    return b"\x21\xf9\x04\x00\x0a\x00\x00\x00" + b"\x2c" + bytes(4) + b"\x01\x00\x01\x00\x00" + b"\x02\x02" + bytes((code, 1)) + b"\x00"
+
+
+GIF_STILL = b"GIF89a\x01\x00\x01\x00\x80\x00\x00\xbf\x33\x1f\x1c\x1c\x1e" + _frame(0x44)
+GIF = GIF_STILL + _frame(0x4c) * 9000 + b"\x3b"
 PICTURE = b'<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400"><rect width="640" height="400" fill="#7aa5a0"/></svg>'
 VIDEO = bytes(range(256)) * 40
 
@@ -18,7 +24,7 @@ VIDEO = bytes(range(256)) * 40
 @dataclass
 class Comment:
     body: str
-    score: int = 10
+    score: int | None = 10  # None while Reddit hides it
     author: str = "reader"
     replies: list = field(default_factory=list)
 
@@ -65,6 +71,10 @@ def _media(post, size=""):
             <source src="{post.video}" type="video/mp4" /></video>"""
     if post.video:
         return f'<video class="post_media_video{size}" src="{post.video}" poster="/preview/{post.id}.svg" controls></video>'
+    if post.image.endswith(".gif") and size:  # only a listing has the light video
+        light = f"/preview{post.image.replace('/img/', '/pre/')}"
+        return f"""<video class="post_media_video{size} post_media_gif" src="{light}?format=mp4&#38;s=x" width="640" height="360"
+            poster="{light}?format=png8&#38;s=y" autoplay muted loop playsinline><a href={light}?format=mp4&#38;s=x>GIF</a></video>"""
     if post.image:
         return f'<a href="{post.image}" class="post_media_image{size}"><img loading="lazy" src="{post.image}"/></a>'
     return ""
@@ -81,7 +91,7 @@ def _flair(post):
 
 def _small_media(post):
     """A post's own media in the compact layout: a small picture with a label."""
-    kind = "video" if post.video else "image" if post.image else "gallery" if post.gallery else ""
+    kind = "video" if post.video else "gif" if post.image.endswith(".gif") else "image" if post.image else "gallery" if post.gallery else ""
     if not kind:
         return ""
     picture = f"/preview/external-pre/{post.id}.svg" if post.video else f"/preview/pre/{(post.image or post.gallery[0]).rsplit('/', 1)[1]}"
@@ -107,7 +117,7 @@ def listing_page(posts, compact=True):
 
 def _comment(post, comment, number):
     replies = "".join(_comment(post, reply, f"{number}r{i}") for i, reply in enumerate(comment.replies))
-    return f"""<div id="{number}" class="comment"><div class="comment_left"><p class="comment_score" title="{comment.score}">{short(comment.score)}</p></div>
+    return f"""<div id="{number}" class="comment"><div class="comment_left"><p class="comment_score" title="{"Hidden" if comment.score is None else comment.score}">{"•" if comment.score is None else short(comment.score)}</p></div>
         <details class="comment_right" open><summary class="comment_data"><a class="comment_author " href="/user/{comment.author}">u/{comment.author}</a>
         <a class="created" title="x">1h ago</a></summary><div class="comment_body "><div class="md">{comment.body}</div></div>
         <blockquote class="replies">{replies}</blockquote></details></div>"""
@@ -173,6 +183,7 @@ class FakeRedlib:
         self.popular = popular_posts() if popular is None else popular
         self.elsewhere = []  # posts only a search finds
         self.errors = {}
+        self.broken_asked = 0  # /img/broken.gif loads once, for its still
         self.asked = []
         handler = type("FakeHandler", (_Handler,), {"fake": self})
         self.server = ThreadingHTTPServer(("127.0.0.1", port), handler)
@@ -210,6 +221,15 @@ class FakeRedlib:
         if subs:
             wanted = subs.group(1).lower().split("+")
             return 200, listing_page([p for p in self.posts if p.sub.lower() in wanted], compact), "text/html"
+        if "format=mp4" in path:
+            return 200, VIDEO, "video/mp4"
+        if path.split("?")[0].endswith("gone.gif"):
+            return 404, "nothing", "text/plain"
+        if path == "/img/broken.gif":
+            self.broken_asked += 1
+            return (200, GIF, "image/gif") if self.broken_asked == 1 else (502, "nothing", "text/plain")
+        if path.split("?")[0].endswith(".gif") and "format=" not in path:
+            return 200, GIF, "image/gif"
         if path.startswith(("/img/", "/preview/")):
             return 200, PICTURE, "image/svg+xml"
         if path.startswith("/packaged/expired/"):

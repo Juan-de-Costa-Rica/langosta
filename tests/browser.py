@@ -18,7 +18,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from unittest import mock
 
-from langosta import articles, server
+from langosta import __version__, articles, server
 from langosta.app import App
 from langosta.config import Config
 from langosta.store import Store
@@ -61,6 +61,11 @@ def link_bridge2_to(link):
     return prepare
 
 
+def one_sub_story(app, fake):
+    next(p for p in fake.posts if p.id == "bridge2").sub = "news"
+    link_bridge2_to("https://example.com/harbor-bridge?utm_source=x")(app, fake)
+
+
 def lead_clip(app, fake):
     fake.posts.append(Post("yt1", "space", "A launch", 5000, link="https://youtu.be/h77baf0FXPA"))
     app.refresher.refresh()
@@ -68,6 +73,10 @@ def lead_clip(app, fake):
 
 def youtube_post(app, fake):
     fake.posts.append(Post("yt1", "space", "A launch", link="https://youtu.be/h77baf0FXPA?t=1m5s"))
+
+
+def twitch_post(app, fake):
+    fake.posts.append(Post("tw1", "space", "A clip", link="https://clips.twitch.tv/SoftSamosa-cSsP_nY0"))
 
 
 def text_story(app, fake):
@@ -82,6 +91,22 @@ def marked_comments(app, fake):
     next(post for post in fake.posts if post.id == "text2").comments = [
         Comment("<p>Why?</p>", 50, replies=[Comment(source, 12), Comment("<p>Thanks.</p>", 3)]), Comment(source, 40), Comment(source, 2), Comment("<p>" + "word " * 300 + "</p>", 30), Comment("<p>A plain one.</p>", 900)]
     app.library._recent.clear()
+
+
+def hidden_scores(app, fake):
+    replies = [Comment(f"<p>{'A long reply. ' * 9}</p>", None)]
+    next(post for post in fake.posts if post.id == "text2").comments = [Comment("<p>Too new for a score.</p>", None, replies=replies), Comment("<p>So is this.</p>", None)]
+    app.library._recent.clear()
+
+
+def gifs(app, fake):
+    fake.posts.append(Post("gif1", "space", "A crab that dances", 5000, image="/img/dance.gif"))
+    fake.posts.append(Post("gif2", "nowhere", "A crab from a link", image="/img/dance.gif"))
+    next(post for post in fake.posts if post.id == "text2").comments = [
+        Comment('<p><a href="/img/dance.gif"><img src="/img/dance.gif"></a></p>', 9), Comment('<p>Lost <img src="/img/gone.gif"></p>', 8),
+        Comment('<p><a href="https://example.com/">The harbor <img src="/img/broken.gif"></a></p>', 7)]
+    app.library._recent.clear()
+    app.refresher.refresh()
 
 
 def many_answers(app, fake):
@@ -146,6 +171,9 @@ PAGES = [
     Check("settings", "/settings", want='class="tp-tile on"'),
     Check("settings in full", "/settings", want='class="word', size="1100,3000", prepare=lambda app, fake: app.store.change_settings(
         lambda settings: dataclasses.replace(settings, hidden_words=("playoffs", "Elon Musk")))),
+    Check("tab icon", "/", "tab-icon"),
+    Check("tab count switch", "/settings", "tab-count-switch"),
+    Check("settings imprint", "/settings", want=f"Langosta {__version__} ·"),
     Check("settings on a phone", "/settings", want='class="tp-tile on"', size="390,844"),
     Check("missing post", "/posts/nothing1", want="Reddit has no post"),
     Check("list without storage", want='class="row-link"', no_storage=True),
@@ -155,6 +183,15 @@ PAGES = [
 ]
 PROBED = [
     Check("story subs", "/posts/bridge1", "story-subs", prepare=link_bridge2_to("https://unreachable.example/bridge")),
+    Check("answer color", "/posts/text2", "answer-color", prepare=hidden_scores),
+    Check("answer color in the dark", "/posts/text2", "answer-color", prepare=hidden_scores, storage={"theme": "dark"}),
+    Check("answer color in a story", "/posts/bridge1", "answer-color", prepare=link_bridge2_to("https://example.com/harbor-bridge?utm_source=x")),
+    Check("answer color in a story of one sub", "/posts/bridge1", "answer-color", prepare=one_sub_story),
+    Check("comment gif", "/posts/text2", "comment-gif", prepare=gifs),
+    Check("list gif", "/", "list-gif", prepare=gifs),
+    Check("post gif", "/posts/gif1", "post-gif", prepare=gifs),
+    Check("post gif from a link", "/posts/gif2", "post-gif", prepare=gifs),
+    Check("post gif from a link stacked", "/posts/gif2", "post-gif", prepare=gifs, storage={"layout": "stack"}),
     Check("fold replies", "/posts/bridge1", "fold-replies"),
     Check("find in comments", "/posts/bridge1", "find-comments", prepare=bot_with_reply),
     Check("not the same news", "/posts/bridge1", "not-same-news", prepare=link_bridge2_to("https://unreachable.example/bridge")),
@@ -175,9 +212,14 @@ PROBED = [
     Check("top story on a phone", "/", "lead-row", prepare=lead_clip, size="390,844"),
     Check("two layouts", "/posts/bridge1", "layouts"),
     Check("page width", "/posts/bridge1", "page-width", storage={"layout": "stack"}),
+    Check("story player beside", "/posts/bridge1", "story-player", prepare=link_bridge2_to("https://youtu.be/h77baf0FXPA")),
+    Check("story player stacked", "/posts/bridge1", "story-player", prepare=link_bridge2_to("https://youtu.be/h77baf0FXPA"), storage={"layout": "stack"}),
+    Check("story player of its own", "/posts/bridge2", "story-player", prepare=link_bridge2_to("https://youtu.be/h77baf0FXPA")),
+    Check("story player of its own stacked", "/posts/bridge2", "story-player", prepare=link_bridge2_to("https://youtu.be/h77baf0FXPA"), storage={"layout": "stack"}),
     Check("story clip", "/posts/bridge1", "story-clip", prepare=link_bridge2_to("https://streamable.com/qa13lp")),
     Check("split pane", "/posts/bridge1", "split-pane", prepare=text_story),
-    Check("youtube", "/posts/yt1", "youtube", prepare=youtube_post),
+    Check("youtube", "/posts/yt1", "outside-player", prepare=youtube_post),
+    Check("twitch clip", "/posts/tw1", "twitch", prepare=twitch_post),
     Check("clip player", "/posts/clip1", "clip-player"),
     Check("video in the list", "/", "list-clip"),
     Check("video address expired", "/posts/clip1", "video-expired", real_time=True),

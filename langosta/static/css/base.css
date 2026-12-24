@@ -122,6 +122,25 @@ summary::before, .topic-name::after { content: ""; display: inline-block; flex: 
 .clip-play { position: absolute; inset: 0; display: grid; place-items: center; width: 100%; border: 0; background: transparent; color: #fff; cursor: pointer; }
 .clip-play i { display: grid; place-items: center; width: 60px; height: 60px; padding-left: 3px; border-radius: 50%; background: rgba(0, 0, 0, .62); font-size: 28px; transition: background .15s; }
 .clip-play:hover i { background: rgba(0, 0, 0, .8); }
+.clip-play i.word { padding: 0; font: 700 17px/1 var(--sans); letter-spacing: .02em; }
+/* Said once, as the video starts, so nobody looks for the mute button. */
+.no-sound { position: absolute; top: 10px; left: 10px; padding: 4px 8px; border-radius: var(--r-pic); background: rgba(0, 0, 0, .62); color: #fff; font-size: var(--fs-xs); font-weight: 600; pointer-events: none; animation: no-sound 4s ease forwards; }
+@keyframes no-sound { 0%, 80% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+
+/* A GIF: its still, the moving one over it, and a mark while it stands. */
+.gif { position: relative; display: inline-block; max-width: 100%; padding: 0; border: 0; border-radius: var(--r-pic); overflow: hidden; background: none; font: inherit; vertical-align: top; cursor: pointer; }
+.gif > img:is(img) { margin: 0; border-radius: 0; cursor: pointer; }
+.gif > .moving:is(img) { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; object-fit: contain; background: none; }
+.gif-mark { position: absolute; left: 8px; bottom: 8px; padding: 3px 6px; border-radius: var(--r-pic); background: rgba(0, 0, 0, .65); color: #fff; font: 700 11px/1.2 var(--sans); letter-spacing: .03em; transition: opacity .2s; }
+.gif-mark::before { content: "GIF"; }
+.gif-mark.failed::before { content: "Try again"; }
+.gif:hover .gif-mark { background: rgba(0, 0, 0, .85); }
+/* A post's own GIF may be taller than the screen, so its mark is where the player has its button. */
+:is(.big-img, .pp-gif) > .gif-mark { left: 50%; top: min(50%, 40vh); bottom: auto; display: grid; place-items: center; width: 60px; height: 60px; padding: 0; border-radius: 50%; translate: -50% -50%; font-size: 17px; }
+:is(.big-img, .pp-gif) > .gif-mark.failed { width: auto; height: auto; padding: 10px 14px; border-radius: 99px; font-size: 13px; }
+.gif.playing:not(.loading) .gif-mark { opacity: 0; }
+.gif.loading .gif-mark { animation: gif-wait 1s ease-in-out infinite alternate; }
+@keyframes gif-wait { to { opacity: .35; } }
 .clip-play:focus-visible { outline-width: 3px; outline-offset: -3px; }
 
 /* Forms on one line: a box, a button, and a note under them */

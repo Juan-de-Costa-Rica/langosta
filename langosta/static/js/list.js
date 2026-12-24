@@ -23,7 +23,10 @@ export function listPage() {
     isHeld = false;
     update();
   });
-  addEventListener("storage", ({ key }) => { if (key === "settings-changed" || key === "post-opened") update(); });
+  addEventListener("storage", ({ key }) => {
+    if (key === "settings-changed" || key === "post-opened") update();
+    if (key === "tab-count" && document.querySelector(".left-said")) showLeft();
+  });
 }
 
 let isHeld = false;

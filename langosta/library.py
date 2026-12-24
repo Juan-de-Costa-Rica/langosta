@@ -1,15 +1,17 @@
 """Any post on Reddit: found, loaded with its comments, and kept as a saved copy."""
+import re
 import time
 import urllib.parse
 from collections import OrderedDict
 
-from .articles import streamable_video
+from .articles import video_file
 from .feed import listed_extras
 from .log import log
-from .posts import can_be_listed
+from .posts import can_be_listed, is_gif, is_outside
 
 FRESH_SECONDS = 600  # comments are asked again after this
 KEEP_IN_MEMORY = 200
+REMOVED = re.compile(r"\[ ?removed by .*\]", re.I)  # in place of a headline. What the author deleted stays deleted
 
 
 class Library:
@@ -41,11 +43,25 @@ class Library:
     def _load(self, pid, calmly):
         thread = self.redlib.thread(pid, calmly)
         post = thread["post"]
+        listed = self.listed(pid) or {}
+        if REMOVED.fullmatch(post["title"]):
+            self._keep_what_was_removed(post, listed)
+        post["gif"] = post["kind"] == "image" and is_gif(post["image"])
+        if post["gif"] and listed.get("light"):
+            post.update(kind="video", **listed["light"])
         if post["kind"] == "article":
-            video = streamable_video(post["link"])
+            video = video_file(post["link"])
             if video:
                 post.update(kind="video", video=video)
         return thread
+
+    def _keep_what_was_removed(self, post, listed):
+        """Reddit takes the headline, the link and at times the sub off a removed post. The list still has them."""
+        if not listed:
+            return
+        post.update(flair=post["title"].strip("[ ]"), title=listed["title"], sub=post["sub"] or listed["sub"], link=post["link"] or listed.get("link", ""))
+        if is_outside(post["link"]):
+            post["kind"] = "article"
 
     def link_of(self, pid):
         """The post's outside link, without asking Reddit again when a copy is at hand."""

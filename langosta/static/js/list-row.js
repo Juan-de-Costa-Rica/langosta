@@ -2,10 +2,10 @@
 
 import { chip, data, el, pictureStyle, until } from "./dom.js";
 import { sign } from "./icons.js";
-import { lightbox } from "./lightbox.js";
+import { picture } from "./gif.js";
 import { local } from "./storage.js";
 import { closePlayers, videoPlayer } from "./video.js";
-import { youtubeOf, youtubePlayer } from "./youtube.js";
+import { leadsToFile, outsideFrame, outsidePlayer } from "./outside-players.js";
 
 /** A row says so when its post leaves the list within this many hours. */
 const LEAVING_SOON_HOURS = 3;
@@ -14,11 +14,12 @@ export function postRow(post, big) {
   // With "same" only a skip shows: a click on the ✕ has to do something.
   if (post.how && (["thin", "sink"].includes(data.read_style) || (post.how === "skip" && data.read_style === "same"))) return thinRow(post);
   const expando = el("div", { class: "expando" });
-  const isVideo = post.video || post.poster || youtubeOf(post.link);
+  const outside = outsidePlayer(post.link);
+  const isVideo = post.video || post.poster || outside || leadsToFile(post.link);
   let thumb = "";
-  if (post.media) {
-    thumb = el("button", { class: "th" + (post.pic ? "" : " none"), title: "Show it here", "aria-label": isVideo ? "Play the video here" : "Show the picture here", style: pictureStyle(post.pic),
-      onclick: () => toggleMedia(post, row, expando) }, el("span", { class: "th-badge" }, sign(isVideo ? "play" : "expand")));
+  if (post.media && !outside?.refused) {
+    thumb = el("button", { class: "th" + (post.pic ? "" : " none"), title: "Show it here", "aria-label": post.gif ? "Play the GIF here" : isVideo ? "Play the video here" : "Show the picture here", style: pictureStyle(post.pic),
+      onclick: () => toggleMedia(post, row, expando) }, el("span", { class: "th-badge" }, post.gif ? "GIF" : sign(isVideo ? "play" : "expand")));
   } else if (post.pic) {
     thumb = el("a", { class: "th", href: "/posts/" + post.id, style: pictureStyle(post.pic) });
   }
@@ -33,9 +34,10 @@ export function postRow(post, big) {
   return row;
 }
 
-/** The ✕, or for a read post what can be undone, else the room it took. */
+/** The ✕, or what became of the post: a skip says so and can be undone, a read one keeps the room. */
 function skipButton(post, onclick) {
-  if (post.how) return post.how === "skip" ? undoButton(post) : el("span", { class: "skip gone", "aria-hidden": "true" }, sign("close"));
+  if (post.how === "skip") return el("span", { class: "was-skipped" }, "Skipped", undoButton(post));
+  if (post.how) return el("span", { class: "skip gone", "aria-hidden": "true" }, sign("close"));
   return el("button", { class: "skip", title: "Skip: drop it from the list without opening", "aria-label": "Skip this post", onclick }, sign("close"));
 }
 
@@ -169,7 +171,7 @@ async function loadMedia(post, row, expando) {
     tellRead(post, row, "open");
     if (!row.classList.contains("open")) return; // closed again while it loaded
     const parts = mediaElements(post, media);
-    if (!parts.length) { location.href = page; return; }
+    if (!parts.length) throw new Error("nothing to show");
     expando.replaceChildren(...parts, el("a", { class: "exp-go", href: page }, `${post.comments || 0} comments →`));
   } catch {
     expando.replaceChildren(el("div", { class: "muted" }, "Could not load it here. "), el("a", { class: "exp-go", href: page }, "Open the post →"));
@@ -180,8 +182,8 @@ function mediaElements(post, media) {
   if (media.video) return [videoPlayer(media, post.id, { play: true })];
   let pictures = media.image ? [media.image] : [];
   if (media.gallery && media.gallery.length) pictures = media.gallery;
-  // A YouTube post plays at once: the click on its ▶ asked for it.
-  const youtube = youtubeOf(media.link || post.link);
-  if (youtube && !pictures.length) return [youtubePlayer(youtube)];
-  return pictures.map((url) => el("img", { src: url, alt: "", onclick: () => lightbox(url) }));
+  // An outside player starts at once: the click on its ▶ asked for it.
+  const outside = outsidePlayer(media.link || post.link);
+  if (outside?.src && !pictures.length) return [outsideFrame(outside)];
+  return pictures.map((url) => picture(url, "", { play: pictures.length === 1 }));
 }

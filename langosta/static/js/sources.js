@@ -2,16 +2,16 @@
 
 import { data, el, pictureStyle } from "./dom.js";
 import { articleView, copyNote, readTime } from "./article.js";
-import { lightbox } from "./lightbox.js";
+import { isGif, picture, stillOf } from "./gif.js";
 import { drawMini } from "./listen.js";
 import { listenChip } from "./listen-controls.js";
+import { outsideCard, outsidePlayer } from "./outside-players.js";
 import { pausePlayers } from "./video.js";
-import { youtubeCard, youtubeOf } from "./youtube.js";
 
 const siteOf = (link) => (link.match(/^https?:\/\/(?:www\.)?([^/]+)/) || [])[1];
 
 function pictures(urls) {
-  return urls.map((url) => el("img", { class: "big-img", src: url, alt: "", onclick: () => lightbox(url) }));
+  return urls.map((url) => picture(url, "big-img"));
 }
 
 // {inline, card, columnPicture, present, onFold}: fills the pane, and returns the parts of the
@@ -32,10 +32,10 @@ export function ownSource(page) {
     el("button", { class: "tool", onclick: () => split.setOpen(false) }, "‹ Back to comments"));
   if (post.kind === "image") {
     const urls = post.gallery && post.gallery.length ? post.gallery : [post.image];
-    pane.append(paneHead, el("h2", { class: "ar-title pic-title" }, post.title), ...pictures(urls), el("div", { class: "hint" }, "Click a picture to zoom to full size."));
+    pane.append(paneHead, el("h2", { class: "ar-title pic-title" }, post.title), ...pictures(urls), urls.every(isGif) ? "" : el("div", { class: "hint" }, "Click a picture to zoom to full size."));
     own.inline.append(...pictures(urls));
     own.columnPicture = el("figure", { class: "pp-image col-only", onclick: () => split.setOpen(true) },
-      el("img", { src: post.image || (post.gallery || [])[0], alt: "" }), el("figcaption", {}, "Open the picture →"));
+      el("img", { src: stillOf(post.image || (post.gallery || [])[0]), alt: "" }), el("figcaption", {}, "Open the picture →"));
   } else if (own.present) {
     const loading = () => el("div", { class: "ar-loading muted" }, `Loading the article from ${post.domain || "the site"}…`);
     pane.append(paneHead, loading());
@@ -99,8 +99,8 @@ function articleCard(split, post, article) {
 
 /** For a link that cannot be read here: the site, the reason and the ways out. */
 function failCard(post, reason) {
-  const youtube = reason === "not an article" && youtubeOf(post.link);
-  if (youtube) return youtubeCard(youtube, post);
+  const outside = reason === "not an article" && outsidePlayer(post.link);
+  if (outside) return outsideCard(outside, post);
   const site = post.domain || siteOf(post.link) || "the site";
   const why = reason === "not an article" ? `A link to ${site}.` : `Can't show it here: ${reason}.`;
   const copy = () => el("a", { class: "tool", href: "https://removepaywall.co/search?url=" + encodeURIComponent(post.link), target: "_blank",

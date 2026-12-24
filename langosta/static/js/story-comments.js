@@ -129,7 +129,7 @@ function listParts(wanted, results, here, view) {
   return [
     failed.length ? el("p", { class: "notice" }, `Could not load ${failed.join(", ")}. Click the sub again to retry.`) : "",
     saved ? el("div", { class: "saved-note" }, `Some of these comments are copies saved ${ago(saved.value.saved_at)}, because Reddit did not send them just now.`) : "",
-    failed.length && !comments.length ? "" : comments.length ? commentSection({ post: { comments_total: total }, comments }, { mixed, view })
+    failed.length && !comments.length ? "" : comments.length ? commentSection({ post: { comments_total: total }, comments }, { mixed, view, color: storyColor((wanted[0] || here).sub) })
       : el("p", { class: "muted" }, wanted.length ? "No comments yet." : "No sub is on. Click one above."),
   ];
 }

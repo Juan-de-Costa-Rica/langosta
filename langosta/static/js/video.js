@@ -2,6 +2,7 @@
 // Reddit's own clips play from their HLS stream: small pieces, with sound, in a size that fits the player.
 
 import { el } from "./dom.js";
+import { gifPicture } from "./gif.js";
 import { sign } from "./icons.js";
 
 const STREAM_OPTIONS = {
@@ -12,12 +13,14 @@ const STREAM_OPTIONS = {
   enableWorker: false, // the security policy allows no blob scripts, and these streams need no conversion
 };
 
-/** A player for `post` ({video, hls, poster, width, height, link}), which is Reddit's post `id`. `play: true` starts it at once. */
+/** A player for `post` ({video, gif, hls, poster, width, height, link}), which is Reddit's post `id`. `play: true` starts it at once. */
 export function videoPlayer(post, id, { className = "", play = false } = {}) {
   let renewed = false;
   const video = el("video", { class: className, playsinline: "", preload: "none", poster: post.poster || null });
   if (post.width && post.height) video.style.aspectRatio = `${post.width} / ${post.height}`;
-  const button = el("button", { class: "clip-play", type: "button", "aria-label": "Play", onclick: start }, el("i", {}, sign("play")));
+  if (post.gif) video.loop = video.muted = true;
+  const button = el("button", { class: "clip-play", type: "button", "aria-label": post.gif ? "Play the GIF" : "Play", onclick: start },
+    el("i", { class: post.gif ? "word" : null }, post.gif ? "GIF" : sign("play")));
   const box = el("div", { class: "clip" }, video, button);
 
   async function start() {
@@ -40,6 +43,7 @@ export function videoPlayer(post, id, { className = "", play = false } = {}) {
   // Reddit's video addresses stop working after some hours, and the page may have been open longer.
   async function recover() {
     if (!video.isConnected) return;
+    if (post.gif && post.image) return box.replaceWith(gifPicture(post.image, { className, play: true }));
     if (!renewed) {
       renewed = true;
       const from = video.currentTime;
@@ -67,10 +71,10 @@ function failure(post, id, retry) {
 /** Pause what plays inside `box`, before it goes out of sight. */
 export function pausePlayers(box = document) {
   box.querySelectorAll("video").forEach((video) => video.pause());
-  // A YouTube frame takes no orders. A new one without autoplay waits for a click, and adds no step to the history.
-  box.querySelectorAll(".yt-box iframe").forEach((frame) => {
+  // An outside frame takes no orders. A new one without autoplay waits for a click, and adds no step to the history.
+  box.querySelectorAll(".embed-box iframe").forEach((frame) => {
     const fresh = frame.cloneNode();
-    fresh.src = frame.src.replace("autoplay=1", "autoplay=0");
+    fresh.src = frame.src.replace("autoplay=1", "autoplay=0").replace("autoplay=true", "autoplay=false");
     frame.replaceWith(fresh);
   });
 }
@@ -96,6 +100,9 @@ async function openStream(video, post) {
   }
   const stream = new Hls(STREAM_OPTIONS);
   streams.set(video, stream);
+  stream.once(Hls.Events.BUFFER_CREATED, (_, { tracks }) => {
+    if (!tracks.audio && !tracks.audiovideo) video.after(el("span", { class: "no-sound", role: "status" }, "No sound"));
+  });
   stream.on(Hls.Events.ERROR, (_, error) => {
     if (!error.fatal) return;
     stream.destroy();

@@ -14,6 +14,8 @@ UNKNOWN_AGE = 6.0
 YOUTUBE_VIDEO = re.compile(
     r"https?://(?:(?:www|m|music)\.)?(?:youtube\.com/(?:watch\?(?:[^#]*&)?v=|(?:shorts|live|embed)/)|youtu\.be/)"
     r"[A-Za-z0-9_-]{11}(?![A-Za-z0-9_-])")
+TWITCH_CLIP = re.compile(r"https?://(?:(?:www|m)\.)?(?:twitch\.tv/\w+/clip|clips\.twitch\.tv)/(?!embed\b)[\w-]+")
+VIDEO_FILE = re.compile(r"https?://(?:(?:www\.)?streamable\.com/\w|(?:i\.)?imgur\.com/\w+\.(?:gifv|mp4|webm)\b)")
 
 
 @functools.lru_cache(maxsize=4096)
@@ -58,8 +60,12 @@ def is_outside(url):
     return not re.search(r"(^|\.)(reddit\.com|redd\.it)$", host)
 
 
+def is_gif(url):
+    return urllib.parse.urlsplit(url).path.lower().endswith(".gif")
+
+
 def is_media(post):
     """Whether the list can show the post's picture or video in place."""
     link = post.get("link") or ""
     return bool(post.get("image") or post.get("video") or post.get("poster")
-                or (post.get("domain") or "").lower() in ("gallery", "i.redd.it", "v.redd.it") or YOUTUBE_VIDEO.match(link))
+                or (post.get("domain") or "").lower() in ("gallery", "i.redd.it", "v.redd.it") or any(video.match(link) for video in (YOUTUBE_VIDEO, TWITCH_CLIP, VIDEO_FILE)))

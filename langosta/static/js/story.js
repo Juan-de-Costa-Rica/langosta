@@ -1,16 +1,17 @@
 // A story told in several subs: its colors, the other threads, and what the post card says.
 
-import { data, el } from "./dom.js";
+import { data, el, topicOf } from "./dom.js";
 import { totalOf } from "./comments.js";
 import { local } from "./storage.js";
 import { storyPalette } from "./story-colors.js";
 
 let colorOrder = null;  // kept, so a sub that leaves the story changes no other color
 
-/** One color per sub: this post's sub first, then the others busiest first. */
+/** One color per sub: this post's sub first, then the others busiest first. A story told in one sub has the color of its topic. */
 export function storyColor(sub) {
   colorOrder ||= subsByTalk();
   const i = colorOrder.indexOf(sub.toLowerCase());
+  if (i === 0 && colorOrder.length === 1) return topicOf(sub).color;
   return storyPalette[Math.max(0, i) % storyPalette.length];
 }
 

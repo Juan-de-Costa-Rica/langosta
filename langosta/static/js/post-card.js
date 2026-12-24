@@ -5,6 +5,7 @@ import { totalOf } from "./comments.js";
 import { sign } from "./icons.js";
 import { richText, plainText } from "./text.js";
 import { videoPlayer } from "./video.js";
+import { gifPicture, isGif } from "./gif.js";
 import { lightbox } from "./lightbox.js";
 
 // `media: false` leaves the picture or video to the caller. `story` ({subs, threads, comments})
@@ -48,6 +49,7 @@ function linkedPost(link) {
 function cardMedia(post) {
   if (post.video) return videoPlayer(post, post.id, { className: "pp-video" });
   if (!post.image) return "";
+  if (isGif(post.image)) return gifPicture(post.image, { className: "pp-gif" });
   return el("figure", { class: "pp-image", onclick: () => lightbox(post.image) },
     el("img", { src: post.image, alt: "" }), el("figcaption", {}, sign("expand"), "Full size"));
 }

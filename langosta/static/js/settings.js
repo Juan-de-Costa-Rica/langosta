@@ -2,11 +2,14 @@
 
 import { data, el, mastMark, renew, topics } from "./dom.js";
 import { sessionPart } from "./session.js";
-import { backupControl, hiddenWords, paperMeter, segmented, stepper, themePicker, toggle } from "./settings-controls.js";
+import { backupControl, hiddenWords, paperMeter, segmented, stepper, tabCountSwitch, themePicker, toggle } from "./settings-controls.js";
 import { readPicker } from "./read-picker.js";
 import { drawWith, leaveSaved, refresh, save, saveNumber } from "./settings-save.js";
 import { celebrate } from "./settings-toast.js";
 import { topicsPart } from "./settings-topics.js";
+
+const REPO = "https://github.com/Juan-de-Costa-Rica/langosta";
+const COFFEE = "https://langosta.online/#coffee";
 
 export function settingsPage() {
   drawWith(redraw);
@@ -45,7 +48,7 @@ function page(redrawn = false) {
       mostReadFirst: () => save({ own_order: false }),
     }, redrawCounts),
   ];
-  return el("main", { class: "home-wrap set-page" }, header(), jumpRow(sections), ...sections);
+  return el("main", { class: "home-wrap set-page" }, header(), jumpRow(sections), ...sections, imprint());
 }
 
 /** The page anew in its place: the scroll, the search, the topic picked for new subs and the focus stay. */
@@ -91,6 +94,13 @@ function jumpRow(sections) {
     section.scrollIntoView({ behavior: "smooth", block: "start" });
   } }, section.dataset.title);
   return el("nav", { class: "set-jump", "aria-label": "Settings sections" }, ...sections.map(link));
+}
+
+/** The last line, as in a paper: which version this is, who made it and how to reach him. */
+function imprint() {
+  const link = (href, words) => el("a", { href, target: "_blank", rel: "noopener noreferrer" }, words);
+  const parts = [`Langosta ${data.version}`, "Made by Juan in Costa Rica", link(`${REPO}/issues`, "Something broken, or an idea?"), link(COFFEE, "Buy me a coffee")];
+  return el("footer", { class: "imprint" }, ...parts.flatMap((part, i) => [el("span", {}, part, i < parts.length - 1 ? " ·" : ""), " "]));
 }
 
 const slug = (title) => title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
@@ -163,7 +173,8 @@ function combineSection(places, saving) {
 }
 
 function lookSection() {
-  return part("Look", "On this device. Auto follows your system.", themePicker());
+  return part("Look", "On this device. Auto follows your system.", themePicker(),
+    setting("Unread in the tab", tabCountSwitch(), "Show on the tab how many posts are left. Off, the tab shows the lobster."));
 }
 
 function systemSection() {

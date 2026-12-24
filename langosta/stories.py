@@ -127,7 +127,7 @@ def _other_sources(post, others):
         key = outside_page(other.get("link", ""))
         domain = other.get("domain") or key.split("/")[0]
         if not key and (other.get("video") or other.get("image")):
-            key, domain = other["id"], "video" if other.get("video") else "picture"
+            key, domain = other["id"], "GIF" if other.get("gif") else "video" if other.get("video") else "picture"
         if key and key not in seen:
             seen.add(key)
             sources.append({"sub": other["sub"], "domain": domain})
@@ -138,7 +138,7 @@ def source_row(post, other):
     """One of a story's other posts, as the page of `post` shows it."""
     page = outside_page(other.get("link", ""))
     row = {name: other.get(name, "") for name in ("id", "sub", "title", "domain", "link", "image")}
-    return dict(row, comments_n=other["comments_n"], video=bool(other.get("video")), page=page,
+    return dict(row, comments_n=other["comments_n"], video=bool(other.get("video")), gif=bool(other.get("gif")), page=page,
                 same_page=page != "" and page == outside_page(post.get("link", "")))
 
 

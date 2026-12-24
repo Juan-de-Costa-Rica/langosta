@@ -20,6 +20,7 @@ It runs on your own machine. No account, no ads, no tracking.
   comments from all of them, each sub in its own color. Turn subs on and off, switch between the articles they linked to,
   and pick if it looks in your subs only, or anywhere on Reddit that posted the same link.
 - **Article and comments side by side.** No more jumping between tabs. You can stack them if you like that better.
+- **Nothing plays by itself.** Videos and GIFs wait until you click them.
 - **It can read articles out loud**, in English and Spanish, if you add the voice. That runs on your machine too.
 - **You pick everything.** Topics, subs, words you never want to see, how picky it is, and what happens to a post after
   you read it.

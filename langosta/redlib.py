@@ -14,6 +14,7 @@ from .web_client import HEADERS, read_text, request
 # Adult posts open from their own link, and videos come with their stream.
 SHOW_ADULT = "show_nsfw=on"
 COMPACT = "layout=compact"  # listings with small pictures; the usual ones hold each picture in full size
+CARDS = "layout=card"  # these name the light video of a GIF
 PREFERENCES = f"{SHOW_ADULT}; use_hls=on"
 PAGES = 3  # listing pages read per topic
 PAUSE = 2.0  # seconds between background requests, so Reddit sees a calm reader
@@ -101,13 +102,28 @@ class Redlib:
             reason = getattr(error, "reason", error)
             raise RedlibDown(f"redlib did not answer ({reason.__class__.__name__}); it may still be starting") from error
 
-    def _get_calmly(self, path, adult=False):
-        """For background work: one request at a time, with a pause after each."""
+    def _listing(self, path, adult=False):
+        """(the page, its posts), for background work: one request at a time, with a pause after each."""
+        cookie = f"; {SHOW_ADULT}" if adult else ""
         with self._turn:
             try:
-                return self._get(path, cookie=f"{COMPACT}; {SHOW_ADULT}" if adult else COMPACT)
+                page = self._get(path, cookie=COMPACT + cookie)
+                posts = parse.listing(page)
+                if any(post["gif"] for post in posts):
+                    self._add_light_gifs(path, CARDS + cookie, posts)
+                return page, posts
             finally:
                 time.sleep(self.pause)
+
+    def _add_light_gifs(self, path, cookie, posts):
+        """Give each GIF its light video. Asked right away, redlib still has the page and does not ask Reddit again."""
+        try:
+            light = parse.light_gifs(self._get(path, cookie=cookie))
+        except RedditError as error:
+            return log("light GIFs:", error)
+        for post in posts:
+            if post["gif"] and post["id"] in light:
+                post["light"] = light[post["id"]]
 
     def open(self, path, headers=None, timeout=60):
         """The open response for a redlib path; the caller closes it."""
@@ -147,8 +163,8 @@ class Redlib:
         base = "/r/" + "+".join(subs)
         posts, query = [], ""
         for _ in range(pages):
-            page = self._get_calmly(base + query, adult)
-            posts += parse.listing(page)
+            page, found = self._listing(base + query, adult)
+            posts += found
             query = parse.next_page(page)
             if not query:
                 break
@@ -171,7 +187,7 @@ class Redlib:
         return posts, missed
 
     def popular_posts(self, adult=False):
-        return parse.listing(self._get_calmly("/r/popular", adult))
+        return self._listing("/r/popular", adult)[1]
 
     def find_sub(self, name):
         """Reddit's own spelling of a sub, or "" when it has no posts to show."""
@@ -201,7 +217,7 @@ class Redlib:
         """Posts of the same page in any sub, busiest first."""
         page = page_key(post["link"])
         query = urllib.parse.urlencode({"q": f'url:"{page}"', "sort": "comments", "t": "week"})
-        found = [dict(other, extra=True) for other in parse.listing(self._get_calmly("/search?" + query))
+        found = [dict(other, extra=True) for other in self._listing("/search?" + query)[1]
                  if other["id"] != post["id"] and page_key(other["link"]) == page
                  and other["comments_n"] >= min_comments and not other["nsfw"]]
         return sorted(found, key=lambda p: -p["comments_n"])

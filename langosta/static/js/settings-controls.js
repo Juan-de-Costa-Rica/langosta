@@ -1,6 +1,6 @@
 // The controls of Settings: segmented switches, steppers, word chips, theme tiles and the dot meter.
 
-import { el, topics } from "./dom.js";
+import { el, tabCount, topics } from "./dom.js";
 import { sign } from "./icons.js";
 import { post } from "./requests.js";
 import { change } from "./settings-save.js";
@@ -32,6 +32,17 @@ export function toggle(isOn, on, label) {
       button.classList.toggle("is-off", isOn);
       if (await on(!isOn) === false) button.classList.toggle("is-off", !isOn);
     } });
+  return button;
+}
+
+export function tabCountSwitch() {
+  const button = toggle(tabCount.isOn(), (on) => {
+    tabCount.set(on);
+    const fresh = tabCountSwitch();
+    button.replaceWith(fresh);
+    fresh.focus();
+    if (tabCount.isOn() === on) celebrate();
+  }, "Unread in the tab");
   return button;
 }
 

@@ -10,7 +10,7 @@ import urllib.error
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from . import pages, redlib
+from . import pages, redlib, stills
 from .log import log
 from .redlib import PostUnavailable, RedditError, Refused
 from .settings import SettingsError
@@ -41,6 +41,7 @@ class Handler(BaseHTTPRequestHandler):
         (r"/settings/backup\.json", "send_backup"),
         (r"/healthz", "send_health"),
         (r"/assets/[0-9a-f]+/(.+)", "send_asset"),
+        (r"/still(/.+)", "send_still"),
         (r"/t/([a-z0-9]+)", "redirect_to_post"),
         (r"/favicon\.ico", "send_icon"),
     )
@@ -195,6 +196,23 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             if self.command != "HEAD":
                 self._pass_body(response)
+
+    def send_still(self, path):
+        """The first picture of a GIF. What turns out to be something else comes as it is."""
+        if not path.startswith(redlib.MEDIA_PATHS):
+            return self.send_text(404, "There is nothing here.")
+        whole = self.path.removeprefix("/still")
+        try:
+            with self.app.redlib.open(whole) as response:
+                picture = stills.first_picture(response.read)
+        except urllib.error.HTTPError as error:
+            with error:
+                return self.send_text(error.code, "Reddit does not have this picture.")
+        except (OSError, http.client.HTTPException):
+            return self.send_text(502, "redlib did not answer")
+        except ValueError:
+            return self.send(302, headers={"Location": whole})
+        self.send(200, picture, "image/gif", cache="private, max-age=604800")
 
     def _pass_body(self, response):
         left = int(response.headers.get("Content-Length") or 0)

@@ -8,6 +8,7 @@ from pathlib import Path
 
 STATIC = Path(__file__).parent / "static"
 STYLES = ("base", "list", "post", "settings", "read-picker")
+MODULES = sorted(p.stem for p in (STATIC / "js").glob("*.js") if p.stem not in ("main", "theme"))
 CONTENT_TYPES = {
     ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".svg": "image/svg+xml",
     ".png": "image/png", ".woff2": "font/woff2", ".md": "text/plain; charset=utf-8"}
@@ -20,7 +21,7 @@ SECURITY_POLICY = "; ".join((
     "media-src 'self' https: blob:",
     "font-src 'self'",
     "connect-src 'self'",
-    "frame-src https://www.youtube-nocookie.com",
+    "frame-src https://www.youtube-nocookie.com https://clips.twitch.tv",
     "base-uri 'none'",
     "form-action 'self'",
     "frame-ancestors 'none'"))
@@ -42,6 +43,8 @@ def page(kind, title, data):
     blob = json.dumps(data).replace("<", "\\u003c")
     base = f"/assets/{VERSION}"
     styles = "\n".join(f'<link rel="stylesheet" href="{base}/css/{name}.css">' for name in STYLES)
+    # Named here, all modules load at once. The browser would find them in waves, one round trip for each.
+    modules = "\n".join(f'<link rel="modulepreload" href="{base}/js/{name}.js">' for name in MODULES)
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -52,6 +55,7 @@ def page(kind, title, data):
 <link rel="icon" href="{base}/img/icon.svg" type="image/svg+xml">
 <script src="{base}/js/theme.js"></script>
 {styles}
+{modules}
 </head>
 <body class="{kind}">
 <script id="data" type="application/json">{blob}</script>

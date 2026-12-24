@@ -1,5 +1,7 @@
 // The base of every page: the server's JSON, DOM building without HTML strings, and small formatting helpers.
 
+import { local } from "./storage.js";
+
 export const data = JSON.parse(document.getElementById("data").textContent);
 
 export const topics = [...data.topics || []];
@@ -70,14 +72,24 @@ export function reveal(...elements) {
   for (const element of elements) element?.animate([{ opacity: 0, transform: "translateY(-4px)" }, { opacity: 1, transform: "none" }], { duration: 180, easing: "ease-out" });
 }
 
-/** Put the unread count in the tab icon, or a check mark at zero. */
+/** Whether this device wants the count of unread posts on the tab; Settings changes it. */
+export const tabCount = {
+  isOn: () => local.getItem("tab-count") === "on",
+  set: (on) => (on ? local.setItem("tab-count", "on") : local.removeItem("tab-count")),
+};
+
+let lobster = ""; // the icon that came with the page
+
+/** The tab's icon: the lobster, or the count of unread posts for who wants it. */
 export function setTabIcon(count) {
-  const label = count > 0 ? String(count) : "✓";
-  const size = label.length > 1 ? 34 : 40;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#d9412b"/>`
-    + `<text x="32" y="45" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="${size}" fill="#fff">${label}</text></svg>`;
   const link = document.querySelector("link[rel=icon]");
-  if (link) link.href = "data:image/svg+xml," + encodeURIComponent(svg);
+  if (!link) return;
+  lobster ||= link.href;
+  if (!count || !tabCount.isOn()) { link.href = lobster; return; }
+  const label = Math.min(count, 99); // three digits do not fit
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#d9412b"/>`
+    + `<text x="32" y="45" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="${label > 9 ? 34 : 40}" fill="#fff">${label}</text></svg>`;
+  link.href = "data:image/svg+xml," + encodeURIComponent(svg);
 }
 
 /** The nearest parent of `element` that scrolls, else the page. */

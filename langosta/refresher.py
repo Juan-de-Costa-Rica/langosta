@@ -20,8 +20,8 @@ COPY_AGE = LEAD_HOURS * HOUR  # a saved copy is renewed after this
 DISCUSSIONS_EVERY = 6 * HOUR
 MIN_DISCUSSION_COMMENTS = 30
 NEAR_MISSES = 15  # posts just under the list that more sources could lift onto it
-DISCUSSION_FIELDS = ("id", "sub", "title", "path", "comments_n", "comments", "link", "domain", "when", "age", "image", "video",
-                     "thumb", "extra")
+DISCUSSION_FIELDS = ("id", "sub", "title", "path", "comments_n", "comments", "link", "domain", "when", "age", "image", "video", "gif",
+                     "light", "thumb", "extra")
 
 
 class Refresher:

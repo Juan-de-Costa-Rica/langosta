@@ -57,7 +57,7 @@ function commentView(comment, bestId) {
   const element = el("div", { class: classes.filter(Boolean).join(" "), id: "c-" + comment.id, "data-score": comment.score_n,
     style: comment.subColor ? `--sc:${comment.subColor}` : null },
   el("div", { class: "gut" },
-    el("button", { class: "pill", title: "Fold or open", "aria-label": `${comment.score || "No"} points, fold or open`, onclick: toggleFold }, comment.score || "•"),
+    el("button", { class: /\d/.test(comment.score) ? "pill" : "pill unscored", title: "Fold or open", "aria-label": `${comment.score || "No"} points, fold or open`, onclick: toggleFold }, comment.score || "•"),
     el("button", { class: "rail", title: "Fold this branch", tabindex: "-1", "aria-hidden": "true", onclick: toggleFold })),
   el("div", { class: "cm-main" },
     commentHead(comment, bestId, buried, (e) => { if (!e.target.closest("a, button")) toggleFold(); }),
@@ -158,8 +158,8 @@ export const newView = () => ({ sort: "top", query: "", answers: new Map() });
 
 // The section with its tools. `mixed` comments join several subs' threads, each answer
 // with "mix" (its place in its own thread) and "si" (which thread). `view` ({sort, query, answers}) outlives
-// the section, so the next one looks the same.
-export function commentSection(thread, { mixed = false, view = newView() } = {}) {
+// the section, so the next one looks the same. `color` is that of the line beside an answer that brings none of its own.
+export function commentSection(thread, { mixed = false, view = newView(), color = topicOf(data.post.sub).color } = {}) {
   const roots = tree(thread.comments);
   const best = topAnswer(thread.comments);
   const list = el("div", { class: "cm-list" });
@@ -197,7 +197,7 @@ export function commentSection(thread, { mixed = false, view = newView() } = {})
     const isAnyOpen = answers.some((answer) => !answer.classList.contains("kids-folded"));
     answers.forEach((answer) => answer.classList.toggle("kids-folded", isAnyOpen));
   };
-  const section = el("section", { class: "cms" },
+  const section = el("section", { class: "cms", style: `--sc:${color}` },
     el("div", { class: "cm-tools" },
       el("h2", {}, `${total.toLocaleString()} ${total === 1 ? "comment" : "comments"}`, kept < total ? el("small", { class: "muted" }, ` · showing ${kept.toLocaleString()}`) : ""),
       el("div", { class: "seg" }, ...sorts),

@@ -10,7 +10,7 @@ const find = (word) => { box.value = word; box.dispatchEvent(new Event("input"))
 const said = [];
 const expect = (what, right) => { if (!right) said.push(what); };
 
-expect("subs are not last", document.querySelector("main").lastElementChild.id === "topics-and-subs");
+expect("subs are not last", document.querySelector("main > section:last-of-type").id === "topics-and-subs");
 expect("a topic starts open", open().length === 0);
 const fold = document.querySelector(".topic-name");
 fold.click();

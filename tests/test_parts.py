@@ -1,6 +1,7 @@
 """The parts that need no server: parsing, ranking, stories, settings, storage."""
 import contextlib
 import functools
+import io
 import json
 import socket
 import tempfile
@@ -10,11 +11,11 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from langosta import parse, posts, ranking, reader_view, redlib, speech, stories, web_client
+from langosta import parse, posts, ranking, reader_view, redlib, speech, stills, stories, web_client
 from langosta.settings import STARTER, Settings, SettingsError, Topic
 from langosta.store import Habits, Store
 
-from .fake_redlib import Comment, Post, listing_page, post_page
+from .fake_redlib import GIF, GIF_STILL, Comment, Post, listing_page, post_page
 
 NOW = posts.parse_time("Nov 12 2026, 14:00:00 UTC")
 
@@ -44,6 +45,20 @@ class Parsing(unittest.TestCase):
         self.assertEqual([c["op"] for c in page["comments"]], [False, False, False, True])
         with self.assertRaises(ValueError):
             parse.thread("<title>Error</title>")
+
+    def test_the_first_picture_of_a_gif(self):
+        whole = io.BytesIO(GIF)
+        self.assertEqual(stills.first_picture(whole.read), GIF_STILL + b"\x3b")
+        self.assertLess(whole.tell(), len(GIF) / 2)
+        for broken in (b"", b"GIF89a", GIF_STILL[:-3], b"RIFF" + bytes(40), GIF_STILL[:19] + b"\x3b"):
+            with self.assertRaises(ValueError):
+                stills.first_picture(io.BytesIO(broken).read)
+
+    def test_the_light_video_of_a_gif(self):
+        found = [Post("gif1", "pics", "Dance", image="/img/dance.gif"), Post("vid1", "space", "Moon", video="/vid/x/480.mp4"), Post("pic1", "pics", "Boat", image="/img/boat.jpeg")]
+        self.assertEqual(parse.light_gifs(listing_page(found, compact=False)), {
+            "gif1": {"video": "/preview/pre/dance.gif?format=mp4&s=x", "poster": "/preview/pre/dance.gif?format=png8&s=y", "width": 640, "height": 360}})
+        self.assertEqual([post["gif"] for post in parse.listing(listing_page(found))], [True, False, False])
 
     def test_a_gif_in_a_comment_shows(self):
         said = parse.clean('<a href="/giphy/Ab1/gif"><video class="giphy-embed" src="/giphy/Ab1/mp4" autoplay></video></a>')

@@ -16,14 +16,14 @@ from collections import Counter
 from pathlib import Path
 from unittest import mock
 
-from langosta import articles, reddit_session, redlib, web_client
+from langosta import articles, pages, posts, reddit_session, redlib, web_client
 from langosta.app import App
 from langosta.config import Config
 from langosta.server import make_server
 from langosta.settings import Settings
 from langosta.store import Store
 
-from .fake_redlib import VIDEO, FakeRedlib, Post
+from .fake_redlib import GIF_STILL, VIDEO, FakeRedlib, Post
 
 PROSE = "<p>" + "Plain words about the harbor and its new bridge. " * 12 + "</p>"
 ARTICLE = f"<title>The bridge</title><article>{PROSE * 4}</article>"
@@ -335,6 +335,36 @@ class AnyPost(AppTest):
             self.page(f"/posts/{pid}")
         self.assertEqual((self.app.feed.current().free_places, set(quiet) & self.rows().keys()), (before, set()))
 
+    def test_a_removed_post_keeps_what_the_list_knows(self):
+        post = next(post for post in self.fake.posts if post.id == "bridge1")
+        title, link = post.title, post.link
+        post.sub, post.title, post.link = "", "[ Removed by moderator ]", ""
+        self.app.library._recent.clear()
+        shown = self.page("/posts/bridge1")["post"]
+        self.assertEqual([shown[name] for name in ("sub", "title", "link", "kind", "flair")], ["news", title, link, "article", "Removed by moderator"])
+        self.fake.posts.append(Post("gone1", "news", "[ Removed by moderator ]", hours=90))
+        self.assertEqual(self.page("/posts/gone1")["post"]["title"], "[ Removed by moderator ]")
+
+    def test_a_gif_plays_from_its_light_video(self):
+        self.fake.posts.append(Post("gif1", "space", "Dance", 5000, image="/img/dance.gif"))
+        self.fake.asked.clear()
+        self.app.refresher.refresh()
+        looks = [path for path in self.fake.asked if path.startswith(("/r/", "/search"))]
+        self.assertEqual(len(looks) - len(set(looks)), 1)  # only the page that holds the GIF is read twice
+        self.assertTrue(self.rows()["gif1"]["gif"])
+        post = self.page("/posts/gif1")["post"]
+        self.assertEqual((post["kind"], post["video"], post["image"], post["gif"]), ("video", "/preview/pre/dance.gif?format=mp4&s=x", "/img/dance.gif", True))
+        self.fake.posts.append(Post("gif2", "nowhere", "Dance", image="/img/dance.gif"))
+        post = self.page("/posts/gif2")["post"]
+        self.assertEqual((post["kind"], post["video"], post["gif"]), ("image", "", True))
+
+    def test_the_still_of_a_gif(self):
+        status, headers, body = self.call("/still/img/dance.gif")
+        self.assertEqual((status, headers["Content-Type"], body), (200, "image/gif", GIF_STILL + b"\x3b"))
+        status, headers, _ = self.call("/still/preview/pre/a.png?width=9&s=x")
+        self.assertEqual((status, headers["Location"]), (302, "/preview/pre/a.png?width=9&s=x"))
+        self.assertEqual([self.call(path)[0] for path in ("/still/img/gone.gif", "/still/settings", "/still//evil.example/a.gif")], [404, 404, 404])
+
     def test_reddit_links(self):
         for path in ("/r/linux/comments/text1/x/", "/r/linux/comments/text1/x/k9z8/?context=3", "/comments/text1", "/t/text1"):
             status, headers, _ = self.call(path)
@@ -379,6 +409,16 @@ class AnyPost(AppTest):
         self.assertEqual(self.rows()["text2"]["how"], "")
         self.assertEqual(self.call("/posts/text1/article.json")[0], 404)
         self.assertEqual(self.call("/posts/text1/speech.json")[0], 404)
+
+    def test_the_page_names_every_module(self):
+        named = set(re.findall(r'rel="modulepreload" href="/assets/\w+/js/([\w-]+)\.js"', self.call("/")[2].decode()))
+        found, waiting = set(), ["main"]
+        while waiting:
+            source = (pages.STATIC / f"js/{waiting.pop()}.js").read_text()
+            new = set(re.findall(r'^(?:import|export)\b[^;]*?"\./([\w-]+)\.js"', source, re.M)) - found
+            found |= new
+            waiting += new
+        self.assertEqual(named, found)
 
     def test_media_pass_through_with_ranges(self):
         status, headers, body = self.call("/packaged/moon/muxed-medium.mp4", headers={"Range": "bytes=100-199"})
@@ -446,6 +486,23 @@ class Articles(AppTest):
         self.web[self.url] = '<title>Bridge</title><meta property="og:image" content="/bridge.jpg"><p>Subscribe.</p>'
         article = self.app.articles._read(self.url)
         self.assertEqual((article["error"][:16], article["image"]), ("no readable text", "https://example.com/bridge.jpg"))
+
+    def test_links_to_a_video_file(self):
+        found = {
+            "https://i.imgur.com/U1pWRTb.gifv": "https://i.imgur.com/U1pWRTb.mp4",
+            "https://imgur.com/U1pWRTb.mp4?1": "https://i.imgur.com/U1pWRTb.mp4",
+            "https://i.imgur.com/wzmLu0o.jpeg": "",
+            "https://commons.wikimedia.org/wiki/File:Example.webm": "",
+            "https://example.com/story?file=clip.mp4": ""}
+        for link, file in found.items():
+            self.assertEqual(articles.video_file(link), file)
+            self.assertEqual(posts.is_media({"link": link}), bool(file), link)
+
+    def test_the_list_plays_what_the_post_plays(self):
+        for link in ("https://streamable.com/qa13lp", "https://youtu.be/h77baf0FXPA", "https://www.twitch.tv/some_one/clip/SoftSamosa-cSsP_nY0", "https://clips.twitch.tv/SoftSamosa"):
+            self.assertTrue(posts.is_media({"link": link}), link)
+        for link in ("https://www.twitch.tv/some_one", "https://clips.twitch.tv/embed?clip=x", "https://example.com/harbor"):
+            self.assertFalse(posts.is_media({"link": link}), link)
 
     def test_streamable(self):
         self.web[articles.STREAMABLE + "qa13lp"] = '{"files": {"mp4": {"url": "//cdn.example/v.mp4"}}}'

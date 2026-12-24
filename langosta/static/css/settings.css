@@ -54,6 +54,7 @@
 
 /* Tiles, each a tiny page. The picked one has a red frame and a check. */
 .top-picker { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.theme-picker { margin-bottom: var(--sp-4); }
 .tp-tile { position: relative; display: flex; flex-direction: column; gap: 3px; text-align: left; font: inherit; color: var(--ink); cursor: pointer; background: var(--card); border: 1px solid var(--hair); border-radius: var(--r-box); padding: 8px 8px 11px; transition: border-color .18s, box-shadow .18s; }
 .tp-tile:hover { border-color: color-mix(in srgb, var(--ink) 40%, var(--bg)); }
 .tp-tile b { font-size: var(--fs-ui); font-weight: 650; padding-inline: 3px; }
@@ -154,6 +155,11 @@
 .sub-switch.is-off { background: color-mix(in srgb, var(--ink) 30%, var(--bg)); }
 .set-ctl > .sub-switch { margin: 6px 0; }
 .sub-switch.is-off::after { left: 3px; }
+
+/* The last line: version, maker, contact */
+.imprint { margin: var(--sp-6) 0 0; padding-top: var(--sp-4); border-top: 1px solid var(--hair); text-align: center; font-size: var(--fs-meta); line-height: 1.8; color: var(--muted); }
+.imprint span { white-space: nowrap; }
+.imprint a { color: var(--accent); }
 
 /* Hidden words and the backup buttons */
 .words, .backup { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }

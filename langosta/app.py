@@ -4,7 +4,7 @@ import threading
 import time
 from datetime import datetime, timezone
 
-from . import ranking, speech
+from . import __version__, ranking, speech
 from .articles import Articles
 from .feed import HABITS_DAYS, MORE_POSTS, TOP_PLACES, Feed, learned_habits
 from .library import Library
@@ -16,7 +16,7 @@ from .settings import CHOICES, NOT_SUBS, SUB_NAME, Settings, SettingsError
 from .store import DAY, Store
 from .stories import source_row
 
-MEDIA = ("image", "gallery", "video", "hls", "poster", "width", "height")
+MEDIA = ("image", "gallery", "video", "gif", "hls", "poster", "width", "height")
 
 
 def iso(seconds):
@@ -93,7 +93,7 @@ class App:
         feed_list = self.feed.current()
         mix = self.store.settings().mix
         others = self._story_rows(post)
-        facts = {"id": pid, "comments_total": post["comments_n"], "thumb": post.get("thumb", ""), "domain": post.get("domain", "")}
+        facts = {"id": pid, "sub": thread["post"]["sub"] or post["sub"], "comments_total": post["comments_n"], "thumb": post.get("thumb", ""), "domain": post.get("domain", "")}
         return dict(
             self.shared_data(),
             post={**thread["post"], **facts},
@@ -169,7 +169,7 @@ class App:
                   "cap": sum(slots.values()) + tops + settings.popular, "extra_min": MIN_DISCUSSION_COMMENTS}
         choices = {name: getattr(settings, name) for name in CHOICES}
         feed_list = self.feed.current()
-        return dict(self.shared_data(ranking.topic_order(settings, learned)), subs=subs, places={**places, **choices}, sizes=feed_list.sizes if feed_list else {})
+        return dict(self.shared_data(ranking.topic_order(settings, learned)), subs=subs, places={**places, **choices}, sizes=feed_list.sizes if feed_list else {}, version=__version__)
 
     def edit_settings(self, data):
         """Change some settings; returns the counts that follow from them."""
