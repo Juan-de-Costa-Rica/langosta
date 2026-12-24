@@ -84,6 +84,17 @@ def marked_comments(app, fake):
     app.library._recent.clear()
 
 
+def many_answers(app, fake):
+    next(post for post in fake.posts if post.id == "text2").comments = [Comment(f"<p>{f'Answer {n}. ' * 60}</p>", 100 - n) for n in range(12)]
+    app.library._recent.clear()
+
+
+def bot_with_reply(app, fake):
+    post = next(post for post in fake.posts if post.id == "bridge1")
+    post.comments = [Comment("<p>Be kind.</p>", 1, "AutoModerator", [Comment("<p>A reply to the robot.</p>", 5)]), *post.comments]
+    app.library._recent.clear()
+
+
 def empty_pool(app, fake):
     app.store._write("DELETE FROM pool", changes_list=True)
 
@@ -144,6 +155,12 @@ PAGES = [
 ]
 PROBED = [
     Check("story subs", "/posts/bridge1", "story-subs", prepare=link_bridge2_to("https://unreachable.example/bridge")),
+    Check("fold replies", "/posts/bridge1", "fold-replies"),
+    Check("find in comments", "/posts/bridge1", "find-comments", prepare=bot_with_reply),
+    Check("not the same news", "/posts/bridge1", "not-same-news", prepare=link_bridge2_to("https://unreachable.example/bridge")),
+    Check("next answer", "/posts/text2", "next-answer", prepare=many_answers),
+    Check("back closes", "/posts/picture1", "back-closes", size="390,844"),
+    Check("open media", "/", "open-media"),
     Check("same page twice", "/posts/bridge1", "same-page", prepare=link_bridge2_to("https://example.com/harbor-bridge?utm_source=x"), size="800,600"),
     Check("names on the list", "/", "names"),
     Check("names on a post", "/posts/bridge1", "names"),
@@ -151,7 +168,9 @@ PROBED = [
     Check("settings topics", "/settings", "settings-topics"),
     Check("settings numbers", "/settings", "settings-numbers"),
     Check("settings rename", "/settings", "settings-rename"),
+    Check("settings order", "/settings", "settings-order"),
     Check("settings in place", "/settings", "settings-in-place"),
+    Check("list in step", "/", "list-in-step"),
     Check("first posts", "/", "first-posts", prepare=empty_pool),
     Check("top story on a phone", "/", "lead-row", prepare=lead_clip, size="390,844"),
     Check("two layouts", "/posts/bridge1", "layouts"),

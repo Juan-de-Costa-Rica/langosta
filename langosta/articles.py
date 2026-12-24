@@ -16,7 +16,7 @@ from datetime import datetime
 
 from .log import log
 from .parse import text
-from .reader_view import MAX_PARAGRAPHS, extract, view
+from .reader_view import MAX_PARAGRAPHS, extract, picture_of, view
 from .web_client import PrivateAddress, SiteRefused, get_public, public_opener, read_text, request, time_limit
 
 HOUR = 3600
@@ -41,7 +41,7 @@ class Articles:
         self.clock = clock
 
     def get(self, url):
-        """The reader view of `url`, or {"error": why there is none}."""
+        """The reader view of `url`, or {"error": why there is none}, at times with its "image" all the same."""
         known = self.known(url)
         if known is not None:
             return known
@@ -67,10 +67,11 @@ class Articles:
         if any(host == known or host.endswith("." + known) for known in NOT_ARTICLES):
             return {"error": "not an article"}
         try:
-            article = extract(get_public(url)[0], url)
+            page = get_public(url)[0]
+            article = extract(page, url)
             if article:
                 return article
-            failure = {"error": "no readable text (a paywall, or a page built by scripts)"}
+            failure = {"error": "no readable text (a paywall, or a page built by scripts)", "image": picture_of(page, url)}
         except SiteRefused as error:
             robot_check = "Just a moment" in error.page or "cf-" in error.page
             failure = {"error": "the site shows a robot check" if robot_check else f"the site refused ({error.code})"}
@@ -82,7 +83,10 @@ class Articles:
             failure = {"error": "your network may block this site" if blocked else "the site did not answer", "network": True}
         except Exception as error:
             failure = {"error": f"the page could not be read ({error.__class__.__name__})"}
-        return self._copy(url) or failure
+        copy = self._copy(url)
+        if copy and failure.get("image") and not copy.get("image"):
+            copy["image"] = failure["image"]
+        return copy or failure
 
     def _copy(self, url):
         archived = wayback_copy(url)

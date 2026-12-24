@@ -14,13 +14,15 @@ few from Reddit's Popular page (set that to zero if you don't want them). You re
 It runs on your own machine. No account, no ads, no tracking.
 
 - **The list ends.** Each topic gets a few spots, and a post has to do better than what its sub usually gets. So a small
-  sub can beat a huge one, and if nothing good happened today a spot just stays empty.
+  sub can beat a huge one, and if nothing good happened today a spot just stays empty. Read it all and still want
+  something? One button brings three more.
 - **One story, every sub's comments.** When five subs are talking about the same thing, you get one page with the
   comments from all of them, each sub in its own color. Turn subs on and off, switch between the articles they linked to,
   and pick if it looks in your subs only, or anywhere on Reddit that posted the same link.
 - **Article and comments side by side.** No more jumping between tabs. You can stack them if you like that better.
 - **It can read articles out loud**, in English and Spanish, if you add the voice. That runs on your machine too.
-- **You pick everything.** Topics, subs, words you never want to see, how picky it is.
+- **You pick everything.** Topics, subs, words you never want to see, how picky it is, and what happens to a post after
+  you read it.
 
 <picture>
   <source srcset="https://langosta.online/shots/post-dark.png" media="(prefers-color-scheme: dark)">
@@ -52,7 +54,7 @@ centers and a VPS probably won't work.
        docker compose up -d
 
 2. Open <http://localhost:8080>. Give it about a minute to make the first list.
-3. It starts with some subs to get you going. Go to Settings and put in your own.
+3. It starts with some subs to get you going. Go to Settings (the cog at the top right) and put in your own.
 
 On Linux, if Docker says "permission denied", put `sudo` in front of the `docker` commands.
 
@@ -95,6 +97,18 @@ Run these in the `langosta` folder:
 | Start it again, or use a changed `.env` | `docker compose up -d` |
 | See what it is doing | `docker compose logs -f` |
 | Remove it and all its data | `docker compose down --volumes --rmi all`, then delete the folder |
+
+### Keys
+
+On a post, if you like the keyboard:
+
+| Key | What it does |
+|---|---|
+| `n` and `p` | Next and previous answer |
+| `x` | Fold this answer and go to the next one |
+| `s` | Side by side, or stacked |
+| `[` and `]` | More room for the article, or for the comments |
+| `l` | Read the article out loud, if you added the voice |
 
 ### Behind a reverse proxy
 

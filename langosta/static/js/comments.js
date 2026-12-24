@@ -7,17 +7,19 @@ import { markOf } from "./comment-marks.js";
 /** Comments at or below this score stay readable but quiet. */
 const BURIED_SCORE = -10;
 
-/** The comments on Reddit, or the ones kept when that is unknown. */
+const SORTS = [["top", "Top"], ["order", "In order"]];
+
+/** The comments on Reddit. Its own count leaves some out and may be older than the ones we have. */
 export function totalOf(thread) {
-  return thread.post.comments_total || thread.comments.length;
+  return Math.max(thread.post.comments_total || 0, thread.comments.length);
 }
 
-/** The flat depth-tagged list as top-level comments, each with `kids`. */
+/** The flat depth-tagged list as top-level comments, each with `kids` and the `words` that finding looks at. */
 function tree(list) {
   const roots = [];
   const stack = [];
   for (const comment of list) {
-    const node = { ...comment, kids: [] };
+    const node = { ...comment, kids: [], words: `${comment.author} ${plainText(comment.body)}`.toLowerCase() };
     while (stack.length && stack[stack.length - 1].depth >= comment.depth) stack.pop();
     (stack.length ? stack[stack.length - 1].kids : roots).push(node);
     stack.push(node);
@@ -37,14 +39,12 @@ function isShort(comment) {
   return comment.depth > 0 && !comment.op && !comment.kids.length && !/<img/.test(comment.body) && short && comment.score_n < 25 && !markIn(comment);
 }
 
-/** Whether the comment, its author or a reply under it holds `query`. */
-function mentions(comment, query) {
-  return `${comment.author} ${plainText(comment.body)}`.toLowerCase().includes(query) || comment.kids.some((kid) => mentions(kid, query));
-}
-
+/** The element of a comment, also kept as its `view`. */
 function commentView(comment, bestId) {
   if (comment.bot) {
-    return el("details", { class: "cm bot" }, el("summary", {}, `🤖 ${comment.author} notice`), richText("md", comment.body));
+    comment.view = el("details", { class: "cm bot" }, el("summary", {}, `🤖 ${comment.author} notice`), richText("md", comment.body),
+      ...comment.kids.map((kid) => commentView(kid, bestId)));
+    return comment.view;
   }
   const body = richText("md cm-body", comment.body);
   const long = comment.body.length > 1100;
@@ -55,13 +55,15 @@ function commentView(comment, bestId) {
   const element = el("div", { class: classes.filter(Boolean).join(" "), id: "c-" + comment.id, "data-score": comment.score_n,
     style: comment.subColor ? `--sc:${comment.subColor}` : null },
   el("div", { class: "gut" },
-    el("button", { class: "pill", title: "Fold", "aria-label": `${comment.score || "No"} points, fold or open`, onclick: toggleFold }, comment.score || "•"),
+    el("button", { class: "pill", title: "Fold or open", "aria-label": `${comment.score || "No"} points, fold or open`, onclick: toggleFold }, comment.score || "•"),
     el("button", { class: "rail", title: "Fold this branch", tabindex: "-1", "aria-hidden": "true", onclick: toggleFold })),
   el("div", { class: "cm-main" },
     commentHead(comment, bestId, buried, (e) => { if (!e.target.closest("a, button")) toggleFold(); }),
     body,
-    long ? el("button", { class: "more", onclick: (e) => { body.classList.remove("clamp"); e.target.remove(); } }, "Read more ▾") : "",
-    comment.kids.length ? replies(comment, bestId) : ""));
+    long ? el("button", { class: "more", onclick: (e) => { body.classList.remove("clamp"); e.target.remove(); element.classList.add("whole"); } }, "Read more ▾") : "",
+    comment.kids.length ? replies(comment, bestId) : "",
+    comment.kids.length && comment.depth === 0 ? repliesLine(comment, () => element.classList.remove("kids-folded")) : ""));
+  comment.view = element;
   return element;
 }
 
@@ -69,7 +71,7 @@ function commentView(comment, bestId) {
 function commentHead(comment, bestId, buried, onclick) {
   const hidden = sizeOf(comment) - 1;
   const subTopic = () => ({ color: comment.subColor || topicOf(comment.sub).color });
-  return el("div", { class: "cm-head", onclick, title: "Click to fold" },
+  return el("div", { class: "cm-head", onclick },
     // A story's mixed list: each answer names its sub.
     comment.sub && comment.depth === 0 ? chip(comment, subTopic()) : "",
     el("b", {}, comment.author || "[deleted]"),
@@ -80,7 +82,13 @@ function commentHead(comment, bestId, buried, onclick) {
     comment.flair ? el("span", { class: "cm-flair" }, comment.flair) : "",
     el("span", { class: "muted" }, comment.age),
     el("span", { class: "snippet" }, plainText(comment.body).slice(0, 160) || "[picture]"),
-    el("span", { class: "folded-n muted" }, hidden ? `${hidden} hidden` : ""));
+    el("span", { class: "folded-n muted dotted" }, hidden ? `${hidden} hidden` : ""));
+}
+
+/** What stands for the replies after "Fold replies"; a click opens those of this comment. */
+function repliesLine(comment, onclick) {
+  const count = sizeOf(comment) - 1;
+  return el("button", { class: "kids-line dotted", onclick }, `${count} ${count > 1 ? "replies" : "reply"}`);
 }
 
 function replies(comment, bestId) {
@@ -98,36 +106,102 @@ function topAnswer(comments) {
   return comments.filter((comment) => !comment.bot && comment.depth === 0).sort((a, b) => b.score_n - a.score_n)[0];
 }
 
+const moreButton = (view) => view.querySelector(":scope > .cm-main > .more");
+const shortReplies = (view) => view.querySelector(":scope > .cm-main > .cm-kids > .shorts");
+
+/** `fresh` shows the answer that `old` showed: what the reader folded or opened in it stays so. */
+function keepState(old, fresh) {
+  for (const before of [old, ...old.querySelectorAll(".cm[id]")]) {
+    const now = before.id === fresh.id ? fresh : fresh.querySelector("#" + CSS.escape(before.id));
+    if (!now) continue;
+    for (const state of ["folded", "kids-folded"]) now.classList.toggle(state, before.classList.contains(state));
+    if (before.classList.contains("whole")) moreButton(now)?.click();
+    if (shortReplies(before)?.open && shortReplies(now)) shortReplies(now).open = true;
+  }
+}
+
+/** Whether the comment or a reply under it holds `query`; if so, what hides that opens: folds, short replies and "Read more". */
+function openAround(comment, query) {
+  const { view } = comment;
+  const found = comment.kids.filter((kid) => openAround(kid, query));
+  const isHit = comment.words.includes(query);
+  if (!isHit && !found.length) return false;
+  if (comment.bot) view.open = true;
+  view.classList.remove("folded");
+  if (found.length) view.classList.remove("kids-folded");
+  if (found.some(isShort) && shortReplies(view)) shortReplies(view).open = true;
+  if (isHit) moreButton(view)?.click();
+  return true;
+}
+
+/** Color each `query` in `list`, in browsers that can. */
+function highlight(list, query) {
+  if (!window.CSS?.highlights) return;
+  const found = [];
+  const wanted = new RegExp(query.replace(/[\\^$.*+?()[\]{}|/]/g, "\\$&").replace(/\s+/g, "\\s+"), "gi");
+  const texts = document.createTreeWalker(list, NodeFilter.SHOW_TEXT);
+  while (query && texts.nextNode()) {
+    for (const { 0: words, index } of texts.currentNode.data.matchAll(wanted)) {
+      const range = new Range();
+      range.setStart(texts.currentNode, index);
+      range.setEnd(texts.currentNode, index + words.length);
+      found.push(range);
+    }
+  }
+  CSS.highlights.set("found", new Highlight(...found));
+}
+
+/** How the reader looks at the comments; `answers` are the drawn ones by id, those out of sight too. */
+export const newView = () => ({ sort: "top", query: "", answers: new Map() });
+
 // The section with its tools. `mixed` comments join several subs' threads, each answer
-// with "mix" (its place in its own thread) and "si" (which thread).
-export function commentSection(thread, { mixed = false } = {}) {
+// with "mix" (its place in its own thread) and "si" (which thread). `view` ({sort, query, answers}) outlives
+// the section, so the next one looks the same.
+export function commentSection(thread, { mixed = false, view = newView() } = {}) {
   const roots = tree(thread.comments);
   const best = topAnswer(thread.comments);
   const list = el("div", { class: "cm-list" });
-  let sort = "top";
-  let query = "";
+  for (const comment of roots) {
+    const fresh = commentView(comment, best && best.id);
+    const old = view.answers.get(fresh.id);
+    if (old) keepState(old, fresh);
+    if (fresh.id) view.answers.set(fresh.id, fresh);
+  }
   // A big sub's scores dwarf a small one's, so mixed subs take turns.
   const byTop = (a, b) => (b.bot ? -1 : 0) - (a.bot ? -1 : 0) || (mixed ? a.mix - b.mix || a.si - b.si : b.score_n - a.score_n);
   const draw = () => {
     let shown = [...roots];
-    if (sort === "top") shown.sort(byTop);
-    if (query) shown = shown.filter((comment) => mentions(comment, query));
-    list.replaceChildren(...shown.map((comment) => commentView(comment, best && best.id)));
+    const query = view.query.trim().toLowerCase();
+    if (view.sort === "top") shown.sort(byTop);
+    if (query) shown = shown.filter((comment) => openAround(comment, query));
+    list.replaceChildren(...shown.length || !query ? shown.map((comment) => comment.view) : [el("p", { class: "muted" }, "No comment says that.")]);
+    highlight(list, query);
   };
   const button = (label, onclick) => el("button", { class: "tool", onclick }, label);
-  const sortBy = (name) => (e) => {
-    sort = name;
-    section.querySelectorAll(".seg .tool").forEach((other) => other.classList.toggle("on", other === e.target));
+  const sorts = SORTS.map(([, label], i) => button(label, () => sortBy(SORTS[i][0])));
+  const sortBy = (name) => {
+    view.sort = name;
+    sorts.forEach((one, i) => {
+      one.classList.toggle("on", SORTS[i][0] === name);
+      one.setAttribute("aria-pressed", SORTS[i][0] === name);
+    });
     draw();
+  };
+  const kept = thread.comments.length;
+  const total = totalOf(thread);
+  /** Fold the replies of every comment, or open them all when none is left to fold. */
+  const foldReplies = () => {
+    const answers = [...list.querySelectorAll(".cm.d0:has(> .cm-main > .cm-kids)")];
+    const isAnyOpen = answers.some((answer) => !answer.classList.contains("kids-folded"));
+    answers.forEach((answer) => answer.classList.toggle("kids-folded", isAnyOpen));
   };
   const section = el("section", { class: "cms" },
     el("div", { class: "cm-tools" },
-      el("h2", {}, `${totalOf(thread).toLocaleString()} comments`, el("small", { class: "muted" }, ` · showing ${thread.comments.length}`)),
-      el("div", { class: "seg" }, button("Top", sortBy("top")), button("In order", sortBy("order"))),
-      button("Fold replies", () => list.querySelectorAll(".cm.d0").forEach((x) => x.classList.toggle("kids-folded"))),
-      el("input", { type: "search", placeholder: "Find in comments…", "aria-label": "Find in comments", oninput: (e) => { query = e.target.value.toLowerCase(); draw(); } })),
+      el("h2", {}, `${total.toLocaleString()} ${total === 1 ? "comment" : "comments"}`, kept < total ? el("small", { class: "muted" }, ` · showing ${kept.toLocaleString()}`) : ""),
+      el("div", { class: "seg" }, ...sorts),
+      button("Fold replies", foldReplies),
+      el("input", { type: "search", placeholder: "Find in comments…", "aria-label": "Find in comments", value: view.query, oninput: (e) => { view.query = e.target.value; draw(); } })),
     list);
-  section.querySelector(".seg .tool").classList.add("on");
-  draw();
+  sortBy(view.sort);
   return section;
 }

@@ -15,29 +15,36 @@ export function postCard(thread, { media = true, story, row } = {}) {
     e.preventDefault();
     const comments = document.querySelector(".cms");
     if (comments) comments.scrollIntoView({ behavior: "smooth", block: "start" });
-  } }, "Comments ↓");
+  } }, `${(story ? story.comments : totalOf(thread)).toLocaleString()} comments ↓`);
   const kids = [
-    el("div", { class: "pp-meta" }, ...(story ? storyFacts(post, story, row) : postFacts(thread, topic)), toComments),
+    el("div", { class: "pp-meta" }, ...(story ? storyFacts(post, story, row) : postFacts(post, topic)), toComments),
     el("h1", { class: "pp-title" + (post.title.length > 90 ? " long" : "") }, post.title),
     row || "",
   ];
   if (media) kids.push(cardMedia(post));
   if (post.body) kids.push(...cardText(post.body));
+  if (post.kind === "text" && post.link) kids.push(linkedPost(post.link));
   // The stripe takes the topic's color, or a story's first sub color to match its chip.
   const stripe = story ? story.subs[0].color : topic.color;
   return el("header", { class: "pp", style: `--c:${stripe}` }, ...kids);
 }
 
-function postFacts(thread, topic) {
-  const post = thread.post;
+function postFacts(post, topic) {
   return [chip(post, topic), post.flair ? el("span", { class: "pp-flair" }, post.flair) : "",
-    el("span", {}, `u/${post.author} · ${post.age} · ▲ ${post.score} · ${totalOf(thread).toLocaleString()} comments`)];
+    el("span", { class: "pp-facts" }, `u/${post.author} · ${post.age} · ▲ ${post.score}`)];
 }
 
 /** A story is from all its subs, so no single author or score. With a row of sources, the comments' buttons name the subs. */
 function storyFacts(post, story, row) {
   return [...(row ? [] : story.subs.map((sub) => chip(sub, { color: sub.color }))),
-    el("span", {}, `${post.age} · ${story.threads} posts · ${story.comments.toLocaleString()} comments`)];
+    el("span", { class: "pp-facts" }, `${post.age} · ${story.threads} posts`)];
+}
+
+/** What a post about another post on Reddit links to. Our own server opens Reddit's addresses. */
+function linkedPost(link) {
+  const path = link.replace(/^https?:\/\/(\w+\.)?reddit\.com(?=\/)/, "");
+  const sub = (path.match(/^\/(r\/\w+)\/comments\//) || [])[1];
+  return el("p", { class: "pp-linked" }, el("a", { href: path }, `${sub ? `The post in ${sub}` : "What it links to"} →`));
 }
 
 function cardMedia(post) {

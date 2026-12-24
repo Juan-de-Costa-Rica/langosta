@@ -53,12 +53,16 @@ async function loadArticle(page, own, paneHead) {
     showArticle(page, own, paneHead, article);
   } catch (error) {
     // No reader view: fold the split away and show the source card in the column.
-    split.state.hasSource = false;
+    // Another source of the story may be on screen by now, and stays.
+    const isShown = !page.source.firstChild.hidden;
     own.present = false;
     own.inline.remove();
+    own.inline = null;
     const card = failCard(post, String(error.message || ""));
     own.card.replaceWith(card);
     own.card = card;
+    if (!isShown) return;
+    split.state.hasSource = false;
     split.setOpen(false);
   }
 }

@@ -7,11 +7,12 @@ from dataclasses import dataclass
 BARS = {"loose": 5, "normal": 10, "strict": 15}  # the rank a post needs to take a free place
 MIXES = ("post", "mine", "all")  # whose posts about the same news join a post's page
 TOPS = ("both", "big", "off")  # what leads the list
+READ_STYLES = ("same", "gray", "thin", "sink")  # what a post does once it is read
 COLORS = ("#2563eb", "#d97706", "#7c3aed", "#e11d48", "#16a34a", "#0d9488", "#db2777", "#0891b2", "#65a30d", "#9333ea",
           "#ca8a04", "#475569")
 MAX_TOPICS = 12
 MAX_HIDDEN_WORDS = 100
-CHOICES = ("per_sub", "popular", "bar", "mix", "top", "refill", "adult", "hidden_words")
+CHOICES = ("per_sub", "popular", "bar", "mix", "top", "read_style", "own_order", "adult", "hidden_words")
 SUB_NAME = re.compile(r"[A-Za-z0-9_]{2,21}")
 NOT_SUBS = ("all", "popular", "home")  # Reddit's own mixes, whose posts belong to other subs
 
@@ -38,7 +39,8 @@ class Settings:
     bar: str = "normal"
     mix: str = "all"
     top: str = "both"
-    refill: bool = False  # True: a read post gives its place away at once, so the list never ends
+    read_style: str = "thin"
+    own_order: bool = False  # True: the topics stay in the reader's order; else the most opened come first
     adult: bool = False
     hidden_words: tuple = ()
 
@@ -46,6 +48,8 @@ class Settings:
     def from_dict(cls, data):
         topics = tuple(Topic(t["key"], t["name"], t["color"], tuple(t["subs"]), t.get("slots")) for t in data["topics"])
         choices = {name: data[name] for name in CHOICES if name in data}
+        if choices.get("read_style") not in READ_STYLES:
+            choices.pop("read_style", None)
         choices["hidden_words"] = tuple(choices.get("hidden_words", ()))
         return cls(topics=topics, off=frozenset(data.get("off", ())), **choices)
 
@@ -108,7 +112,14 @@ class Settings:
         return dataclasses.replace(self, off=self.off | name if off else self.off - name)
 
     def edited(self, data):
-        """These settings with the changes in `data`; what it does not name stays. Raises SettingsError."""
+        """These settings with the changes in `data`; what it does not name stays. Raises SettingsError.
+
+        "topics" replaces them all, and "was" holds the keys of those it knew. "slots" ({key: places})
+        and "order" (keys) change what they name.
+        """
+        known = {t.key for t in self.topics}
+        if set(data.get("was") or known) != known:
+            raise SettingsError("Your topics changed in another tab. Reload the page and try again.")
         changed = self._changed({"topics": [dataclasses.asdict(t) for t in self.topics], **data})
         if sorted(s.lower() for s in self.subs) != sorted(s.lower() for s in changed.subs):
             raise SettingsError("Your subs changed in another tab. Reload the page and try again.")
@@ -116,17 +127,19 @@ class Settings:
 
     def _changed(self, data):
         return dataclasses.replace(
-            self, topics=self._edited_topics(data.get("topics") or []),
+            self, topics=_in_order(self._edited_topics(data.get("topics") or [], data.get("slots") or {}), data.get("order") or ()),
             per_sub=_number(data.get("per_sub", self.per_sub), 1, 5, "Posts per sub"),
             popular=_number(data.get("popular", self.popular), 0, 10, "Posts from Popular"),
             bar=_choice(data.get("bar", self.bar), BARS, "pickiness"),
             mix=_choice(data.get("mix", self.mix), MIXES, "way to combine posts"),
             top=_choice(data.get("top", self.top), TOPS, "kind of top stories"),
-            refill=bool(data.get("refill", self.refill)),
+            read_style=_choice(data.get("read_style", self.read_style), READ_STYLES, "way to show read posts"),
+            own_order=bool(data.get("own_order", self.own_order)),
             adult=bool(data.get("adult", self.adult)),
             hidden_words=_words(data.get("hidden_words", self.hidden_words)))
 
-    def _edited_topics(self, rows):
+    def _edited_topics(self, rows, slots):
+        """The topics in `rows`, with the places in `slots`. The known ones keep their order: a page opened before a drag has the old one."""
         if not 1 <= len(rows) <= MAX_TOPICS:
             raise SettingsError(f"Keep between 1 and {MAX_TOPICS} topics.")
         known = {t.key: t for t in self.topics}
@@ -136,13 +149,20 @@ class Settings:
             if not name:
                 raise SettingsError("Every topic needs a name.")
             old = known.pop(row.get("key"), None)
+            places = slots.get(row.get("key"), row.get("slots"))
             topics.append(Topic(
                 key=old.key if old else "t" + secrets.token_hex(3),
                 name=name,
                 color=old.color if old else COLORS[len(topics) % len(COLORS)],
                 subs=tuple(str(s) for s in row.get("subs") or ()),
-                slots=None if row.get("slots") is None else _number(row["slots"], 0, 15, "Places per topic")))
-        return tuple(topics)
+                slots=None if places is None else _number(places, 0, 15, "Places per topic")))
+        return _in_order(topics, [t.key for t in self.topics])
+
+
+def _in_order(topics, keys):
+    """`topics` in the order of `keys`; one that is not there comes last."""
+    place = {key: n for n, key in enumerate(keys)}
+    return tuple(sorted(topics, key=lambda topic: place.get(topic.key, len(place))))
 
 
 def _number(value, low, high, name):

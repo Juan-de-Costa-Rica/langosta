@@ -4,6 +4,7 @@ import { data, el, topics } from "./dom.js";
 import { stepper } from "./settings-controls.js";
 import { post } from "./requests.js";
 import { change, renewCounts } from "./settings-save.js";
+import { topicGrip } from "./settings-order.js";
 import { celebrate } from "./settings-toast.js";
 import { session } from "./storage.js";
 
@@ -16,11 +17,24 @@ function keepOpen(key, open) {
   session.setItem("open-topics", [...opened].join(" "));
 }
 
-/** The search box, the add-a-sub form, a card per topic and the new-topic form. `rows` are the topics as the server takes them; `save` stores a new version, `savePlaces` the places set in `rows`, and
-    `redrawCounts` shows new counts. */
-export function topicsPart(rows, save, savePlaces, redrawCounts) {
-  const cards = topics.map((topic) => topicCard(topic, rows, save, savePlaces, redrawCounts));
-  return [addSubForm(), findBox(cards), ...cards.map((card) => card.element), addTopicForm(rows, save)];
+/**
+ * The search box, the add-a-sub form, a card per topic and the new-topic form. `rows` are the topics as the server takes them.
+ * `save.topics` stores a new version of them, `save.places` the new number of one and `save.order` their order in `rows`; `redrawCounts` shows new counts.
+ */
+export function topicsPart(rows, save, redrawCounts) {
+  const order = orderLine(save.mostReadFirst);
+  const cards = topics.map((topic) => topicCard(topic, rows, save, redrawCounts, order.draw));
+  return [addSubForm(), findBox(cards), order.element, ...cards.map((card) => card.element), addTopicForm(rows, save.topics)];
+}
+
+/** Says who orders the topics, with the way back from the reader's own order. */
+function orderLine(mostReadFirst) {
+  const element = el("p", { class: "set-help topic-order" });
+  const draw = () => element.replaceChildren(...(data.places.own_order
+    ? ["Your own order. ", el("button", { onclick: mostReadFirst }, "Put what I read most first")]
+    : ["The topics you read most come first. Drag one to set your own order."]));
+  if (topics.length > 1) draw();
+  return { element, draw };
 }
 
 /** Shows only the subs whose name holds what is typed, in their topics. */
@@ -28,6 +42,7 @@ function findBox(cards) {
   const none = el("p", { class: "muted", role: "status" });
   const find = () => {
     const word = input.value.trim().toLowerCase().replace(/^\/?r\//, "");
+    input.closest("section").classList.toggle("searching", Boolean(word));
     const found = cards.map((card) => card.find(word)).reduce((sum, count) => sum + count, 0);
     none.textContent = word && !found ? "None of your subs has that in its name." : "";
   };
@@ -47,7 +62,7 @@ function addSubForm() {
       if (!added.error) keepOpen(topic.value, true);
       return added;
     };
-    const answer = await change(request, ({ sub }) => `r/${sub} added. Its posts come in a minute or two.`);
+    const answer = await change(request, ({ sub }) => `r/${sub} added. Its posts come to your list in a minute or two.`);
     if (answer.error) say.textContent = answer.error;
   };
   return el("form", { class: "set-form add-sub", onsubmit: add }, name, topic, el("button", { class: "tool", type: "submit" }, "Add"), say);
@@ -64,24 +79,30 @@ function addTopicForm(rows, save) {
     el("span", { class: "muted" }, "Then move subs into it."));
 }
 
-function topicCard(topic, rows, save, savePlaces, redrawCounts) {
+function topicCard(topic, rows, save, redrawCounts, drawOrder) {
   const subs = data.subs.filter((sub) => sub.topic === topic.key);
   const entry = rows.find((t) => t.key === topic.key);
-  const edit = (part) => save(rows.map((row) => (row === entry ? { ...row, ...part } : row)));
+  const edit = (part) => save.topics(rows.map((row) => (row === entry ? { ...row, ...part } : row)));
   let places = entry.slots ?? data.places.slots[topic.key];
   const setPlaces = (slots) => {
     entry.slots = places = slots;
-    savePlaces();
+    save.places(topic.key, slots);
   };
   const move = (name, to) => {
     keepOpen(to, true);
-    return save(rows.map((row) => {
+    return save.topics(rows.map((row) => {
       if (row === entry) return { ...row, subs: row.subs.filter((other) => other !== name) };
       return row.key === to ? { ...row, subs: [...row.subs, name] } : row;
     }));
   };
   const remove = () => {
-    save(rows.filter((other) => other !== entry));
+    save.topics(rows.filter((other) => other !== entry));
+  };
+  const moveTo = (place) => {
+    rows.splice(rows.indexOf(entry), 1);
+    rows.splice(place, 0, entry);
+    save.order(`${topic.name} is number ${place + 1}`);
+    drawOrder();
   };
   const switched = async () => {
     drawState();
@@ -118,7 +139,7 @@ function topicCard(topic, rows, save, savePlaces, redrawCounts) {
     placesControl(subs, places, setPlaces));
   drawState();
   const element = el("section", { class: "topic set-topic", style: `--c:${topic.color}` },
-    el("div", { class: "topic-head", onclick: toggle }, fold, rename, state,
+    el("div", { class: "topic-head", onclick: toggle }, topics.length > 1 ? topicGrip(topic.name, moveTo) : "", fold, rename, state,
       subs.length ? "" : el("button", { class: "tool", title: "Remove this empty topic", onclick: remove }, "Remove")),
     body);
   show(opened.has(topic.key));

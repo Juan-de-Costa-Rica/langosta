@@ -2,8 +2,9 @@
 
 import { data, el, mastMark, renew, topics } from "./dom.js";
 import { sessionPart } from "./session.js";
-import { backupControl, hiddenWords, paperMeter, readSwitch, segmented, stepper, themePicker, toggle } from "./settings-controls.js";
-import { drawWith, refresh, save, saveNumber } from "./settings-save.js";
+import { backupControl, hiddenWords, paperMeter, segmented, stepper, themePicker, toggle } from "./settings-controls.js";
+import { readPicker } from "./read-picker.js";
+import { drawWith, leaveSaved, refresh, save, saveNumber } from "./settings-save.js";
 import { celebrate } from "./settings-toast.js";
 import { topicsPart } from "./settings-topics.js";
 
@@ -25,22 +26,37 @@ function page(redrawn = false) {
   const saveCount = (part) => saveNumber(part, () => { redrawCounts(); celebrate(); });
   // A topic without a number of its own keeps learning how many places it deserves.
   const rows = topics.map((topic) => ({ key: topic.key, name: topic.name, slots: places.chosen[topic.key], subs: [...topic.subs] }));
+  const slots = {};  // the places changed on this page
   const sections = [
-    listSection(places, saving, counts[0]), cutSection(places, saving, saveCount, counts[1]), combineSection(places, saving), lookSection(), systemSection(),
-    topicsSection(rows, (topicRows) => save({ topics: topicRows }), () => saveCount({ topics: rows }), redrawCounts),
+    listSection(places, saving, counts[0]), readSection(places, saving), cutSection(places, saving, saveCount, counts[1]), combineSection(places, saving), lookSection(), systemSection(),
+    topicsSection(rows, {
+      topics: (topicRows) => save({ topics: topicRows, was: topics.map((topic) => topic.key) }),
+      places: (key, count) => {
+        slots[key] = count;
+        saveCount({ slots });
+      },
+      order: (word) => {
+        places.own_order = true;
+        renew({ topics: rows.map((row) => topics.find((topic) => topic.key === row.key)) });
+        saveNumber({ order: rows.map((row) => row.key), own_order: true }, () => { redrawCounts(); celebrate(word); });
+      },
+      mostReadFirst: () => save({ own_order: false }),
+    }, redrawCounts),
   ];
   return el("main", { class: "home-wrap set-page" }, header(), jumpRow(sections), ...sections);
 }
 
-/** The page anew in its place: the scroll, the search and the focus stay. */
+/** The page anew in its place: the scroll, the search, the topic picked for new subs and the focus stay. */
 function redraw(fresh, word, focused) {
   const old = document.querySelector("main");
   const top = scrollY;
   const search = old.querySelector(".find-sub input").value;
   const name = nameOf(focused);
+  const picked = old.querySelector(".add-sub select").value;
   renew(fresh);
   const main = page(true);
   old.replaceWith(main);
+  if (topics.some((topic) => topic.key === picked)) main.querySelector(".add-sub select").value = picked;
   if (search) {
     const box = main.querySelector(".find-sub input");
     box.value = search;
@@ -58,18 +74,23 @@ function nameOf(control) {
 }
 
 function header() {
+  // The logo leads home, as on any site. The name says so to screen readers and the keyboard, once is enough.
+  const home = (attributes, ...content) => el("a", { class: "home-link", href: "/", title: "All posts", onclick: leaveSaved, ...attributes }, ...content);
   return el("header", { class: "home-head set-head" },
-    el("div", {}, el("div", { class: "kicker" }, data.name),
-      el("h1", {}, mastMark(), "Settings"),
+    el("div", {}, el("div", { class: "kicker" }, home({}, data.name)),
+      el("h1", {}, home({ "aria-hidden": "true", tabindex: "-1" }, mastMark()), "Settings"),
       el("p", { class: "set-sub" }, "Every change saves at once.")),
-    el("div", { class: "head-right" }, el("a", { class: "th-back", href: "/" }, "‹ All posts")));
+    el("div", { class: "head-right" }, el("a", { class: "th-back", href: "/", onclick: leaveSaved }, "‹ All posts")));
 }
+
+/** The jump row fits one line with these. */
+const SHORT_NAMES = { "when-you-read-a-post": "Read posts", "combine-similar-posts": "Similar posts" };
 
 function jumpRow(sections) {
   const link = (section) => el("a", { href: "#" + section.id, style: `--h:${section.dataset.hue}`, onclick: (event) => {
     event.preventDefault();
     section.scrollIntoView({ behavior: "smooth", block: "start" });
-  } }, section.dataset.title);
+  } }, SHORT_NAMES[section.id] || section.dataset.title);
   return el("nav", { class: "set-jump", "aria-label": "Settings sections" }, ...sections.map(link));
 }
 
@@ -83,9 +104,9 @@ function section(title, hue, subtitle, className, ...parts) {
 const card = (title, hue, subtitle, ...parts) => section(title, hue, subtitle, "set-card", ...parts);
 
 /** A setting: its name, then the control over a line of help. */
-function setting(label, control, help, tag) {
+function setting(label, control, help) {
   return el("div", { class: "set-row" },
-    el("div", { class: "set-label" }, el("span", {}, label), tag ? el("span", { class: "set-tag" }, tag) : ""),
+    el("div", { class: "set-label" }, el("span", {}, label)),
     el("div", { class: "set-ctl" }, control, help ? el("p", { class: "set-help" }, help) : ""));
 }
 
@@ -107,10 +128,12 @@ function listSection(places, saving, count) {
   return card("Your list", "#b45309", "The best of the last day that you have not seen.",
     count,
     setting("Top stories", segmented([["both", "Big news + For you"], ["big", "Big news"], ["off", "None"]], places.top, saving("top")),
-      "Big news is what several subs are talking about. For you is the one post that stands out most in your subs."),
-    setting("After you read", segmented([[false, "Keep the place"], [true, "Fill it at once"]], places.refill, saving("refill")),
-      "Keep: a read post holds its place until it is a day old, so the list has an end. Fill: a new post takes the place right away."),
-    places.refill ? "" : setting("Read posts", readSwitch(), "Gray where they were, or under Already read at the bottom.", "this device"));
+      "Big news is what several subs are talking about. For you is the one post that stands out most in your subs."));
+}
+
+function readSection(places, saving) {
+  return card("When you read a post", "#db2777", "What happens to it on your list.",
+    readPicker(places.read_style, saving("read_style")));
 }
 
 function pickySetting(saving) {

@@ -9,15 +9,17 @@ import { storyComments } from "./story-comments.js";
 import { createSplit } from "./split.js";
 import { ownSource } from "./sources.js";
 import { sourceSwitch } from "./source-switch.js";
+import { local } from "./storage.js";
 import { goBackToList } from "./way-back.js";
 
 export function postPage() {
   const thread = { kind: data.post.kind, post: data.post, comments: data.comments };
   const post = thread.post;
   setTabIcon(data.left);
+  local.setItem("post-opened", `${post.id} ${Date.now()}`); // a list in another tab hears of it
 
   const source = el("div", { class: "src" }, el("div", { class: "src-inner" }));
-  const talk = el("div", { class: "talk" });
+  const talk = el("div", { class: "talk", tabindex: "-1" });
   const bar = el("div", { class: "bar" }, backLink(), el("span", { class: "title" }, post.title));
   // What the parts of the page share.
   const page = { thread, bar, source, talk };
@@ -26,18 +28,32 @@ export function postPage() {
   document.body.append(bar, page.split.element);
 
   const own = ownSource(page);
-  const sources = sourceSwitch(page, own);
-  talk.append(el("div", { class: "talk-inner" }, ...columnParts(page, own, sources)));
+  const column = el("div", { class: "talk-inner" });
+  const comments = data.story?.length ? storyComments(thread) : commentSection(thread);
+  let sources = sourceSwitch(page, own);
+  column.append(...columnParts(page, own, sources, comments));
+  talk.append(column);
+  document.addEventListener("storychanged", () => {
+    const listen = column.querySelector(".pp-listen");
+    sources?.close();
+    sources = sourceSwitch(page, own);
+    column.replaceChildren(...columnParts(page, own, sources, comments));
+    if (listen) column.querySelector(".pp-meta").append(listen);
+    page.split.apply();
+  });
 
   page.split.apply();
   talk.addEventListener("scroll", () => bar.classList.toggle("scrolled", talk.scrollTop > 120), { passive: true });
-  answerJumper();
+  answerJumper(talk);
+  const takeKeys = () => { if (document.activeElement === document.body) talk.focus({ preventScroll: true }); };
+  takeKeys(); // so Space and the arrow keys scroll the comments, from the start and after a click elsewhere
+  document.addEventListener("keydown", takeKeys, { capture: true });
   document.documentElement.style.setProperty("--map-top", (talk.getBoundingClientRect().top + 6) + "px");
   threadMap(talk);
 }
 
 /** The column, top to bottom. */
-function columnParts(page, own, sources) {
+function columnParts(page, own, sources, comments) {
   const { thread } = page;
   const card = postCard(thread, { media: thread.post.kind !== "image", story: storyHeader(thread), row: sources?.row });
   return [
@@ -48,13 +64,13 @@ function columnParts(page, own, sources) {
     own.card,
     own.columnPicture,
     data.saved_at ? savedNote() : "",
-    data.story && data.story.length ? storyComments(thread) : commentSection(thread),
+    comments,
   ].filter(Boolean);
 }
 
 function savedNote() {
   return el("div", { class: "saved-note" },
-    `Reddit is blocking right now. These are the comments as saved ${ago(data.saved_at)}.`);
+    `This is the copy saved ${ago(data.saved_at)}. The post did not load just now: ${data.saved_because}.`);
 }
 
 function backLink() {

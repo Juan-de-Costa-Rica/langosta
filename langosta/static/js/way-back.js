@@ -1,27 +1,14 @@
 // "All posts" goes back to the list this tab came from, which the browser still holds as it was left.
 
-import { session } from "./storage.js";
-
-const KEY = "steps";
-
-/** Count how many pages lie between this one and the list in the tab's history. The list is 0. */
-export function countSteps(isList) {
-  let steps = isList ? 0 : history.state?.steps;
-  if (steps === undefined) {
-    const before = session.getItem(KEY);
-    // Without one of our own pages before it, this page may follow any other site.
-    steps = before === null || !document.referrer.startsWith(location.origin + "/") ? null : Number(before) + 1;
-  }
-  history.replaceState({ ...history.state, steps }, "");
-  const remember = () => (steps === null ? session.removeItem(KEY) : session.setItem(KEY, steps));
-  remember();
-  addEventListener("pageshow", remember);
-}
-
-/** For a click on a link to the list. Without a list behind this page, the link loads one. */
+/** For a click on a link to the list. The link itself loads a new one when no list is behind this page, or the browser cannot tell. */
 export function goBackToList(event) {
-  const steps = history.state?.steps;
-  if (!steps || history.length <= steps || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (event.ctrlKey || event.metaKey || event.shiftKey || !window.navigation?.currentEntry) return;
+  const earlier = navigation.entries().slice(0, navigation.currentEntry.index);
+  const list = earlier.findLast(({ url }) => url && new URL(url).pathname === "/");
+  if (!list) return;
   event.preventDefault();
-  history.go(-steps);
+  const { committed, finished } = navigation.traverseTo(list.key);
+  finished.catch(() => {});
+  // Only when the browser dropped that page: an interrupted trip means the reader went elsewhere.
+  committed.catch((error) => { if (error.name === "InvalidStateError") location.href = "/"; });
 }

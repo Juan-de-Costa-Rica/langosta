@@ -1,0 +1,94 @@
+/* What a read post does: four tiny lists, each with a lobster that acts it out. The rules outside the keyframes are how each one ends;
+   the keyframes start from there, go back to an untouched list, and act. So a tile at rest, and one with motion turned off, shows the end. */
+
+.read-picker { --accent: var(--h); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 10px; padding: 8px 0 18px; }
+.read-picker .tp-tile { padding: 8px 9px 11px; }
+.read-picker .tp-tile.on { box-shadow: 0 0 0 3px color-mix(in srgb, var(--h) 14%, transparent); }
+.read-picker .tp-tile.on::after { top: -8px; right: -7px; color: #fff; }
+.read-picker .tp-tile .rd-page { filter: none; }
+
+/* The tiny list: rows at a, b, c and d, and the fold at `low`. */
+.rd-page { --a: 11px; --b: 39px; --c: 67px; --d: 95px; --low: 69px; position: relative; display: block; height: 96px; padding: 0; background: var(--bg); overflow: hidden; }
+.rd-page i { position: absolute; border-radius: 3px; }
+.rd-page .rd-row { left: 11px; right: 11px; height: 19px; --bar: 50%; --sky: #cfd3d8; --hill: #b1b6be; }
+.rd-title, .rd-facts { left: 0; background: color-mix(in srgb, var(--ink) var(--bar), transparent); }
+.rd-title { top: 1px; height: 6px; width: calc(100% - 52px); } .rd-facts { top: 12px; height: 4px; width: 35%; } .rd-facts { --whole: .42; opacity: var(--whole); }
+.rd-row svg { position: absolute; right: 0; top: 0; } .sky { fill: var(--sky); } .hill { fill: var(--hill); }
+.rd-page .rd-two { --bar: 88%; --sky: #f7dc9a; --hill: #d99a2b; }
+.rd-one { top: var(--a); } .rd-two { top: var(--b); } .rd-three { top: var(--c); } .rd-four { top: var(--d); }
+/* The fold: a rule, and under it a small arrow with its words */
+.rd-page .rd-fold { left: 11px; right: 11px; top: var(--low); height: 20px; border-top: 1.5px solid color-mix(in srgb, var(--ink) 22%, transparent); border-radius: 0; }
+.rd-fold::before, .rd-fold::after { content: ""; position: absolute; top: 7px; left: calc(50% - 22px); }
+.rd-fold::before { border: 3px solid transparent; border-left: 5px solid color-mix(in srgb, var(--ink) 50%, transparent); border-right: 0; }
+.rd-fold::after { width: 36px; height: 5px; margin: .5px 0 0 9px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 36%, transparent); }
+.rd-page:not(.rd-sink) .rd-fold { visibility: hidden; }
+:root[data-theme="dark"] .rd-page .rd-row:not(.rd-two) { --sky: #45464d; --hill: #33343a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rd-page .rd-row:not(.rd-two) { --sky: #45464d; --hill: #33343a; } }
+
+/* The lobster climbs the gap between the words and the picture. */
+.rd-page .rd-lobster { --left: 0deg; --right: 0deg; right: 35px; top: calc(var(--b) - 4px); width: 21px; height: 26px; }
+.rd-lobster svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.left-claw, .right-claw { transform-box: fill-box; } .left-claw { transform-origin: 100% 100%; transform: rotate(var(--left)); } .right-claw { transform-origin: 0 100%; transform: rotate(var(--right)); }
+.shut, .shades { opacity: 0; }
+
+/* How each one ends */
+.rd-thin .rd-two { height: 7px; opacity: .42; } .rd-thin .rd-three { --to: calc(var(--b) + 16px); top: var(--to); } .rd-thin .rd-four { --to: calc(var(--b) + 44px); top: var(--to); }
+.rd-thin .rd-lobster { --left: 16deg; --right: -16deg; }
+.rd-thin .rd-two :is(.rd-facts, svg) { opacity: 0; }
+.rd-gray .rd-two > * { opacity: calc(var(--whole, 1) * .34); filter: grayscale(1); }
+.rd-gray .rd-lobster { transform: rotate(-14deg); --left: -18deg; --right: 18deg; } .rd-gray .eye { opacity: 0; } .rd-gray .shut { opacity: 1; }
+.rd-sink .rd-two { top: var(--low); opacity: 0; transform: scale(.4, .1); } .rd-sink .rd-three { --to: var(--b); top: var(--to); }
+.rd-page.rd-sink .rd-lobster { top: calc(var(--low) - 4px); }
+.rd-same .rd-lobster { transform: translateX(5px) rotate(13deg); --left: -10deg; --right: -14deg; } .rd-same .shades { opacity: 1; }
+
+/* The act: 3.6 s, twice for the picked one, on and on under the pointer */
+.tp-tile:is(.on, :hover, :focus-visible) .rd-page :is(i, svg, svg *) { animation: 3.6s linear 2; }
+.tp-tile:is(:hover, :focus-visible) .rd-page :is(i, svg, svg *) { animation-iteration-count: infinite; }
+.tp-tile:is(.on, :hover, :focus-visible) .rd-page {
+  .left-claw { animation-name: snip-left; } .right-claw { animation-name: snip-right; }
+}
+.tp-tile:is(.on, :hover, :focus-visible) .rd-thin {
+  .rd-two { animation-name: rd-squash; } .rd-two :is(.rd-facts, svg) { animation-name: rd-lost; } .rd-three { animation-name: rd-up; --from: var(--c); } .rd-four { animation-name: rd-up; --from: var(--d); }
+  .rd-lobster { animation-name: lob-stomp; }
+}
+.tp-tile:is(.on, :hover, :focus-visible) .rd-gray {
+  .rd-two svg { animation-name: rd-drain-first; } .rd-two i { animation-name: rd-drain; } .rd-lobster { animation-name: lob-stroke; }
+  .eye { animation-name: rd-awake; } .shut { animation-name: rd-asleep; } :is(.left-claw, .right-claw) { animation-name: none; }
+}
+.tp-tile:is(.on, :hover, :focus-visible) .rd-sink {
+  .rd-two { animation-name: rd-sink; } .rd-fold { animation-name: rd-gulp; } .rd-three { animation-name: rd-up; --from: var(--c); } .rd-lobster { animation-name: lob-ride; }
+}
+.tp-tile:is(.on, :hover, :focus-visible) .rd-same {
+  .rd-lobster { animation-name: lob-cool; } .eye { animation-name: rd-look; } .shades { animation-name: rd-shades; } .glint { animation-name: rd-glint; }
+}
+
+@keyframes snip-left { 8%, 20% { transform: none; } 25% { transform: rotate(-30deg); } 29% { transform: rotate(22deg); } 33% { transform: rotate(-6deg); } 38%, 100% { transform: rotate(var(--left)); } }
+@keyframes snip-right { 8%, 20% { transform: none; } 25% { transform: rotate(30deg); } 29% { transform: rotate(-22deg); } 33% { transform: rotate(6deg); } 38%, 100% { transform: rotate(var(--right)); } }
+/* Under the edge, up with a small hop, then its own act */
+@keyframes lob-stomp { 6%, 8% { transform: translateY(66px); } 14% { transform: translateY(-5px); } 18%, 22% { transform: none; } 27% { transform: translate(-22px, -15px); } 30%, 32% { transform: translate(-22px, -9px) scale(1.2, .75); } 37% { transform: translate(-10px, -10px); } 42% { transform: none; } }
+@keyframes lob-stroke { 0% { transform: rotate(-14deg); } 6%, 8% { transform: translateY(66px); } 14% { transform: translateY(-5px); } 18%, 24% { transform: none; } 28% { transform: translateX(16px) rotate(8deg); animation-timing-function: ease-in-out; } 44% { transform: translateX(-46px) rotate(-10deg); animation-timing-function: ease-in-out; } 58% { transform: none; } 66% { transform: rotate(-18deg); } 72%, 100% { transform: rotate(-14deg); } }
+@keyframes lob-ride { 6%, 8% { top: 104px; } 14% { top: calc(var(--b) - 9px); } 18%, 26% { top: calc(var(--b) - 4px); } 30% { top: calc(var(--b) - 8px); animation-timing-function: cubic-bezier(.5, 0, .9, .6); } 44% { top: calc(var(--low) + 1px); animation-timing-function: ease-out; } 50% { top: calc(var(--low) - 9px); } 56%, 100% { top: calc(var(--low) - 4px); } }
+@keyframes lob-cool { 0% { transform: translateX(5px) rotate(13deg); } 6%, 8% { transform: translateY(66px); } 14% { transform: translateY(-5px); } 18%, 21% { transform: none; } 26%, 33% { transform: translateX(-9px) rotate(-9deg); } 37% { transform: none; } 40% { transform: rotate(-7deg); } 43% { transform: rotate(7deg); } 46%, 56% { transform: none; } 58% { transform: translateY(2px) scale(1.06, .92); } 62% { transform: none; } 68% { transform: translateX(6px) rotate(19deg); } 74%, 100% { transform: translateX(5px) rotate(13deg); } }
+@keyframes rd-look { 0%, 20% { transform: none; } 24%, 34% { transform: translateX(-1.4px); } 38%, 100% { transform: none; } }
+@keyframes rd-shades { 0%, 5% { opacity: 1; transform: none; } 6%, 47% { opacity: 0; transform: translateY(-20px); } 49% { opacity: 1; transform: translateY(-17px); animation-timing-function: ease-in; } 57% { transform: none; } 60% { transform: translateY(-2px); } 63%, 100% { opacity: 1; transform: none; } }
+@keyframes rd-glint { 0%, 5% { opacity: 1; } 6%, 70% { opacity: 0; } 74% { opacity: 1; stroke-width: 3.4; } 80%, 100% { opacity: 1; stroke-width: 1.4; } }
+/* The rows. A row that ended fades, and comes back whole, before the lobster is up. */
+@keyframes rd-squash { 4% { height: 7px; opacity: 0; } 4.1% { height: 19px; opacity: 0; } 9%, 28% { height: 19px; opacity: 1; transform: none; } 33% { height: 7px; opacity: .8; transform: scale(1.06, .6); } 38% { transform: scale(.98, 1.3); } 43%, 100% { height: 7px; opacity: .42; transform: none; } }
+@keyframes rd-lost { 4% { opacity: 0; } 4.1%, 28% { opacity: var(--whole, 1); } 34%, 100% { opacity: 0; } }
+@keyframes rd-up { 0% { top: var(--to); } 7%, 32% { top: var(--from); } 41% { top: calc(var(--to) - 3px); } 46%, 100% { top: var(--to); } }
+@keyframes rd-drain-first { 7%, 27% { opacity: var(--whole, 1); filter: none; } 34%, 100% { opacity: calc(var(--whole, 1) * .34); filter: grayscale(1); } }
+@keyframes rd-drain { 7%, 33% { opacity: var(--whole, 1); filter: none; } 44%, 100% { opacity: calc(var(--whole, 1) * .34); filter: grayscale(1); } }
+@keyframes rd-awake { 5% { opacity: 0; } 7%, 64% { opacity: 1; } 67%, 100% { opacity: 0; } }
+@keyframes rd-asleep { 5% { opacity: 1; } 7%, 64% { opacity: 0; } 67%, 100% { opacity: 1; } }
+@keyframes rd-sink { 4% { top: var(--b); opacity: 0; transform: none; } 9%, 26% { top: var(--b); opacity: 1; transform: none; } 30% { top: calc(var(--b) - 4px); animation-timing-function: cubic-bezier(.5, 0, .9, .6); } 43% { top: calc(var(--low) - 6px); opacity: 1; transform: none; } 50%, 100% { top: var(--low); opacity: 0; transform: scale(.4, .1); } }
+/* The fold comes up from below as the third row leaves its place */
+@keyframes rd-gulp { 0% { transform: none; } 5%, 31% { transform: translateY(28px); } 39%, 43% { transform: none; } 48% { transform: translateY(4px) scaleY(1.15); } 54% { transform: translateY(-2px); } 60%, 100% { transform: none; } }
+
+@media (max-width: 700px) {
+  .read-picker { grid-template-columns: 1fr; gap: 10px; }
+  .read-picker .tp-tile { display: grid; grid-template-columns: 136px 1fr; gap: 2px 14px; align-items: end; padding: 7px; }
+  .read-picker .tp-tile span { align-self: start; }
+  .rd-page { --a: 8px; --b: 32px; --c: 56px; --d: 80px; --low: 57px; grid-row: 1 / 3; height: 80px; margin: 0; }
+  .rd-fold::before, .rd-fold::after { left: calc(50% - 40px); } /* clear of the lobster */
+}
+@media (prefers-reduced-motion: reduce) { .tp-tile:is(.on, :hover, :focus-visible) .rd-page :is(i, svg, svg *) { animation: none; } }

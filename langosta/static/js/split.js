@@ -1,6 +1,7 @@
 // How the post page is laid out: the source beside the comments, or stacked on top of them.
 // A narrow screen has one column, where the source opens from its card.
 
+import { closeOnBack } from "./back-closes.js";
 import { data, el } from "./dom.js";
 import { sideIcon, stackIcon } from "./icons.js";
 import { local } from "./storage.js";
@@ -47,14 +48,22 @@ export function createSplit(page) {
     state.stacked = value;
     local.setItem("layout", value ? "stack" : "split");
   }
+  let isClosed = null;  // set while the source covers the comments of a narrow screen
   function setOpen(value) {
     state.open = value;
+    const covers = value && narrow.matches;
+    if (covers) isClosed ||= closeOnBack(() => setOpen(false));
+    else if (isClosed) {
+      isClosed();
+      isClosed = null;
+    }
     apply();
   }
 
   /** `animate` is false while dragging, so the panes follow the hand. */
   function apply(animate = true) {
     const { open, ratio } = state;
+    page.source.inert = !open;  // out of sight, so out of the keyboard's way too
     document.body.classList.toggle("dragging", !animate);
     document.body.classList.toggle("m-col", !open);
     document.body.classList.toggle("m-split", open);

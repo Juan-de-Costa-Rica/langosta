@@ -46,7 +46,9 @@ class Handler(BaseHTTPRequestHandler):
     )
     POST = (
         (r"/posts/([a-z0-9]+)/skip", "skip_post"),
+        (r"/posts/([a-z0-9]+)/unskip", "unskip_post"),
         (r"/posts/([a-z0-9]+)/split", "split_post"),
+        (r"/more", "bring_more"),
         (r"/settings", "save_settings"),
         (r"/settings/restore", "restore_backup"),
         (r"/session", "save_session"),
@@ -211,6 +213,14 @@ class Handler(BaseHTTPRequestHandler):
     def skip_post(self, pid):
         self.app.library.mark_skipped(pid)
         self.send(204)
+
+    def unskip_post(self, pid):
+        self.app.feed.unskip(pid)
+        self.send(204)
+
+    def bring_more(self):
+        self.app.feed.bring_more()
+        self.send_list()
 
     def split_post(self, pid):
         self.app.feed.split_from_story(pid)

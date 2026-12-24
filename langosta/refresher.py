@@ -14,6 +14,7 @@ REFRESH_ON_VISIT = HOUR / 2  # a visit with free places asks for fresh posts aft
 RETRY_AFTER = 5 * 60  # doubles with each failure, up to REFRESH_EVERY
 MAX_RUN = HOUR  # a fetch that takes longer hangs
 CHECK_EVERY = 30
+MAX_TRIES = 3
 STALE_AFTER = 3 * REFRESH_EVERY
 COPY_AGE = LEAD_HOURS * HOUR  # a saved copy is renewed after this
 DISCUSSIONS_EVERY = 6 * HOUR
@@ -34,6 +35,9 @@ class Refresher:
         self._failed_runs = 0  # in a row
         self._started_at = 0
         self._wanted = False
+        self.owes_posts = False  # the reader changed what the list is made of, and its posts are still on their way
+        self._tries = 0  # fetches for them that failed or missed a sub
+        self._wake = threading.Event()
         self._running = threading.Lock()
 
     @property
@@ -49,19 +53,26 @@ class Refresher:
         return self.clock() - pool.at if pool else None
 
     def is_due(self, after=REFRESH_EVERY):
-        """Whether to fetch now. A list with no free place needs no fresh posts."""
+        """Whether to fetch now. A list with no free place needs no fresh posts, until all of it is read."""
         if self._wanted:
             return True
         # A time in the future comes from a clock that was wrong, and counts for nothing.
         if 0 <= self.clock() - self._failed_at < min(RETRY_AFTER * 2 ** max(0, self._failed_runs - 1), REFRESH_EVERY):
             return False
+        if self.owes_posts:
+            return True
         age = self.pool_age()
-        return age is None or age < 0 or (age > after and self.feed.current().free_places > 0)
+        if age is None or age < 0:
+            return True
+        feed_list = self.feed.current()
+        return age > after and (feed_list.free_places > 0 or not feed_list.unread)
 
     def ask(self):
-        """Fetch at the next check: the reader changed what the list is made of."""
-        self._wanted = True
+        """Fetch soon: the reader changed what the list is made of."""
+        self._wanted = self.owes_posts = True
+        self._tries = 0
         self._note_success()
+        self._wake.set()
 
     def _note_success(self):
         self.last_error, self.is_refused, self._failed_runs = "", False, 0
@@ -71,6 +82,8 @@ class Refresher:
         self.is_refused = isinstance(error, Refused)
         if isinstance(error, RedlibDown):
             self._failed_at = 0
+            self._tries += 1
+            self.owes_posts = self.owes_posts and self._tries <= MAX_TRIES
         else:
             self._failed_at = self.clock()
             self._failed_runs = min(self._failed_runs + 1, 10)
@@ -91,7 +104,8 @@ class Refresher:
                     self.start()
             except Exception:
                 log("refresh check:", traceback.format_exc())
-            time.sleep(CHECK_EVERY)
+            self._wake.wait(CHECK_EVERY)
+            self._wake.clear()
 
     def _run(self):
         self._started_at = self.clock()
@@ -104,11 +118,16 @@ class Refresher:
             log("refresh failed:", traceback.format_exc())
         finally:
             self._running.release()
+            if self._wanted:
+                self._wake.set()
 
     def refresh(self):
         self._fetch_pool()
+        feed_list = self.feed.current()
+        self._save_copies([post for post in feed_list.posts if post.get("lead")], feed_list)  # first: the page waits for their pictures
         self._find_discussions(self.feed.current())
-        self._save_copies(self.feed.current())
+        feed_list = self.feed.current()
+        self._save_copies(feed_list.posts, feed_list)
         self.store.prune()
         if self.voice:
             self.voice.prune()
@@ -127,6 +146,11 @@ class Refresher:
             log("r/popular skipped:", error)
             popular = before.popular if before else []
         self.store.save_pool(posts, popular)
+        if missed and self.owes_posts and self._tries < MAX_TRIES:  # perhaps the new sub: try again soon
+            self._tries += 1
+            self._failed_at = self.clock()
+        elif not self._wanted:
+            self.owes_posts = False
         log(f"refreshed: {len(posts)} posts, {len(popular)} popular")
 
     def _find_discussions(self, feed_list):
@@ -137,6 +161,8 @@ class Refresher:
         known = {pid: entry for pid, entry in self.store.state("other_discussions", {}).items() if now - entry["at"] < DAY}
         wanted = [p for p in feed_list.unread + feed_list.near_misses[:NEAR_MISSES] if not p.get("popular") and is_outside(p["link"])]
         for post in wanted:
+            if self._wanted:
+                break  # the next fetch comes first, and does the rest
             if now - known.get(post["id"], {"at": 0})["at"] < DISCUSSIONS_EVERY:
                 continue
             try:
@@ -147,14 +173,16 @@ class Refresher:
             known[post["id"]] = {"at": now, "posts": [{name: other.get(name) for name in DISCUSSION_FIELDS} for other in found]}
         self.store.set_state("other_discussions", known)
 
-    def _save_copies(self, feed_list):
-        """Save each listed post with its comments and article, so it opens fast, and even while Reddit blocks."""
-        posts = {p["id"]: p for p in feed_list.posts}
-        for post in feed_list.unread:
-            for other in self.feed.story_of(post["id"]):
+    def _save_copies(self, wanted, feed_list):
+        """Save each `wanted` post with its comments and article, so it opens fast, and even while Reddit blocks."""
+        posts = {p["id"]: p for p in wanted}
+        for post in wanted:
+            for other in self.feed.story_of(post["id"]) if post["id"] not in feed_list.read else ():
                 posts.setdefault(other["id"], other)
         retries = MAX_FAILURES  # after a failure, enough posts to tell one bad post from a block; one that opens ends it
         for pid, post in posts.items():
+            if self._wanted:
+                break
             saved = self.store.thread(pid)
             try:
                 is_retry = bool(self.redlib.failed) and retries > 0

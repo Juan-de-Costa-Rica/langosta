@@ -1,46 +1,98 @@
-// The list page: the top stories, a section per topic, Popular, and the posts already read.
+// The list page: the top stories, a section per topic and Popular, with what the reader chose to happen to read posts.
 
-import { chip, data, el, mastMark, renew, setTabIcon, topicOf, topics, until } from "./dom.js";
+import { data, el, mastMark, pictureStyle, renew, setTabIcon, topicOf, topics, until } from "./dom.js";
+import { cogIcon } from "./icons.js";
 import { postRow } from "./list-row.js";
-import { getJson } from "./requests.js";
+import { getJson, post as send } from "./requests.js";
 import { sessionPart, wantsSession } from "./session.js";
-import { local } from "./storage.js";
 
 const ASK_LOADING_MS = 5000;
 const ASK_ERROR_MS = 30000;
+const ASK_CHANGES_MS = 10000;
+const ASK_PICTURES_MS = 7000;
 
 export function listPage() {
   draw();
   // Back from a post, the browser shows this page as it was left, from its memory or its disk.
   const isReturn = performance.getEntriesByType("navigation")[0]?.type === "back_forward";
   addEventListener("pageshow", (event) => { if (event.persisted || isReturn) update(); });
+  // Settings changed in another tab, or a post was opened there.
+  document.addEventListener("mediaclosed", () => {
+    if (!isHeld || isWatching()) return;
+    isHeld = false;
+    update();
+  });
+  addEventListener("storage", ({ key }) => { if (key === "settings-changed" || key === "post-opened") update(); });
+}
+
+let isHeld = false;
+
+/** Whether a picture or video is open in the list, which a new drawing would close. The update then waits until it is closed. */
+function isWatching() {
+  const isOpen = !!document.querySelector(".row.open");
+  isHeld ||= isOpen;
+  return isOpen;
 }
 
 /** Bring a list that was left a while ago up to date, touching as little as possible. */
 async function update() {
-  const fresh = await getJson("/list.json");
-  if (!fresh || fresh.loading) return;
+  const fresh = isWatching() ? null : await getJson("/list.json");
+  if (!fresh || fresh.loading || isWatching()) return;
   const same = (part) => JSON.stringify(part(fresh)) === JSON.stringify(part(data));
-  if (data.loading || !isGray() || !drawnGray || !same((list) => [list.topics, list.note, list.posts.map((post) => post.id)])) return redraw(fresh);
-  for (const post of fresh.posts.filter((other) => other.how)) document.querySelector(`.row[data-id="${post.id}"]`)?.classList.add("read");
-  for (const section of document.querySelectorAll(".topic[data-counts]")) countIn(section).textContent = ` · ${section.querySelectorAll(".row:not(.read, .skipped-line)").length}`;
-  const unread = fresh.posts.filter((post) => !post.how).length;
-  document.querySelector(".left-pill").textContent = `${unread} to read`;
-  setTabIcon(unread);
+  const justRead = fresh.posts.filter((post) => post.how && rowOf(post));
+  const staysInPlace = ["thin", "gray", "same"].includes(fresh.read_style);
+  if (!staysInPlace) await Promise.all(justRead.map((post) => fold(rowOf(post))));
+  if (data.loading || !staysInPlace || !same((list) => [list.read_style, list.topics, list.note, list.is_fetching, list.posts.map((post) => post.id)])) return redraw(fresh);
+  justRead.forEach(shrink);
+  renew(fresh);
+  showLeft();
 }
 
-/** Both lists stand in the page for a moment, so it keeps its place. */
+/** The row of a post the page still shows as unread, unless its picture or video is open. */
+const rowOf = (post) => document.querySelector(`.row[data-id="${post.id}"]:not(.read, .open)`);
+
+/** A row closes before the list is drawn without it. A tab in the background does not wait for that. */
+async function fold(row) {
+  const motion = document.hidden || moves(row, [{ height: `${row.offsetHeight}px`, overflow: "hidden" }, { height: 0, opacity: 0, overflow: "hidden" }], { duration: 260, easing: "ease-in", fill: "forwards" });
+  await motion.finished;
+}
+
+/** A post read since the page was drawn becomes a thin line or gray. */
+function shrink(post) {
+  const row = rowOf(post);
+  const height = row.offsetHeight;
+  const small = postRow({ ...post, t: topicOf(post.sub) }, row.classList.contains("big"));
+  row.replaceWith(small);
+  moves(small, [{ height: `${height}px` }, { height: `${small.offsetHeight}px` }]);
+}
+
+/** How many posts are left, on the tab and for screen readers. With none left the list says so at its end. */
+function showLeft(page = document) {
+  const unread = data.posts.filter((post) => !post.how).length;
+  const said = page.querySelector(".left-said");
+  said.textContent = unread ? `${unread} to read` : "All read";
+  setTabIcon(unread);
+  const isOver = !unread && !data.no_subs;
+  const end = page.querySelector(".list-end");
+  if (isOver !== !!end.childElementCount) end.replaceChildren(...isOver ? [theEnd()] : []);
+}
+
+/** Both lists stand in the page for a moment, so it keeps its place. An open fold of read posts stays open, and where it was. */
 function redraw(fresh) {
   const old = document.querySelector("main");
+  const oldFold = old.querySelector(".sunk[open]");
+  const top = oldFold?.getBoundingClientRect().top;
   renew(fresh);
   draw();
   old.remove();
+  const fold = oldFold && document.querySelector(".sunk");
+  if (!fold) return;
+  fold.open = true;
+  if (top < innerHeight) scrollBy({ top: fold.getBoundingClientRect().top - top, behavior: "instant" });
 }
 
-let drawnGray = true;
-const countIn = (section) => section.querySelector(".sec-label .muted");
-/** Read posts stay gray in their place, or move to a shelf at the bottom (Settings). */
-const isGray = () => local.getItem("readStyle") !== "move";
+const BOUNCE = { duration: 380, easing: "cubic-bezier(.3, 1.5, .5, 1)" };
+const moves = (node, frames, options) => matchMedia("(prefers-reduced-motion: reduce)").matches || node.animate(frames, { ...BOUNCE, ...options });
 
 function draw() {
   const wrap = el("main", { class: "home-wrap" });
@@ -48,21 +100,38 @@ function draw() {
   if (data.loading) return waiting(wrap);
   const posts = data.posts.map((post) => ({ ...post, t: topicOf(post.sub) }));
   const unread = posts.filter((post) => !post.how);
-  const read = posts.filter((post) => post.how);
-  setTabIcon(unread.length);
-  wrap.append(header(unread.length));
-  if (data.note) wrap.append(troubleNote());
+  const end = el("div", { class: "list-end" });
+  wrap.append(head(), end, el("p", { class: "left-said", role: "status" }));
+  showLeft(wrap); // the page before this one may still stand
+  wrap.addEventListener("listchanged", async () => redraw(await getJson("/list.json") || {}));
+  wrap.addEventListener("postread", ({ detail: { id, how } }) => {
+    const post = data.posts.find((other) => other.id === id);
+    if (post) {
+      post.how = how;
+      if (post.lead) data.top_ids = how ? [...data.top_ids, id] : data.top_ids.filter((other) => other !== id); // it keeps its place at the top
+    }
+    showLeft();
+    if (end.childElementCount) renewEnd(end);
+  });
+  if (data.note) end.before(troubleNote());
+  if (data.is_fetching) {
+    end.before(el("p", { class: "muted fetching", role: "status" }, "Getting posts for what you changed…"));
+    awaitPosts(wrap);
+  }
 
-  const gray = drawnGray = isGray();
-  const shown = gray ? posts : unread;
-  if (!shown.length) wrap.append(data.no_subs ? noSubs() : nothingNew());
-  // The server marks the leads; gray, a read one that held a top place stays there.
+  const shown = data.read_style === "sink" ? unread : posts;
+  if (data.no_subs && !shown.length) end.before(noSubs());
+  // The server marks the leads; a read one that held a top place stays there.
   const leads = shown.filter((post) => (post.how ? data.top_ids.includes(post.id) : post.lead));
-  if (leads.length) wrap.append(leadSection(leads));
-  if (unread.length || gray) wrap.append(...topicSections(shown, leads));
+  if (leads.length) end.before(leadSection(leads));
+  awaitPictures(wrap);
+  end.before(...topicSections(shown, leads));
   const popular = shown.filter((post) => post.popular && !leads.includes(post));
-  if (popular.length) wrap.append(popularSection(popular));
-  if (read.length && !gray) wrap.append(shelf(read));
+  if (popular.length) end.before(popularSection(popular));
+  const more = shown.filter((post) => post.more && !leads.includes(post));
+  if (more.length) end.before(moreSection(more));
+  const sunk = data.read_style === "sink" ? posts.filter((post) => post.how) : [];
+  if (sunk.length) end.after(sunkSection(sunk));
 }
 
 /** No first list yet, because Reddit refuses: ask for a session. */
@@ -83,6 +152,37 @@ function askAgain(wrap, pause) {
     if (fresh && state(fresh) !== state(data) && !wrap.querySelector("input")?.value) redraw(fresh);
     else askAgain(wrap, pause);
   }, pause);
+}
+
+/** The reader follows another sub, say: look until its posts are here. */
+function awaitPosts(wrap) {
+  setTimeout(async () => {
+    const fresh = await getJson("/list.json");
+    if (!wrap.isConnected) return;
+    if (!fresh || fresh.is_fetching) awaitPosts(wrap);
+    else update();
+  }, ASK_CHANGES_MS);
+}
+
+/** The large picture of a new top story comes with its article, some seconds after the post itself. Until then a small one stands in, or none. */
+function awaitPictures(wrap) {
+  const waiting = new Set(data.posts.filter((post) => post.lead && (post.pic || post.link) && !post.large_pic).map((post) => post.id));
+  const look = (tries) => {
+    if (!waiting.size || !tries) return;
+    setTimeout(async () => {
+      const fresh = await getJson("/list.json");
+      if (!wrap.isConnected) return;
+      for (const post of fresh?.posts || []) {
+        if (!post.large_pic || !waiting.delete(post.id)) continue;
+        const row = wrap.querySelector(`.row.big[data-id="${post.id}"]:not(.read, .open)`);
+        const hero = row?.querySelector(".hero-pic");
+        if (hero) hero.style = pictureStyle(post.large_pic, post.pic);
+        else row?.replaceWith(postRow({ ...post, t: topicOf(post.sub) }, true));
+      }
+      look(tries - 1);
+    }, ASK_PICTURES_MS);
+  };
+  look(6);
 }
 
 /** Before the first posts: wait for the fetch. */
@@ -107,23 +207,47 @@ function masthead() {
   return el("div", { class: "masthead" }, el("div", { class: "kicker" }, date), el("h1", {}, el("a", { href: "/", title: "Load the list again" }, mastMark(), data.name)));
 }
 
-function head(count = "") {
+function head() {
   return el("header", { class: "home-head" }, masthead(),
-    el("div", { class: "head-right" }, count, el("a", { class: "tool", href: "/settings", title: "Theme, subs, how the list fills" }, "Settings")));
+    el("div", { class: "head-right" }, el("a", { class: "cog", href: "/settings", title: "Settings", "aria-label": "Settings" }, cogIcon())));
 }
 
-function header(unreadCount) {
-  const hint = !unreadCount && data.frees ? `The next place frees up in ${until(data.frees)}.` : "";
-  return head(el("span", { class: "left-pill", title: hint }, `${unreadCount} to read`));
+/** What the end says as of now: the page may be hours old when its last post is read. */
+async function renewEnd(end) {
+  const fresh = await getJson("/list.json");
+  if (!fresh?.posts || !end.childElementCount || !end.isConnected) return;
+  if (fresh.posts.some((post) => !post.how)) { // new ones came in meanwhile
+    if (!isWatching()) redraw(fresh);
+    return;
+  }
+  data.frees = fresh.frees;
+  data.more = fresh.more;
+  end.replaceChildren(theEnd());
 }
 
-function nothingNew() {
+/** The end of the list, and a button for a few more posts. */
+function theEnd() {
   // A countdown, never a clock time: some browsers report UTC to pages.
   const next = data.frees ? `The next place frees up in ${until(data.frees)}.` : "Places fill as posts that stand out come in.";
-  return el("section", { class: "finished" }, el("div", { class: "fin-rule" }),
-    el("h2", {}, "Nothing worth reading right now."),
-    el("p", { class: "fin-next" }, next),
-    el("p", { class: "muted" }, "A free place takes only a post that clears the bar on Settings."));
+  const said = el("p", { class: "muted", role: "status" });
+  const button = el("button", { class: "bring-more", onclick: async () => {
+    button.disabled = true;
+    const fresh = await send("/more", {});
+    if (fresh.error) {
+      button.disabled = false;
+      said.textContent = fresh.error;
+      return;
+    }
+    redraw(fresh);
+    document.querySelectorAll(".topic.extra .row:not(.read)").forEach((row, i) => {
+      row.classList.add("back");
+      row.style.animationDelay = `${i * 90}ms`;
+    });
+    document.querySelector(".topic.extra .row:not(.read) .row-link")?.focus({ preventScroll: true });
+  } }, ["", "Bring one more", "Bring two more", "Bring three more"][data.more]);
+  return el("section", { class: "finished" }, mastMark(),
+    el("h2", {}, data.posts.length ? "You have read it all." : "Nothing worth reading right now."),
+    el("p", { class: "fin-next" }, next), data.more ? button : "", said);
 }
 
 function noSubs() {
@@ -140,23 +264,30 @@ function leadSection(leads) {
 /** A section per topic. Posts arrive in display order, read ones included. */
 function topicSections(shown, leads) {
   return data.order.map((key) => topics.find((topic) => topic.key === key)).filter(Boolean).flatMap((topic) => {
-    const mine = shown.filter((post) => !leads.includes(post) && !post.popular && post.topic === topic.key);
+    const mine = shown.filter((post) => !leads.includes(post) && !post.popular && !post.more && post.topic === topic.key);
     if (!mine.length) return [];
-    return [el("section", { class: "topic", "data-counts": "", style: `--c:${topic.color}` },
-      el("h2", { class: "sec-label" }, topic.name, el("span", { class: "muted" }, ` · ${mine.filter((post) => !post.how).length}`)),
+    return [el("section", { class: "topic", style: `--c:${topic.color}` },
+      el("h2", { class: "sec-label" }, topic.name),
       ...mine.map((post) => postRow(post)))];
   });
 }
 
-function popularSection(popular) {
-  return el("section", { class: "topic popular", style: "--c:var(--muted)" },
-    el("h2", { class: "sec-label" }, "Popular on Reddit", el("span", { class: "muted" }, ` · ${popular.length}`)),
-    ...popular.map((post) => postRow(post)));
+/** The read posts, folded away below everything else. */
+function sunkSection(sunk) {
+  return el("details", { class: "topic sunk", style: "--c:var(--muted)" },
+    el("summary", {}, "Already read"),
+    ...sunk.map((post) => postRow(post)));
 }
 
-function shelf(read) {
-  return el("details", { class: "shelf" },
-    el("summary", {}, `Already read · ${read.length}`),
-    ...read.map((post) => el("a", { class: "shelf-row", href: "/posts/" + post.id }, chip(post, post.t), el("span", {}, post.title),
-      el("span", { class: "muted" }, post.how === "skip" ? "skipped" : "read"))));
+/** What the button at the end brought, in the order it came. */
+function moreSection(more) {
+  return el("section", { class: "topic extra", style: "--c:var(--accent)" },
+    el("h2", { class: "sec-label" }, "A few more"),
+    ...more.map((post) => postRow(post)));
+}
+
+function popularSection(popular) {
+  return el("section", { class: "topic popular", style: "--c:var(--muted)" },
+    el("h2", { class: "sec-label" }, "Popular on Reddit"),
+    ...popular.map((post) => postRow(post)));
 }

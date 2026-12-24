@@ -1,4 +1,4 @@
-/* Fonts, colors, sizes and the parts every page shares. Load order: base, list, post, settings. */
+/* Fonts, colors, sizes and the parts every page shares. Load order: base, list, post, settings, read-picker. */
 
 @font-face { font-family: "Newsreader"; src: url("../fonts/Newsreader.var.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
 @font-face { font-family: "InterVar"; src: url("../fonts/Inter.var.woff2") format("woff2-variations"), url("../fonts/Inter.var.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
@@ -74,7 +74,10 @@ img { display: block; max-width: 100%; }
 .home-wrap { max-width: 860px; margin: 0 auto; padding: var(--sp-4) var(--sp-4) var(--sp-7); }
 .home-head { display: flex; align-items: end; justify-content: space-between; gap: var(--sp-4); padding-bottom: var(--sp-3); border-bottom: 3px double var(--ink); margin-bottom: var(--sp-3); }
 .head-right { display: flex; gap: var(--sp-2); align-items: center; }
-.mast-mark { height: .78em; width: auto; flex: none; }
+.mast-mark { height: .78em; width: auto; flex: none; transition: transform .35s cubic-bezier(.3, 1.7, .5, 1); }
+/* The lobster of a masthead leans when its link is pointed at. */
+@media (hover: hover) { h1 a:hover .mast-mark { transform: rotate(-9deg) scale(1.07); } }
+@media (prefers-reduced-motion: reduce) { .mast-mark { transition: none; } }
 
 .notice { padding: var(--sp-4); border: 1px solid var(--hair); border-radius: 10px; background: var(--card); }
 .notice.trouble { padding: var(--sp-2) var(--sp-3); font-size: var(--fs-ui); }

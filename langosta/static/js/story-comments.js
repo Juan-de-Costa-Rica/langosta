@@ -1,16 +1,18 @@
 // The comments of a story's threads in one list, with a button per sub to add or take out.
 
 import { ago, data, el, scrollerOf } from "./dom.js";
-import { commentSection, totalOf } from "./comments.js";
+import { commentSection, newView, totalOf } from "./comments.js";
 import { storyColor, storyThread } from "./story.js";
 
 export function storyComments(thread) {
   const here = { id: data.post.id, sub: data.post.sub, total: totalOf(thread), comments: thread.comments };
-  const threads = [here, ...data.story.map((post) => ({ id: post.id, sub: post.sub, total: post.comments_n }))];
-  const subs = groupBySub(threads, here);
   const load = (one) => (one === here ? Promise.resolve(here) : storyThread(one.id));
-  const on = new Set([subs[0].sub]);
+  const row = el("div", { class: "mix-subs", role: "group", "aria-label": "Comments from" });
   const list = el("div", { class: "story-slot" });
+  const on = new Set([here.sub]);
+  const view = newView();
+  let subs = [];
+  let paint = () => {};
   let turn = 0;
 
   async function draw() {
@@ -21,41 +23,75 @@ export function storyComments(thread) {
     const results = await Promise.allSettled(wanted.map(load));
     if (mine !== turn) return;
     list.classList.remove("loading");
-    const before = row.getBoundingClientRect().top;
-    list.replaceChildren(...listParts(wanted, results, here));
-    // Keep the row of subs where it was on screen.
-    const moved = row.getBoundingClientRect().top - before;
-    if (moved) scrollerOf(row).scrollBy(0, moved);
+    const anchor = readingPlace(row, list);
+    const before = anchor.getBoundingClientRect().top;
+    const typing = list.contains(document.activeElement) && document.activeElement.matches("input") ? document.activeElement : null;
+    const caret = typing && [typing.selectionStart, typing.selectionEnd];
+    list.replaceChildren(...listParts(wanted, results, here, view));
+    if (typing) {
+      const input = list.querySelector("input");
+      input?.focus({ preventScroll: true });
+      input?.setSelectionRange(...caret);
+    }
+    // What the reader looks at stays where it was on screen.
+    const now = anchor === row ? row : document.getElementById(anchor.id);
+    const moved = now ? now.getBoundingClientRect().top - before : 0;
+    if (moved) scrollerOf(row).scrollBy({ top: moved, behavior: "instant" });
   }
 
+  let hasChosen = false;
   function choose(change) {
+    hasChosen = true;
     change();
     paint();
     draw();
   }
-  const buttons = subs.map(({ sub, total }) => el("button", { class: "mix-sub", title: "Add or take out this sub's answers",
-    "aria-label": `r/${sub}, ${total.toLocaleString()} comments`,
-    onclick: () => choose(() => (on.has(sub) ? on.delete(sub) : on.add(sub))) }, sub));
-  // One bar, each sub as wide as its share. "only" covers the count on hover, so nothing moves.
-  const chips = subs.map(({ sub, total }, i) => el("span", { class: "mix-chip", style: `--c:${storyColor(sub)};--n:${Math.max(1, total)}` }, buttons[i],
-    el("span", { class: "mix-end" }, el("span", { class: "mix-n" }, total.toLocaleString()),
-      el("button", { class: "mix-only", title: `Only r/${sub}'s answers`, onclick: () => choose(() => { on.clear(); on.add(sub); }) }, "only"))));
   const addAll = () => subs.forEach((group) => on.add(group.sub));
-  const allButton = subs.length > 2 ? el("button", { class: "mix-all", title: "Every sub's answers in one list", onclick: () => choose(addAll) }, "All") : "";
-  const paint = () => {
-    row.classList.toggle("all-on", on.size === subs.length);
-    subs.forEach(({ sub }, i) => {
-      chips[i].classList.toggle("off", !on.has(sub));
-      buttons[i].setAttribute("aria-pressed", on.has(sub));
-    });
-  };
-  const row = el("div", { class: "mix-subs", role: "group", "aria-label": "Comments from" }, ...chips, allButton);
-  paint();
+
+  /** One bar for the subs of the story as it is now, each sub as wide as its share. */
+  function fillRow() {
+    subs = groupBySub([here, ...data.story.map((post) => ({ id: post.id, sub: post.sub, total: post.comments_n }))], here);
+    row.hidden = subs.length < 2;
+    const buttons = subs.map(({ sub, total }) => el("button", { class: "mix-sub", title: "Add or take out this sub's answers",
+      "aria-label": `r/${sub}, ${total.toLocaleString()} comments`,
+      onclick: () => choose(() => (on.has(sub) ? on.delete(sub) : on.add(sub))) }, sub));
+    // "only" covers the count on hover, so nothing moves.
+    const chips = subs.map(({ sub, total }, i) => el("span", { class: "mix-chip", style: `--c:${storyColor(sub)};--n:${Math.max(1, total)}` }, buttons[i],
+      el("span", { class: "mix-end" }, el("span", { class: "mix-n" }, total.toLocaleString()),
+        el("button", { class: "mix-only", title: `Only r/${sub}'s answers`, onclick: () => choose(() => { on.clear(); on.add(sub); }) }, "only"))));
+    const allButton = subs.length > 2 ? el("button", { class: "mix-all", title: "Every sub's answers in one list", onclick: () => choose(addAll) }, "All") : "";
+    row.replaceChildren(...chips, allButton);
+    paint = () => {
+      row.classList.toggle("all-on", on.size === subs.length);
+      subs.forEach(({ sub }, i) => {
+        chips[i].classList.toggle("off", !on.has(sub));
+        buttons[i].setAttribute("aria-pressed", on.has(sub));
+      });
+    };
+    paint();
+  }
+
+  fillRow();
   row.classList.add("all-on"); // the others come by themselves, so no "All" yet
   draw();
-  // This thread shows at once; the others mix in once loaded.
-  Promise.allSettled(threads.filter((one) => one !== here).map(load)).then(() => choose(addAll));
+  // This thread shows at once; the others mix in once loaded, unless the reader has picked by then.
+  Promise.allSettled(data.story.map(load)).then(() => { if (!hasChosen) choose(addAll); });
+  document.addEventListener("storychanged", () => {
+    fillRow();
+    [...on].filter((sub) => !subs.some((group) => group.sub === sub)).forEach((sub) => on.delete(sub));
+    if (!on.size) addAll();
+    paint();
+    draw();
+  });
   return el("section", { class: "story-cms" }, row, list);
+}
+
+/** The comment in the middle of the screen once the row of subs is out of sight, else the row. */
+function readingPlace(row, list) {
+  const { top, height } = scrollerOf(row).getBoundingClientRect();
+  if (row.getBoundingClientRect().bottom > top) return row;
+  const isAbove = (comment) => comment.offsetHeight && comment.getBoundingClientRect().top <= top + height / 2;
+  return [...list.querySelectorAll(".cm[id]")].findLast(isAbove) || row;
 }
 
 /** [{sub, threads, total}]: this post's sub first, then the busiest. */
@@ -72,7 +108,7 @@ function groupBySub(threads, here) {
 }
 
 /** The notices and the comment section for the threads just loaded. */
-function listParts(wanted, results, here) {
+function listParts(wanted, results, here, view) {
   const mixed = wanted.length > 1;
   const comments = [];
   let total = 0;
@@ -91,8 +127,8 @@ function listParts(wanted, results, here) {
   const saved = results.find((r) => r.status === "fulfilled" && r.value.saved_at && r.value !== here);
   return [
     failed.length ? el("p", { class: "notice" }, `Could not load ${failed.join(", ")}. Click the sub again to retry.`) : "",
-    saved ? el("div", { class: "saved-note" }, `Reddit is blocking right now. Some comments are as saved ${ago(saved.value.saved_at)}.`) : "",
-    failed.length && !comments.length ? "" : comments.length ? commentSection({ post: { comments_total: total }, comments }, { mixed })
+    saved ? el("div", { class: "saved-note" }, `Some of these comments are copies saved ${ago(saved.value.saved_at)}, because Reddit did not send them just now.`) : "",
+    failed.length && !comments.length ? "" : comments.length ? commentSection({ post: { comments_total: total }, comments }, { mixed, view })
       : el("p", { class: "muted" }, wanted.length ? "No comments yet." : "No sub is on. Click one above."),
   ];
 }

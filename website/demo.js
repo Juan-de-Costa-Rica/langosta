@@ -1,34 +1,64 @@
-// Stands in for the server in the demo: remembers what was read in this tab, and answers changes.
+// Stands in for the server in the demo: remembers in this tab what was read and what a read post does, and answers changes.
 
 (() => {
-  const LISTED = [];  // {id, title} in list order; the build fills it in
+  const LISTED = [];  // {id, sub, title} in list order; the build fills it in
   const LIST = "/demo/list.json";
+  const SETTINGS = "/demo/settings.json";
   const picture = new URLSearchParams(location.search).get("picture");  // set while the front page's pictures are taken
   const element = document.getElementById("data");
   const data = JSON.parse(element.textContent);
-  const kept = () => {
-    try { return JSON.parse(sessionStorage.getItem("demo-read") || "{}"); } catch { return {}; }
+  const recall = (name) => {
+    try { return JSON.parse(sessionStorage.getItem(name)); } catch { return null; }
   };
+  const store = (name, value) => {
+    try { sessionStorage.setItem(name, JSON.stringify(value)); } catch { /* Storage can be blocked; the demo then forgets. */ }
+  };
+  const kept = () => recall("demo-read") || {};
   const read = kept();
   const remember = (id, how) => {
     read[id] ||= how;
-    try { sessionStorage.setItem("demo-read", JSON.stringify(read)); } catch { /* Storage can be blocked; the demo then forgets. */ }
+    store("demo-read", read);
+  };
+  const forget = (id) => {
+    delete read[id];
+    store("demo-read", read);
+  };
+  const withStyle = (settings) => {
+    settings.read_style = recall("demo-style") || settings.read_style;
+    return settings;
   };
 
+  const paused = new Set(recall("demo-off") || []);
+  const pause = (sub, off) => {
+    if (off) paused.add(sub.toLowerCase());
+    else paused.delete(sub.toLowerCase());
+    store("demo-off", [...paused]);
+  };
+  const isPaused = ({ sub }) => paused.has(sub.toLowerCase());
+  const markPaused = (settings) => settings.subs.forEach((sub) => { sub.off = isPaused(sub); });
+
   const markRead = (list) => {
-    for (const post of list.posts || []) {
+    list.posts = list.posts.filter((post) => !isPaused(post));
+    withStyle(list);
+    list.more = 0;  // the demo has no other posts to bring
+    for (const post of list.posts) {
       post.leaves = new Date(Date.now() + 12 * 3600e3).toISOString();
       post.how = read[post.id] || "";
       if (post.how && post.lead) list.top_ids.push(post.id);
     }
     return list;
   };
-  markRead(data);
+  if (data.posts) markRead(data);
+  if (data.places) {
+    withStyle(data.places);
+    markPaused(data);
+  }
   if (data.post) {
     remember(data.post.id, "open");
     const at = LISTED.findIndex((post) => post.id === data.post.id);
-    data.left = LISTED.filter((post) => !read[post.id]).length;
-    data.next = [...LISTED.slice(at + 1), ...LISTED.slice(0, at + 1)].find((post) => !read[post.id]) || null;
+    const isLeft = (post) => !read[post.id] && !isPaused(post);
+    data.left = LISTED.filter(isLeft).length;
+    data.next = [...LISTED.slice(at + 1), ...LISTED.slice(0, at + 1)].find(isLeft) || null;
   }
   element.textContent = JSON.stringify(data);
 
@@ -38,16 +68,38 @@
       Object.assign(read, kept());  // posts opened since this page was left
       return Response.json(markRead(await (await send(path)).json()));
     }
+    if (path === SETTINGS) {
+      const settings = await (await send(path)).json();
+      withStyle(settings.places);
+      markPaused(settings);
+      return Response.json(settings);
+    }
+    const watched = /\/posts\/(\w+)\/media\.json$/.exec(path);
+    if (watched) remember(watched[1], "open");
     if (!options || options.method !== "POST") return send(path, options);
     const skipped = /\/posts\/(\w+)\/skip$/.exec(path);
     if (skipped) remember(skipped[1], "skip");
-    const keeps = skipped || /\/(on|off)$/.test(path);
-    const refusal = "This is a demo, so nothing is saved. Your own Langosta keeps every change.";
+    const undone = /\/posts\/(\w+)\/unskip$/.exec(path);
+    if (undone) forget(undone[1]);
+    const switched = /\/subs\/(\w+)\/(on|off)$/.exec(path);
+    if (switched) pause(switched[1], switched[2] === "off");
+    const keeps = skipped || undone || switched;
+    const change = path === "/demo/settings" ? JSON.parse(options.body) : {};
+    if (change.read_style) {
+      store("demo-style", change.read_style);
+      return Response.json({ places: withStyle(data.places), sizes: data.sizes });
+    }
+    const refusal = "The demo does not save this one. Your own Langosta keeps every change.";
     if (path.endsWith("/remove")) return new Response(refusal, { status: 400 });
     return Response.json(keeps ? {} : { error: refusal });
   };
 
   addEventListener("click", (event) => {
+    if (event.target.closest?.(".apart-btn")) {
+      event.stopPropagation();
+      alert("The demo keeps this story in one piece. In your own Langosta the post leaves it and gets its own place on the list.");
+      return;
+    }
     const link = event.target.closest?.("a[href]");
     if (!link || !link.hostname.endsWith(".example")) return;
     event.preventDefault();

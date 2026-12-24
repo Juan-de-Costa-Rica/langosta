@@ -42,19 +42,21 @@ def rank(posts, usual, habits, now):
 
 def _why(post, ratio, age):
     if ratio >= 2:
-        return f"{ratio:.0f}× usual for r/{post['sub']}"
+        return f"{ratio:.0f}× usual"
     per_hour = post["comments_n"] / max(1.0, age)
     return f"{per_hour:.0f} comments an hour" if per_hour >= 40 else ""
 
 
 def topic_order(settings, habits):
-    """The topics, most opened first. A topic too new to judge counts as average."""
+    """The topics in the reader's own order, or most opened first. A topic too new to judge counts as average; one without subs comes last."""
+    if settings.own_order:
+        return list(settings.topics)
     rates = {t.key: (habits.topics.get(t.key, (0, 0))[0] + 1) / (habits.shown[t.key] + 2)
              for t in settings.topics if habits.shown.get(t.key, 0) >= ENOUGH_SHOWN}
     if not rates:
         return list(settings.topics)
     average = median(rates.values())
-    return sorted(settings.topics, key=lambda t: -rates.get(t.key, average))
+    return sorted(settings.topics, key=lambda t: (not t.subs, -rates.get(t.key, average)))
 
 
 def topic_places(settings, habits):

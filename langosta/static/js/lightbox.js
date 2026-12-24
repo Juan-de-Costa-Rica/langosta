@@ -1,8 +1,9 @@
 // The full-size picture viewer over a page.
 
+import { closeOnBack } from "./back-closes.js";
 import { el } from "./dom.js";
 
-/** Click toggles fit and full size; zoomed, the mouse pans. Esc or ✕ closes. */
+/** Click toggles fit and full size; zoomed, the mouse pans. Esc, ✕ or Back closes. */
 export function lightbox(src) {
   const image = el("img", { src, alt: "" });
   const stage = el("div", { class: "lb-stage" }, image);
@@ -29,7 +30,9 @@ export function lightbox(src) {
   function close() {
     box.remove();
     document.removeEventListener("keydown", onKey);
+    isClosed();
   }
+  const isClosed = closeOnBack(close);
   document.addEventListener("keydown", onKey);
   document.body.append(box);
 }

@@ -25,6 +25,7 @@ MEDIA_PATHS = ("/img/", "/preview/", "/thumb/", "/emoji/", "/packaged/", "/packa
 
 # redlib names the sub when its rules are the cause: "r/x is gated and only available with a Reddit session".
 CLOSED_SUB = re.compile(r"r/\w+ (is|has been) ")
+ABOUT_THE_SUB = re.compile(r"r/\w+ ")  # those, and "r/x does not exist"
 
 # redlib's other titles when the post or its sub is the cause, and what to tell the reader.
 UNAVAILABLE = (

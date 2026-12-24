@@ -1,8 +1,8 @@
 """The list: which posts are on it, where they sit, and when places free up.
 
 The list has a fixed number of places. A post that was read keeps its place until it is
-a day old, so the list ends; then a fresh post may take the place. With `refill` on, a
-read post gives its place away at once.
+a day old, so the list ends; then a fresh post may take the place. A reader who still
+wants something asks for more: a few posts beyond the places, in a section of their own.
 """
 import threading
 import time
@@ -18,6 +18,7 @@ TOP_PLACES = 2
 STORY_MEMORY = 48 * HOUR  # how long the news behind a read post stays off the list
 HABITS_DAYS = 30
 CACHE_SECONDS = 60  # a built list is reused this long while nothing changes
+MORE_POSTS = 3  # how many posts one press of the button brings
 LEADS = ("top", "lead")  # places at the top: big news, and the "For you" post
 
 
@@ -30,7 +31,8 @@ class FeedList:
     places: int
     held: dict  # id: when its place frees up
     sizes: dict = field(default_factory=dict)  # pickiness: how many posts the list would hold
-    near_misses: list = field(default_factory=list)  # posts that just missed the list
+    near_misses: list = field(default_factory=list)  # posts that just missed the list, best first
+    extra_ids: set = field(default_factory=set)  # read posts beyond the places, which free none
 
     @property
     def unread(self):
@@ -38,11 +40,11 @@ class FeedList:
 
     @property
     def free_places(self):
-        return max(0, self.places - len(self.held))
+        return max(0, self.places - len(self.held.keys() - self.extra_ids))
 
     @property
     def next_free_at(self):
-        return min(self.held.values(), default=None)
+        return min((at for pid, at in self.held.items() if pid not in self.extra_ids), default=None)
 
     def leaves_at(self, post):
         if post["id"] in self.held:
@@ -97,9 +99,40 @@ class Feed:
             if memory.pop(pid, None):
                 self.store.set_state("read_stories", memory)
 
+    def bring_more(self):
+        """Put the best posts that missed the list on it, from different subs when there are enough."""
+        feed_list = self.current()
+        if feed_list is None:
+            return
+        first_of_sub = {}
+        for post in feed_list.near_misses:
+            first_of_sub.setdefault(post["sub"].lower(), post["id"])
+        others = [p["id"] for p in feed_list.near_misses if p["id"] not in first_of_sub.values()]
+        now = self.clock()
+        with self._lock:
+            asked = {pid: at for pid, at in self.store.state("more", {}).items() if now - at < DAY}
+            self.store.set_state("more", {**asked, **dict.fromkeys([*first_of_sub.values(), *others][:MORE_POSTS], now)})
+
+    def unskip(self, pid):
+        """Take a skip back: the post is unread again, and so is its story."""
+        if self.current() is None:
+            return
+        with self._lock:
+            build = self._cached[-1]
+            self.store.unmark_skip(pid)
+            story = {p["id"] for p in build.groups[build.group_of[pid]]} if pid in build.group_of else {pid}
+            if not any(other in build.reads for other in story - {pid}):
+                memory = self.store.state("read_stories", {})
+                self.store.set_state("read_stories", {other: post for other, post in memory.items() if other not in story})
+
 
 def _recent(times, now):
     return {name: at for name, at in times.items() if now - at < STORY_MEMORY}
+
+
+def learned_habits(store, pool, now):
+    """The habits the list follows. They move on with each fetch: else reading one post would move the others."""
+    return store.habits(now - HABITS_DAYS * DAY, pool.at if pool else None)
 
 
 def listed_extras(store, settings, now):
@@ -115,12 +148,14 @@ class _Build:
 
     def __init__(self, store, pool, now):
         self.store, self.pool, self.now = store, pool, now
+        self.in_pool = {post["id"]: post for post in pool.popular + pool.posts}
         self.settings = store.settings()
-        self.habits = store.habits(now - HABITS_DAYS * DAY)
+        self.habits = learned_habits(store, pool, now)
         self.usual = store.usual_comments()
         self.shown = store.shown_since(now - 2 * DAY)
         self.reads = {pid: (at, how) for pid, at, how in store.reads_since(now - 7 * DAY)}
         self.memory = {pid: post for pid, post in store.state("read_stories", {}).items() if now - post["at"] < STORY_MEMORY}
+        self.more = {pid: at for pid, at in store.state("more", {}).items() if now - at < DAY}
         self._group()
 
     def _group(self):
@@ -153,7 +188,8 @@ class _Build:
 
     def run(self):
         settings = self.settings
-        held = self._held()
+        places = ranking.topic_places(settings, self.habits)
+        held = self._within_places(self._held(), places)
         gone = set(self.reads) | set(self.memory)
         told = {n for n, group in enumerate(self.groups) if any(p["id"] in gone for p in group)}
         self._remember(told)
@@ -162,13 +198,16 @@ class _Build:
         leads = self._leads(candidates, held)
         lead_ids = {p["id"] for p in leads}
         order = ranking.topic_order(settings, self.habits)
-        places = ranking.topic_places(settings, self.habits)
         rest = self.rank([p for p in map(self.with_story, candidates) if p["id"] not in lead_ids])
+        more = self._asked_for(rest)
+        more_ids = {p["id"] for p in more}
+        rest = [p for p in rest if p["id"] not in more_ids]
         in_topics = self._held_by_topic(held)
         by_bar = {name: ranking.fill_topics(rest, order, places, in_topics, settings.per_sub, bar) for name, bar in BARS.items()}
         chosen = leads + by_bar[settings.bar]
-        chosen += self._popular({p["id"] for p in chosen}, gone, told, held)
+        chosen += self._popular({p["id"] for p in chosen + more}, gone, told, held)
         others = len(chosen) - len(by_bar[settings.bar])
+        chosen += more
         self.store.save_shown([(_place(p), p) for p in chosen if self.shown.get(p["id"]) != dict(p, place=_place(p))], self.now)
 
         listed = {p["id"] for p in chosen}
@@ -181,18 +220,16 @@ class _Build:
             places=sum(places.values()) + self._top_places() + settings.popular,
             held=held,
             sizes={name: len(posts) + others for name, posts in by_bar.items()},
-            near_misses=near)
+            near_misses=near,
+            extra_ids={pid for pid in held if self._section_of(pid) == "more"})
 
     def _held(self):
         """{id: when it frees its place} of read posts that still keep one, soonest first."""
-        if self.settings.refill:
-            return {}
-        pool = {p["id"]: p for p in self.pool.posts + self.pool.popular}
         held = {}
         for pid, (at, how) in self.reads.items():
             if how == "link":
                 continue
-            post = pool.get(pid) or self.shown.get(pid)
+            post = self.in_pool.get(pid) or self.shown.get(pid)
             hours = LEAD_HOURS if self.shown.get(pid, {}).get("place") in LEADS else LIST_HOURS
             made = posted_at(post) if post else None
             until = made + hours * HOUR if made else at + DAY
@@ -200,16 +237,40 @@ class _Build:
                 held[pid] = until
         return dict(sorted(held.items(), key=lambda item: item[1]))
 
+    def _within_places(self, held, places):
+        """A section with more read posts than places, because Settings took some away, keeps the last to leave."""
+        room = {**places, "top": self._top_places(), "popular": self.settings.popular, "more": len(held)}
+        kept = {}
+        for pid in reversed(held):
+            section = self._section_of(pid)
+            if room.get(section, 0) > 0:
+                room[section] -= 1
+                kept[pid] = held[pid]
+        return dict(reversed(kept.items()))
+
+    def _section_of(self, pid):
+        """Where a read post sits: "top", "popular", "more" or a topic's key. None for one the list cannot show, or no longer may."""
+        shown = self.shown.get(pid)
+        post = self.in_pool.get(pid) or shown
+        if not post or self.settings.hides(post):
+            return None
+        place = shown["place"] if shown else ""
+        topic = self.settings.topic_of(post["sub"])
+        if place == "more":
+            return "more"
+        if place == "popular" or not (place or topic):
+            return "popular"
+        return "top" if topic and place in LEADS else topic or None
+
     def _held_by_topic(self, held):
         """{topic key: {sub: places held}}, for posts below the top; "popular" is one of the keys."""
-        popular = {p["id"]: dict(p, place="popular") for p in self.pool.popular if not self.settings.follows(p["sub"])}
-        pool = {p["id"]: dict(p, place=self.settings.topic_of(p["sub"])) for p in self.pool.posts}
         counts = {}
         for pid in held:
-            post = self.shown.get(pid) or popular.get(pid) or pool.get(pid)
-            if post and post["place"] not in LEADS:
-                subs = counts.setdefault(post["place"], {})
-                subs[post["sub"].lower()] = subs.get(post["sub"].lower(), 0) + 1
+            section = self._section_of(pid)
+            if section != "top":
+                sub = (self.shown.get(pid) or self.in_pool[pid])["sub"].lower()
+                subs = counts.setdefault(section, {})
+                subs[sub] = subs.get(sub, 0) + 1
         return counts
 
     def _remember(self, told):
@@ -233,12 +294,17 @@ class _Build:
                 best[story] = (score, post)
         return [post for _, post in best.values()]
 
+    def _asked_for(self, posts):
+        """Those of `posts` that the reader asked for on top of the list. Another post may tell the story by now."""
+        asked = {self.group_of[pid]: at for pid, at in self.more.items() if pid in self.group_of}
+        return [dict(p, more=True, asked=asked[self.group_of[p["id"]]]) for p in posts if self.group_of[p["id"]] in asked]
+
     def _top_places(self):
         return 0 if self.settings.top == "off" else TOP_PLACES
 
     def _top_holders(self, held):
         """Read posts that keep a place at the top, the last to leave first."""
-        return [pid for pid in reversed(held) if self.shown.get(pid, {}).get("place") in LEADS][:TOP_PLACES]
+        return [pid for pid in reversed(held) if self._section_of(pid) == "top"]
 
     def _leads(self, candidates, held):
         """New posts for the free places at the top: big news, then one post for the reader."""
@@ -277,40 +343,37 @@ class _Build:
             if post["id"] in gone or story is None or story in taken or self.settings.follows(post["sub"]):
                 continue
             taken.add(story)
-            points = post.get("score_n", 0)  # 0 while Reddit hides it
-            why = f"popular on Reddit, {points:,} points" if points else "popular on Reddit"
-            picks.append(self.with_story(dict(post, topic="popular", popular=True, rank=0, pos=position, why=why)))
+            picks.append(self.with_story(dict(post, topic="popular", popular=True, rank=0, pos=position, why=_points(post))))
         return picks
 
     def _read_posts(self, held):
         """The read posts that keep a place, as rows the page can gray out where they sat."""
-        pool = {p["id"]: p for p in self.pool.popular + self.pool.posts}
         popular = {p["id"]: n for n, p in enumerate(self.pool.popular)}
         rows = []
         for pid in held:
             shown = self.shown.get(pid, {})
-            post = pool.get(pid) or shown
-            if not post or self.settings.hides(post):
-                continue
-            place = shown.get("place")
-            topic = self.settings.topic_of(post["sub"])
-            is_popular = place == "popular"
-            if not topic and not is_popular:
-                continue  # its sub was removed
-            row = self.with_story(dict(post, topic="popular" if is_popular else topic, popular=is_popular))
+            post = self.in_pool.get(pid) or shown
+            section = self._section_of(pid)
+            is_popular = section == "popular"
+            topic = self.settings.topic_of(post["sub"]) if section in ("top", "more") else section
+            row = self.with_story(dict(post, topic=topic, popular=is_popular))
             if is_popular:
-                rows.append(dict(row, rank=0, pos=popular.get(pid, len(popular)), why=shown.get("why", "")))
+                rows.append(dict(row, rank=0, pos=popular.get(pid, len(popular)), why=_points(post)))
                 continue
             row = self.rank([row])[0]
-            rows.append(dict(row, why=shown["top_why"]) if place in LEADS else row)
+            if section == "more":
+                row.update(more=True, asked=shown.get("asked", 0))
+            rows.append(dict(row, why=shown["top_why"]) if section == "top" else row)
         return rows
 
     def _in_order(self, posts, order, held):
-        """The top, then each topic by rank, then Popular in Reddit's order."""
+        """The top, then each topic by rank, then Popular in Reddit's order, then what the reader asked for."""
         sections = {topic.key: n for n, topic in enumerate(order, start=1)}
         at_top = set(self._top_holders(held))
 
         def position(post):
+            if post.get("more"):
+                return len(sections) + 2, post["asked"], -post["rank"]
             if post.get("popular"):
                 return len(sections) + 1, post["pos"]
             is_top = post.get("lead") or post["id"] in at_top
@@ -318,7 +381,12 @@ class _Build:
         return sorted(posts, key=position)
 
 
+def _points(post):
+    points = post.get("score_n", 0)  # 0 while Reddit hides it
+    return f"{points:,} points" if points else ""
+
+
 def _place(post):
     if post.get("lead"):
         return "top" if post["big"] else "lead"
-    return post["topic"]
+    return "more" if post.get("more") else post["topic"]

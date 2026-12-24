@@ -175,14 +175,19 @@ class Store:
         """Record a post as "open", "skip", or "link" (opened by its link, never listed). The first mark wins."""
         self._write("INSERT OR IGNORE INTO reads VALUES (?, ?, ?)", pid, now or time.time(), how, changes_list=True)
 
+    def unmark_skip(self, pid):
+        self._write("DELETE FROM reads WHERE id = ? AND how = 'skip'", pid, changes_list=True)
+
     def reads_since(self, since):
         """[(id, at, how)], oldest first."""
         return self._rows("SELECT id, at, how FROM reads WHERE at >= ? ORDER BY at", since)
 
-    def habits(self, since):
+    def habits(self, since, until=None):
+        """What the reader did with the posts listed after `since`; marks made after `until` do not count yet."""
         habits = Habits()
         rows = self._rows("""SELECT json_extract(post, '$.sub'), json_extract(post, '$.topic'), how
-                             FROM shown LEFT JOIN reads USING (id) WHERE shown.at >= ? AND place != 'popular'""", since)
+                             FROM shown LEFT JOIN reads ON reads.id = shown.id AND reads.at <= ?
+                             WHERE shown.at >= ? AND place != 'popular'""", until or time.time(), since)
         for sub, topic, how in rows:
             habits.shown[topic] = habits.shown.get(topic, 0) + 1
             for counts, name in ((habits.subs, sub.lower()), (habits.topics, topic)):

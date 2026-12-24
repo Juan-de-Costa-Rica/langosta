@@ -6,11 +6,11 @@ from datetime import datetime, timezone
 
 from . import ranking, speech
 from .articles import Articles
-from .feed import HABITS_DAYS, TOP_PLACES, Feed
+from .feed import HABITS_DAYS, MORE_POSTS, TOP_PLACES, Feed, learned_habits
 from .library import Library
 from .posts import age_text, is_media
 from .reddit_session import RedditSession
-from .redlib import CLOSED_SUB, Redlib
+from .redlib import ABOUT_THE_SUB, Redlib, RedditError
 from .refresher import MIN_DISCUSSION_COMMENTS, STALE_AFTER, Refresher
 from .settings import CHOICES, NOT_SUBS, SUB_NAME, Settings, SettingsError
 from .store import DAY, Store
@@ -39,8 +39,8 @@ class App:
     def start(self):
         threading.Thread(target=self.refresher.run_forever, name="refresher", daemon=True).start()
 
-    def shared_data(self):
-        topics = [{"key": t.key, "name": t.name, "color": t.color, "subs": t.subs} for t in self.store.settings().topics]
+    def shared_data(self, topics=None):
+        topics = [{"key": t.key, "name": t.name, "color": t.color, "subs": t.subs} for t in topics or self.store.settings().topics]
         return {"name": self.config.name, "topics": topics, "session": self.session.status(self.refresher.is_refused)}
 
     # The list
@@ -48,7 +48,7 @@ class App:
     def list_data(self):
         today = datetime.now().strftime("%Y-%m-%d") if self.config.time_zone else ""
         data = dict(self.shared_data(), today=today, posts=[], order=[], top_ids=[], frees="", error="",
-                    note="", no_subs=not self.store.settings().active_subs)
+                    note="", is_fetching=self.refresher.owes_posts, no_subs=not self.store.settings().active_subs, more=0, read_style=self.store.settings().read_style)
         feed_list = self.feed.current()
         if feed_list is None:
             return dict(data, loading=True, error=self.refresher.last_error)
@@ -58,7 +58,8 @@ class App:
         elif self.redlib.refuses_posts:
             data["note"] = "Reddit does not open posts right now. Those with a saved copy still open."
         rows = [self._row(post, feed_list) for post in feed_list.posts]
-        return dict(data, loading=False, posts=rows, order=feed_list.order, top_ids=feed_list.top_ids, frees=iso(feed_list.next_free_at))
+        return dict(data, loading=False, posts=rows, order=feed_list.order, top_ids=feed_list.top_ids, frees=iso(feed_list.next_free_at),
+                    more=min(MORE_POSTS, len(feed_list.near_misses)))
 
     def _row(self, post, feed_list):
         is_big = post.get("lead") or post["id"] in feed_list.top_ids  # a read top story keeps its place, and its large picture
@@ -71,8 +72,10 @@ class App:
         return picture or self._article_picture(post)
 
     def _large_picture(self, post):
+        """The article's picture or the post's own, else that of another article about the same news: some sites refuse us."""
         saved = self.store.thread(post["id"])
-        return self._article_picture(post) or post.get("image") or (saved[1]["post"].get("poster") if saved else "") or ""
+        own = self._article_picture(post) or post.get("image") or (saved[1]["post"].get("poster") if saved else "")
+        return own or next(filter(None, map(self._article_picture, self.feed.story_of(post["id"]))), "")
 
     def _article_picture(self, post):
         article = self.articles.known(post["link"]) if post.get("link") else None
@@ -96,6 +99,7 @@ class App:
             post={**thread["post"], **facts},
             comments=thread["comments"],
             saved_at=iso(thread.get("saved_at")),
+            saved_because=thread.get("saved_because", ""),
             article_state=self._article_state(thread["post"]),
             left=len(feed_list.unread) if feed_list else 0,
             next={"id": following["id"], "title": following["title"]} if following else None,
@@ -158,13 +162,14 @@ class App:
                 opened, skipped = habits.subs.get(sub.lower(), (0, 0))
                 subs.append({"topic": topic.key, "sub": sub, "off": settings.is_off(sub), "opens": opened, "skips": skipped,
                              "usual": usual.get(sub.lower())})
-        slots = ranking.topic_places(settings, habits)
+        learned = learned_habits(self.store, self.store.pool(), self.clock())
+        slots = ranking.topic_places(settings, learned)
         tops = 0 if settings.top == "off" else TOP_PLACES
         places = {"slots": slots, "chosen": {t.key: t.slots for t in settings.topics}, "fixed": all(t.slots is not None for t in settings.topics), "tops": tops,
                   "cap": sum(slots.values()) + tops + settings.popular, "extra_min": MIN_DISCUSSION_COMMENTS}
         choices = {name: getattr(settings, name) for name in CHOICES}
         feed_list = self.feed.current()
-        return dict(self.shared_data(), subs=subs, places={**places, **choices}, sizes=feed_list.sizes if feed_list else {})
+        return dict(self.shared_data(ranking.topic_order(settings, learned)), subs=subs, places={**places, **choices}, sizes=feed_list.sizes if feed_list else {})
 
     def edit_settings(self, data):
         """Change some settings; returns the counts that follow from them."""
@@ -198,9 +203,11 @@ class App:
             raise SettingsError(f"r/{name} is already on your list.")
         try:
             sub = self.redlib.find_sub(name)
-        except Exception as error:
-            reason = str(error) if CLOSED_SUB.match(str(error)) else f"r/{name} could not be found on Reddit"
-            raise SettingsError(f"{reason}.") from error
+        except RedditError as error:
+            reason = str(error).rstrip(".")
+            if ABOUT_THE_SUB.match(reason):
+                raise SettingsError(f"{reason}.") from error
+            raise SettingsError(f"Could not look for r/{name}: {reason}. Try again in a while.") from error
         if not sub:
             raise SettingsError(f"r/{name} has no posts, or it is private or banned.")
         self.store.change_settings(lambda current: current if current.follows(sub) else current.with_sub(sub, topic_key))

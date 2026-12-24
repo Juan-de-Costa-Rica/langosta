@@ -118,7 +118,7 @@ def save_demo(out):
     for name, draw in pictures.ALL.items():
         save(out / f"img/{name}.svg", draw())
         save(out / f"preview/pre/{name}.svg", draw())  # the small one of the list
-    listed = json.dumps([{"id": post["id"], "title": post["title"]} for post in shown])
+    listed = json.dumps([{"id": post["id"], "sub": post["sub"], "title": post["title"]} for post in shown])
     save(out / "demo.js", (HERE / "demo.js").read_text().replace("LISTED = []", f"LISTED = {listed}"))
 
 

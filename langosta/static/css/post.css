@@ -62,6 +62,8 @@ body:not(.m-col) .open-src, body:not(.m-col) .col-only { display: none; }
 .pp { margin-bottom: var(--sp-5); padding: var(--sp-4) var(--sp-5) var(--sp-4) calc(var(--sp-5) - 3px); background: var(--card); border: 1px solid var(--hair); border-left: 3px solid var(--c, var(--accent)); border-radius: 10px; }
 .pp-meta { display: flex; gap: var(--sp-2); align-items: center; flex-wrap: wrap; font-size: var(--fs-meta); font-weight: 500; color: var(--muted); }
 .pp-meta .chip { font-size: var(--fs-meta); }
+.pp-linked { margin: var(--sp-3) 0 0; font-weight: 600; font-size: var(--fs-ui); }
+.talk:focus { outline: none; }
 .post-row { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: var(--sp-2); }
 .post-pill { font: inherit; font-size: var(--fs-ui); font-weight: 600; color: var(--ink); background: none; border: 0; border-bottom: 2px solid var(--ink); padding: 4px 0; cursor: pointer; }
 .post-pill.off { color: var(--muted); border-color: transparent; }
@@ -105,6 +107,7 @@ body:not(.m-col) .open-src, body:not(.m-col) .col-only { display: none; }
 .cm-tools { display: flex; gap: var(--sp-2); align-items: center; flex-wrap: wrap; margin: 0 0 var(--sp-3); }
 .cm-tools h2 { font-size: var(--fs-post); font-weight: 700; margin: 0 auto 0 0; }
 .cm-tools h2 small { font-size: var(--fs-meta); font-weight: 500; }
+::highlight(found) { background: #ffe08a; color: #1c1c1e; }
 .cm-tools input { font: inherit; font-size: var(--fs-ui); padding: 4px var(--sp-3); border: 1px solid var(--hair); border-radius: 8px; background: var(--card); color: var(--ink); flex: 1 1 160px; min-width: 0; }
 
 /* A story told in several subs */
@@ -113,18 +116,15 @@ body:not(.m-col) .open-src, body:not(.m-col) .col-only { display: none; }
 .story-slot.loading { opacity: .5; transition: opacity .15s; }
 .cm-head .chip { margin-right: 2px; }
 
-/* An answer in a mix: its name line takes the sub's color under the pointer and while it is folded. The band reaches into the gutter, so the words line up. */
-.cm.has-sub > .cm-main > .cm-head { --muted: color-mix(in srgb, var(--ink) 74%, var(--bg)); margin: 0 0 6px -6px; padding: 4px 6px; border-radius: 4px; transition: background .15s; }
-.cm.has-sub.folded > .cm-main > .cm-head { background: color-mix(in srgb, var(--sc) 14%, transparent); }
+/* An answer in a mix */
+.cm.has-sub > .cm-main > .cm-head { --muted: color-mix(in srgb, var(--ink) 74%, var(--bg)); margin: 0 0 6px -6px; padding: 4px 6px; }
 .cm.has-sub > .cm-main > .cm-head > .top { color: color-mix(in srgb, var(--top) 75%, var(--ink)); }
-/* After a tap a phone keeps :hover, and an open branch would look closed. */
-@media (hover: hover) { .cm.has-sub > .cm-main > .cm-head:hover { background: color-mix(in srgb, var(--sc) 20%, transparent); } }
-.cm.has-sub > .cm-main > .cm-head:hover b { color: var(--ink); }
 .cm.has-sub > .gut .rail::before { width: 3px; background: color-mix(in srgb, var(--sc) 50%, var(--bg)); }
 .cm.has-sub .rail:hover::before { background: var(--sc); }
 
 /* The bar of subs over the comments: each piece as wide as the sub's share, but never narrower than its name. */
 .mix-subs { display: flex; flex-wrap: wrap; gap: 8px 3px; font-size: var(--fs-ui); }
+.mix-subs[hidden] { display: none; }
 .mix-chip { position: relative; display: flex; gap: .35em; flex: var(--n) 1 0; min-width: max-content; padding: 11px 10px 3px 0; }
 .mix-chip::before { content: ""; position: absolute; inset: 0 0 auto; height: 6px; background: color-mix(in srgb, var(--c) 50%, var(--bg)); transition: background .15s; }
 .mix-chip:hover::before { background: var(--c); }
@@ -141,7 +141,7 @@ body:not(.m-col) .open-src, body:not(.m-col) .col-only { display: none; }
 .mix-chip:hover .mix-n, .mix-chip:focus-within .mix-n { visibility: hidden; }
 .mix-all { color: var(--muted); margin-left: auto; padding: 11px 0 3px 10px; }
 /* "All" has work only while a sub is off. A wide bar keeps its place, so nothing moves; on a phone it would take a row of its own. */
-.all-on .mix-all { visibility: hidden; }
+.all-on .mix-all { visibility: hidden; height: 0; padding-block: 0; }
 @media (max-width: 700px) { .all-on .mix-all { display: none; } }
 .mix-all:hover { color: var(--ink); text-decoration: underline; }
 
@@ -175,8 +175,20 @@ body:not(.m-col) .open-src, body:not(.m-col) .col-only { display: none; }
 
 .cm.folded > .cm-main > .cm-head > b, .cm.folded > .cm-main > .cm-head > .cm-flair, .cm.folded > .cm-main > .cm-head > .muted:not(.folded-n), .cm.folded > .cm-main > .cm-head > .op, .cm.folded > .cm-main > .cm-head > .top { display: none; }
 .cm.folded > .cm-main > .cm-head { flex-wrap: nowrap; min-width: 0; }
-.cm.folded > .cm-main > .cm-head > .snippet { display: block; flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: var(--fs-ui); color: var(--ink2); }
-.cm.folded > .cm-main > .cm-head > .folded-n { flex: none; }
+.cm.folded > .cm-main > .cm-head > .snippet { display: block; flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: var(--fs-ui); color: var(--muted); }
+
+/* What is folded away: dots that lead to its count, as on the contents page of a paper. They have the tone of the line beside the comment. */
+.cm { --dots: color-mix(in srgb, var(--ink) 28%, var(--bg)); }
+.cm.has-sub { --dots: color-mix(in srgb, var(--sc) 50%, var(--bg)); }
+:root[data-theme="dark"] .cm.has-sub { --dots: color-mix(in srgb, color-mix(in srgb, var(--sc) 70%, var(--ink)) 78%, var(--bg)); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .cm.has-sub { --dots: color-mix(in srgb, color-mix(in srgb, var(--sc) 70%, var(--ink)) 78%, var(--bg)); } }
+.dotted::before { content: ""; flex: 1; min-width: 40px; border-bottom: 2px dotted var(--dots); }
+@media (max-width: 700px) { .dotted::before { min-width: 14px; } } /* a phone needs the room for the words */
+.cm.folded > .cm-main > .cm-head > .folded-n { flex: 1 0 auto; }
+.kids-line { display: none; align-items: baseline; gap: var(--sp-2); width: 100%; margin-top: var(--sp-2); padding: 4px 0; border: 0; background: none; font: inherit; font-size: 13px; color: var(--muted); cursor: pointer; }
+.cm.has-sub > .cm-main > .kids-line { padding-right: 6px; } /* its count ends where that of a folded comment does */
+.kids-line:hover { color: var(--ink); }
+.cm.kids-folded:not(.folded) > .cm-main > .kids-line { display: flex; }
 
 .op { background: var(--accent); color: var(--on-accent); font-size: 11px; font-weight: 700; letter-spacing: .02em; padding: 0 5px; border-radius: 4px; line-height: 16px; }
 .top { --top: #b45309; color: var(--top); font-weight: 600; }
@@ -190,27 +202,38 @@ body:not(.m-col) .open-src, body:not(.m-col) .col-only { display: none; }
 
 .pp-body.clamp { max-height: calc(var(--lh-body) * 1em * 8); overflow: hidden; -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent); }
 .pp-skip { margin-left: auto; font-weight: 600; color: var(--accent); text-decoration: none; white-space: nowrap; }
+/* A phone shows the sub and the way to the comments on one line, the facts on the next. */
+@media (max-width: 700px) { .pp-facts { order: 1; flex-basis: 100%; } .pp-facts:first-child { order: 0; flex: 1 1 0; } }
 .cm-body.clamp { max-height: calc(var(--lh-body) * 1em * 10); overflow: hidden; -webkit-mask-image: linear-gradient(#000 65%, transparent); mask-image: linear-gradient(#000 65%, transparent); }
 .more { font: inherit; font-size: var(--fs-ui); font-weight: 600; color: var(--accent); background: none; border: 0; padding: var(--sp-1) 0 0; cursor: pointer; }
 .folded-n { display: none; }
 .cm.folded > .cm-main > .cm-body, .cm.folded > .cm-main > .cm-kids, .cm.folded > .cm-main > .more { display: none; }
-.cm.folded > .cm-main > .cm-head .folded-n { display: inline; }
-.cm.folded > .cm-main > .cm-head { opacity: .6; margin-bottom: 0; }
-.cm.has-sub.folded > .cm-main > .cm-head { opacity: .9; }
+.cm.folded > .cm-main > .cm-head .folded-n { display: flex; align-items: baseline; gap: var(--sp-2); }
+.cm.folded > .cm-main > .cm-head { opacity: .9; margin-bottom: 0; }
 .cm.folded > .gut .rail { display: none; }
-.cm.folded > .gut .pill { opacity: .6; }
+.cm.folded > .gut .pill { opacity: .7; }
 .cm.kids-folded > .cm-main > .cm-kids { display: none; }
 .cm.flash > .cm-main { animation: flash 1.2s ease; border-radius: 8px; }
 @keyframes flash { 0% { background: color-mix(in srgb, var(--accent) 14%, transparent); } 100% { background: transparent; } }
 .cm.bot { display: block; font-size: var(--fs-meta); color: var(--muted); margin: 0 0 var(--gap-answer); padding: var(--sp-2) var(--sp-3); border: 1px dashed var(--hair); border-radius: 8px; }
 .cm.bot summary { cursor: pointer; font-weight: 500; }
-.cm.bot .md { font-size: var(--fs-ui); margin-top: var(--sp-2); }
+.cm.bot > .md { font-size: var(--fs-ui); margin-top: var(--sp-2); }
+.cm.bot > .cm { color: var(--ink); font-size: var(--fs-body); margin-top: var(--gap-reply); }
 
-.cm-head:hover b { color: var(--accent); }
+/* Under the pointer the name line says at its end what a click does. The word lies over the line, so nothing moves. Not on a touch screen, which keeps :hover after a tap. */
+@media (hover: hover) {
+  .cm-head { position: relative; }
+  .cm-head:hover b { color: var(--ink); }
+  .cm-head:hover::after { content: "Fold"; position: absolute; top: 0; right: 0; padding: inherit; padding-left: var(--sp-3); background: var(--bg); color: var(--muted); }
+  .cm.folded > .cm-main > .cm-head:hover { opacity: 1; }
+  .cm.folded > .cm-main > .cm-head:hover::after { content: "Open"; }
+  .cm.folded > .cm-main > .cm-head:hover .folded-n { color: transparent; }
+}
 
 .cm.d0.folded { margin-top: var(--gap-reply); }
 .shorts { margin: var(--gap-reply) 0 0 var(--gut); font-size: var(--fs-meta); }
 .shorts > summary { cursor: pointer; color: var(--muted); font-weight: 500; list-style: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shorts > summary::-webkit-details-marker { display: none; }
 .shorts > summary::before { content: "▸ "; }
 .shorts[open] > summary::before { content: "▾ "; }
 .shorts > .cm { font-size: var(--fs-body); }

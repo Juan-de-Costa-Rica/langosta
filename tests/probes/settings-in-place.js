@@ -2,6 +2,7 @@
 import { report, until, wait } from "./common.js";
 
 await until(() => document.querySelector(".set-topic"));
+await document.fonts.ready;
 window.still = true;
 const said = [];
 const expect = (what, right) => { if (!right) said.push(what); };

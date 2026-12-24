@@ -12,6 +12,7 @@ import unittest
 import urllib.error
 import urllib.parse
 import urllib.request
+from collections import Counter
 from pathlib import Path
 from unittest import mock
 
@@ -19,6 +20,7 @@ from langosta import articles, reddit_session, redlib, web_client
 from langosta.app import App
 from langosta.config import Config
 from langosta.server import make_server
+from langosta.settings import Settings
 from langosta.store import Store
 
 from .fake_redlib import VIDEO, FakeRedlib, Post
@@ -211,6 +213,55 @@ class TheList(AppTest):
         self.assertEqual(self.rows()["text2"]["how"], "skip")
         self.assertEqual(self.call("/posts/unknown1/skip", method="POST")[0], 204)
 
+    def test_a_skip_can_be_undone(self):
+        before = self.page("/")["posts"]
+        for pid in ("text2", before[0]["id"]):
+            self.call(f"/posts/{pid}/skip", method="POST")
+            self.assertEqual(self.rows()[pid]["how"], "skip")
+            self.assertEqual(self.call(f"/posts/{pid}/unskip", method="POST")[0], 204)
+            self.assertEqual([(p["id"], p["how"]) for p in self.page("/")["posts"]], [(p["id"], "") for p in before], "as if nothing happened")
+        self.page("/posts/text1")
+        self.call("/posts/text1/unskip", method="POST")
+        self.assertEqual(self.rows()["text1"]["how"], "open", "only a skip is taken back")
+
+    def test_more_posts_when_asked(self):
+        self.call("/settings", {"topics": [dict(t, slots=1) for t in self.page("/settings")["topics"]], "popular": 0})
+        before = self.page("/")
+        free, frees = self.app.feed.current().free_places, before["frees"]
+        self.assertEqual(before["more"], 3)
+        status, _, body = self.call("/more", {})
+        after = json.loads(body)
+        more = [p["id"] for p in after["posts"] if p.get("more")]
+        self.assertEqual((status, len(more), [p["id"] for p in after["posts"]]), (200, 3, [p["id"] for p in before["posts"]] + more))
+        self.page(f"/posts/{more[0]}")
+        rows = self.rows()
+        self.assertEqual((rows[more[0]]["how"], rows[more[0]]["more"], len(rows)), ("open", True, len(after["posts"])))
+        self.assertEqual((self.app.feed.current().free_places, self.page("/")["frees"]), (free, frees), "it holds no place of the list")
+        again = json.loads(self.call("/more", {})[2])["posts"]
+        self.assertEqual([p["id"] for p in again][:len(after["posts"])], [p["id"] for p in after["posts"]], "the next ones come after")
+        self.ahead = 25 * 3600
+        self.assertFalse([p for p in self.page("/")["posts"] if p.get("more")])
+
+    def test_what_was_asked_for_is_not_in_popular_too(self):
+        link = "https://example.net/ferry"
+        self.fake.posts.append(Post("ferry1", "linux", "Ferry crew frees a whale", 2, 2, link=link))
+        self.fake.popular.insert(0, Post("ferry2", "OutsideSub", "Whale freed by the ferry crew", 900, 2, link=link))
+        self.app.refresher.refresh()
+        self.app.store.set_state("more", {"ferry1": self.app.clock()})
+        told = [p["id"] for p in self.page("/")["posts"] if p["id"].startswith("ferry")]
+        self.assertEqual(len(told), 1, told)
+
+    def test_new_posts_are_fetched_when_all_is_read(self):
+        for post in self.page("/")["posts"]:
+            self.app.store.mark(post["id"], "skip")
+        for post in self.page("/")["posts"]:
+            self.app.store.mark(post["id"], "skip")
+        self.assertFalse(self.app.feed.current().unread)
+        with mock.patch.object(type(self.app.feed.current()), "free_places", 0):
+            self.assertFalse(self.app.refresher.is_due(3600))
+            self.ahead = 2 * 3600
+            self.assertTrue(self.app.refresher.is_due(3600))
+
     def test_popular_comes_last_without_followed_subs(self):
         popular = [p for p in self.page("/")["posts"] if p.get("popular")]
         self.assertEqual([p["id"] for p in popular], ["pop0", "pop1", "pop2"])
@@ -310,6 +361,7 @@ class AnyPost(AppTest):
         self.app.library._recent.clear()
         data = self.page("/posts/text1")
         self.assertTrue(data["saved_at"].endswith("+00:00"))
+        self.assertEqual(data["saved_because"], "Reddit blocked this request (403 Forbidden)")
         for pid in ("new1", "new2", "new3"):
             self.assertIn("blocked", self.page(f"/posts/{pid}", 502)["error"])
         self.assertEqual(self.call("/healthz")[0], 503)
@@ -389,6 +441,11 @@ class Articles(AppTest):
             self.app.articles.use_removepaywall = True
             self.assertEqual(self.app.articles._read(self.url), {"title": "copy"})
 
+    def test_a_page_without_text_still_gives_its_picture(self):
+        self.web[self.url] = '<title>Bridge</title><meta property="og:image" content="/bridge.jpg"><p>Subscribe.</p>'
+        article = self.app.articles._read(self.url)
+        self.assertEqual((article["error"][:16], article["image"]), ("no readable text", "https://example.com/bridge.jpg"))
+
     def test_streamable(self):
         self.web[articles.STREAMABLE + "qa13lp"] = '{"files": {"mp4": {"url": "//cdn.example/v.mp4"}}}'
         self.assertEqual(articles.streamable_video("https://streamable.com/qa13lp"), "https://cdn.example/v.mp4")
@@ -440,13 +497,132 @@ class SettingsPage(AppTest):
         self.assertEqual(self.call("/subs/iceskating/remove", method="POST")[0], 204)
         self.assertEqual(self.call("/subs/iceskating/remove", method="POST")[0], 404)
 
-    def test_refill_gives_a_read_posts_place_away(self):
+    def test_what_a_read_post_does(self):
         self.app.refresher.refresh()
         self.page("/posts/text1")
-        self.assertIn("text1", self.rows())
-        self.call("/settings", {"topics": self.topics(), "refill": True})
-        self.assertNotIn("text1", self.rows())
-        self.assertEqual(self.app.feed.current().free_places, self.app.feed.current().places)
+        for style in ("thin", "gray", "sink", "same"):
+            self.assertEqual(self.call("/settings", {"read_style": style})[0], 200)
+            self.assertEqual(self.page("/")["read_style"], style)
+            self.assertIn("text1", self.rows(), "it keeps its place; the page decides how it looks")
+        self.assertEqual(self.call("/settings", {"read_style": "eat"})[0], 400)
+        self.assertEqual(Settings.from_dict({"topics": [], "read_style": "eat"}).read_style, "thin", "one that another version knew")
+        backup = json.loads(self.call("/settings/backup.json")[2])["settings"]
+        self.assertEqual(backup.pop("read_style"), "same")
+        old = {**backup, "refill": True}
+        self.assertEqual((Settings.from_dict(old).read_style, Settings.from_backup(old).read_style), ("thin", "thin"), "saved by version 1.0")
+
+    def test_own_order_of_topics(self):
+        self.app.refresher.refresh()
+        post = next(iter(self.app.store.shown_since(0).values()), None) or self.app.store.pool().posts[0]
+        for topic, sub in (("tech", "gadgets"), ("culture", "books")):
+            self.app.store.save_shown([(topic, dict(post, id=f"{sub}{n}", sub=sub, topic=topic)) for n in range(9)])
+        for n in range(9):
+            self.app.store.mark(f"books{n}", "open")
+        shown = [t["key"] for t in self.page("/settings")["topics"]]
+        self.assertEqual((shown, shown[0]), (self.page("/")["order"], "culture"), "Settings has the order of the page, most read first")
+        mine = self.topics()[::-1]
+        mine.append(mine.pop(0))
+        keys = [t["key"] for t in mine]
+        self.call("/settings", {"order": keys, "own_order": True})
+        self.assertEqual(self.page("/")["order"], keys)
+        self.assertEqual([t["key"] for t in self.page("/settings")["topics"]], keys)
+        self.call("/settings", {"topics": [*mine[::-1], {"key": "", "name": "Boats", "subs": []}]})
+        self.assertEqual([t["key"] for t in self.page("/settings")["topics"]][:-1], keys, "a tab with the old order does not undo it")
+        backup = json.loads(self.call("/settings/backup.json")[2])
+        self.assertTrue(backup["settings"]["own_order"])
+        self.call("/settings", {"order": keys[::-1], "own_order": True})
+        self.call("/settings/restore", backup)
+        self.assertEqual([t["key"] for t in self.page("/settings")["topics"]][:-1], keys)
+        self.call("/settings", {"own_order": False})
+        self.assertEqual(self.page("/")["order"][0], "culture")
+
+    def test_an_older_tab_takes_nothing_away(self):
+        old = self.topics()
+        keys = [t["key"] for t in old]
+        self.call("/settings", {"topics": [*old, {"key": "", "name": "Boats", "subs": []}], "was": keys})
+        self.assertEqual(self.call("/settings", {"slots": {"tech": 7}})[0], 200)
+        data = self.page("/settings")
+        self.assertEqual((data["places"]["slots"]["tech"], data["topics"][-1]["name"]), (7, "Boats"))
+        status, _, body = self.call("/settings", {"topics": [dict(old[0], name="Machines"), *old[1:]], "was": keys})
+        self.assertEqual((status, json.loads(body)["error"]), (400, "Your topics changed in another tab. Reload the page and try again."))
+
+    def test_a_sub_that_cannot_be_looked_up_is_not_called_unknown(self):
+        add = lambda name: json.loads(self.call("/subs", {"sub": name, "topic": "culture"})[2])["error"]
+        self.fake.errors["/r/nosuchsub"] = (404, "Error: r/nosuchsub does not exist")
+        self.assertEqual(add("nosuchsub"), "r/nosuchsub does not exist.")
+        self.fake.errors["/r/boats"] = (404, "Error: Reddit blocked this request (403 Forbidden)")
+        self.assertEqual(add("boats"), "Could not look for r/boats: Reddit blocked this request (403 Forbidden). Try again in a while.")
+
+    def test_the_list_knows_that_posts_are_on_their_way(self):
+        self.app.refresher.refresh()
+        self.assertFalse(self.page("/")["is_fetching"])
+        self.call("/subs/linux/off", method="POST")
+        self.assertFalse(self.page("/")["is_fetching"], "nothing to fetch")
+        self.call("/subs/linux/on", method="POST")
+        self.assertTrue(self.page("/")["is_fetching"])
+        self.app.refresher.refresh()
+        self.assertFalse(self.page("/")["is_fetching"])
+
+    def test_posts_stay_owed_until_they_come(self):
+        refresher = self.app.refresher
+        refresher.refresh()
+        refresher.ask()
+        with mock.patch.object(self.app.redlib, "hot_posts", side_effect=redlib.RedditError("no")), self.assertRaises(redlib.RedditError):
+            refresher.refresh()
+        self.assertTrue(refresher.owes_posts)
+        self.assertTrue(refresher.is_due(), "no wait for the usual two hours")
+        with mock.patch.object(self.app.redlib, "hot_posts", return_value=([], ["linux"])):
+            for owed in (True, True, True, False):
+                refresher.refresh()
+                self.assertEqual((refresher.owes_posts, refresher.is_due()), (owed, False), "a sub that stays closed is not asked for ever")
+
+    def test_a_redlib_that_is_down_is_not_asked_for_ever(self):
+        refresher = self.app.refresher
+        refresher.refresh()
+        refresher.ask()
+        runs = 0
+        with mock.patch.object(self.app.redlib, "hot_posts", side_effect=redlib.RedlibDown("no")), mock.patch("langosta.refresher.log"):
+            while refresher.is_due() and runs < 20:
+                refresher._running.acquire()
+                refresher._run()
+                runs += 1
+        self.assertEqual((runs, refresher.owes_posts), (4, False))
+
+    def test_a_change_cuts_the_copies_short(self):
+        def ask(pid, calmly):
+            self.app.refresher.ask()
+        with mock.patch.object(self.app.library, "thread", side_effect=ask) as thread:
+            self.app.refresher.refresh()
+        self.assertEqual((thread.call_count, self.app.refresher.owes_posts), (1, True))
+
+    def test_reading_moves_no_other_post(self):
+        self.app.refresher.refresh()
+        self.call("/settings", {"popular": 0})
+        first = list(self.rows())
+        for pid in first[1:9]:
+            self.call(f"/posts/{pid}/skip", method="POST")
+        self.assertEqual(list(self.rows()), first)
+
+    def test_fewer_places_take_away_read_rows_too(self):
+        self.app.refresher.refresh()
+        self.call("/settings", {"top": "off"})
+        key = next(k for k, n in Counter(row["topic"] for row in self.rows().values()).items() if n >= 3 and k != "popular")
+        section = lambda: {pid: row for pid, row in self.rows().items() if row["topic"] == key}
+        for pid in list(section()):
+            self.page(f"/posts/{pid}")
+        read = section()
+        self.assertTrue(all(row["how"] for row in read.values()))
+        with_places = lambda count: {"topics": [dict(t, slots=count if t["key"] == key else t["slots"]) for t in self.topics()]}
+        before = with_places(len(read))
+        self.call("/settings", with_places(2))
+        self.assertEqual(set(section()), set(sorted(read, key=lambda pid: read[pid]["leaves"])[-2:]), "the last to leave stay")
+        last = max(read, key=lambda pid: read[pid]["leaves"])
+        self.call("/settings", {"hidden_words": [read[last]["title"]]})
+        self.assertEqual(len([pid for pid in section() if pid in read]), 2, "a hidden post holds no place")
+        self.call("/settings", {**before, "hidden_words": []})
+        self.assertEqual(set(section()), set(read), "more places bring them back")
+        self.call("/settings", {"popular": 0})
+        self.assertFalse(any(row["topic"] == "popular" for row in self.rows().values()))
 
     def test_adult_posts_and_hidden_words(self):
         self.fake.posts.append(Post("adult1", "linux", "Marked as adult", 900, nsfw=True))

@@ -300,6 +300,7 @@ class Storage(unittest.TestCase):
             store.mark(pid, how)
         habits = store.habits(0)
         self.assertEqual((habits.subs, habits.topics, habits.shown), ({"news": (1, 0)}, {"a": (1, 0)}, {"a": 1}))
+        self.assertEqual(store.habits(0, until=1).subs, {"news": (0, 0)}, "read after that")
 
     def test_a_failed_batch_leaves_the_store_usable(self):
         store = Store(":memory:")

@@ -107,7 +107,7 @@ def listing_page(posts, compact=True):
 
 def _comment(post, comment, number):
     replies = "".join(_comment(post, reply, f"{number}r{i}") for i, reply in enumerate(comment.replies))
-    return f"""<div id="{number}" class="comment"><div class="comment_left"><p class="comment_score" title="{comment.score}">{comment.score}</p></div>
+    return f"""<div id="{number}" class="comment"><div class="comment_left"><p class="comment_score" title="{comment.score}">{short(comment.score)}</p></div>
         <details class="comment_right" open><summary class="comment_data"><a class="comment_author " href="/user/{comment.author}">u/{comment.author}</a>
         <a class="created" title="x">1h ago</a></summary><div class="comment_body "><div class="md">{comment.body}</div></div>
         <blockquote class="replies">{replies}</blockquote></details></div>"""

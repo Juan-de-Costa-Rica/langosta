@@ -20,7 +20,7 @@ class Library:
         self._recent = OrderedDict()  # id: (loaded at, thread)
 
     def thread(self, pid, calmly=False):
-        """The post with its comments: live, or the saved copy with "saved_at" when Reddit fails."""
+        """The post with its comments: live, or the saved copy with "saved_at" and "saved_because" when that fails."""
         loaded_at, thread = self._recent.get(pid, (0, None))
         if thread and self.clock() - loaded_at < FRESH_SECONDS:
             return thread
@@ -31,7 +31,7 @@ class Library:
             if saved is None:
                 raise
             log("post", pid, "from its saved copy:", error)
-            return dict(saved[1], saved_at=saved[0])
+            return dict(saved[1], saved_at=saved[0], saved_because=str(error).rstrip("."))
         self._recent[pid] = (self.clock(), thread)
         while len(self._recent) > KEEP_IN_MEMORY:
             self._recent.popitem(last=False)

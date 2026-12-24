@@ -1,14 +1,13 @@
-# Test each change on both kinds of processor, then publish it as ghcr.io/juan-de-costa-rica/langosta.
-# A release, such as v1.0.0, also gets an image with its own name.
+# Test each change on both kinds of processor. A release, such as v1.0.0, also becomes the image people
+# install: ghcr.io/juan-de-costa-rica/langosta, as "latest" and under its own name.
 name: Image
 on:
   push:
     branches: [main]
     tags: ["v*"]
 
-# Of two quick pushes only the newer one may become "latest".
 concurrency:
-  group: image
+  group: ${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -34,6 +33,7 @@ jobs:
 
   publish:
     needs: test
+    if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -54,8 +54,7 @@ jobs:
           push: true
           tags: |
             ${{ env.IMAGE }}:latest
-            ${{ env.IMAGE }}:${{ github.sha }}
-            ${{ github.ref_type == 'tag' && format('{0}:{1}', env.IMAGE, github.ref_name) || '' }}
+            ${{ env.IMAGE }}:${{ github.ref_name }}
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
             org.opencontainers.image.description=Read Reddit like a morning paper

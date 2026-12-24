@@ -6,7 +6,7 @@ import { foldHead, setFolded } from "./sources.js";
 import { sourceFor, sourceLabel } from "./source-content.js";
 import { closePlayers, pausePlayers } from "./video.js";
 
-/** {row, inline} for a story with several sources, else null. `own` is the opened post's source (`ownSource`). */
+/** {row, inline, close} for a story with several sources, else null. `own` is the opened post's source (`ownSource`). */
 export function sourceSwitch(page, own) {
   if (!data.story || !data.story.length) return null;
   const { split, talk, source } = page;
@@ -93,8 +93,18 @@ export function sourceSwitch(page, own) {
     }
   }
 
+  /** Show the opened post again and forget the others. */
+  function close() {
+    if (!isOwn(current)) show(first);
+    closePlayers(inline);
+    closePlayers(pane);
+    pane.remove();
+    split.onApply = own.onFold = () => {};
+    split.pickSource = null;
+  }
+
   paint();
-  return { row, inline };
+  return { row, inline, close };
 }
 
 /** Posts that link one page are one source. The opened post's comes first. */

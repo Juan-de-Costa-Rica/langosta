@@ -43,19 +43,6 @@ export function backupControl() {
     el("button", { class: "tool", onclick: () => file.click() }, "Restore one…"), file);
 }
 
-/** Gray read posts in place, or move them under "Already read"; kept on this device. */
-export function readSwitch() {
-  const box = el("div");
-  const draw = () => box.replaceChildren(segmented([["grey", "Gray in place"], ["move", "Move to Already read"]],
-    local.getItem("readStyle") || "grey", (style) => {
-      local.setItem("readStyle", style);
-      draw();
-      celebrate();
-    }));
-  draw();
-  return box;
-}
-
 export function stepper(value, min, max, on) {
   const number = el("span", { class: "step-n" }, String(value));
   const step = (by) => {
@@ -70,13 +57,13 @@ export function stepper(value, min, max, on) {
 }
 
 /** Tiles that each draw a tiny page: [{key, title, help, sketch}]. */
-function tiles(choices, now, pick) {
+export function tiles(choices, now, pick) {
   return choices.map(({ key, title, help, sketch }) =>
     el("button", { class: "tp-tile" + (now === key ? " on" : ""), role: "radio", "aria-checked": String(now === key), onclick: () => pick(key) },
       sketch, el("b", {}, title), el("span", {}, help)));
 }
 
-const tileBox = (className, label) => el("div", { class: className, role: "radiogroup", "aria-label": label });
+export const tileBox = (className, label) => el("div", { class: className, role: "radiogroup", "aria-label": label });
 
 const lines = () => [0, 1, 2, 3].map(() => el("i", { class: "tp-line" }));
 

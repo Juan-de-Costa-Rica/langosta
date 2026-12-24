@@ -3,10 +3,15 @@
 
 import { data } from "./dom.js";
 import { getJson, post } from "./requests.js";
+import { local } from "./storage.js";
 
 let waiting = null;  // numbers changed while a save was on its way: they go out together
 let sending = null;
+let tell = () => {};
 let show = () => {};
+
+/** A list open in another tab hears this, and shows the change. */
+const tellTabs = () => local.setItem("settings-changed", Date.now());
 
 /** `draw(fresh, word, focused)` draws the page anew, says `word` and gives the focus back. */
 export function drawWith(draw) {
@@ -26,6 +31,7 @@ export async function refresh(word, focused) {
  */
 export async function change(request, word) {
   const page = document.querySelector("main");
+  if (page.inert) return {};  // the second of two fast presses
   const focused = document.activeElement;
   page.inert = true;
   await sending;
@@ -34,7 +40,10 @@ export async function change(request, word) {
     waiting = null;
     answer = await request();
   }
-  if (!answer.error) await refresh(typeof word === "function" ? word(answer) : word, focused);
+  if (!answer.error) {
+    tellTabs();
+    await refresh(typeof word === "function" ? word(answer) : word, focused);
+  }
   page.inert = false;
   if (answer.error) focused?.focus({ preventScroll: true });
   return answer;
@@ -46,13 +55,14 @@ export async function save(part) {
   if (answer.error) alert(answer.error);
 }
 
-/** Save a number in place. `saved` is called once nothing waits, with the new counts in `data`. */
+/** Save a number, or the order of the topics, in place. Once nothing waits, the last `saved` is called, with the new counts in `data`. */
 export function saveNumber(part, saved) {
+  tell = saved;
   waiting = { ...waiting, ...part };
-  sending ||= sendNumbers(saved).finally(() => { sending = null; });
+  sending ||= sendNumbers().finally(() => { sending = null; });
 }
 
-async function sendNumbers(saved) {
+async function sendNumbers() {
   while (waiting) {
     const part = waiting;
     waiting = null;
@@ -65,13 +75,24 @@ async function sendNumbers(saved) {
       return refresh();  // back to the numbers the server has
     }
     if (waiting) continue;
+    tellTabs();
     Object.assign(data, { places: answer.places, sizes: answer.sizes });
-    saved();
+    tell();
   }
+}
+
+/** For a link to the list: it waits for a save on its way, or the list would come without it. */
+export async function leaveSaved(event) {
+  if (!sending || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  event.preventDefault();
+  const { href } = event.currentTarget;
+  await sending;
+  location.href = href;
 }
 
 /** The counts after a sub went on or off, in `data`. */
 export async function renewCounts() {
+  tellTabs();
   await sending;
   const fresh = await getJson("/settings.json");
   if (fresh) Object.assign(data, { places: fresh.places, sizes: fresh.sizes });
@@ -79,6 +100,8 @@ export async function renewCounts() {
 
 // Leaving right after a click must not lose it.
 addEventListener("pagehide", () => {
-  if (waiting) navigator.sendBeacon("/settings", new Blob([JSON.stringify(waiting)], { type: "application/json" }));
+  if (!waiting) return;
+  navigator.sendBeacon("/settings", new Blob([JSON.stringify(waiting)], { type: "application/json" }));
   waiting = null;
+  tellTabs();
 });

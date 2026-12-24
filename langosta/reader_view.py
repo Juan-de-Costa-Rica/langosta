@@ -74,15 +74,22 @@ def _without_site(title, site):
     return title
 
 
-def view(url, title, paragraphs, words, site="", byline="", image="", dek=""):
+def picture_of(page, url):
+    """The full address of the picture that the page names as its own, or ""."""
+    return _full_address(_meta_tags(page).get("og:image", ""), url)
+
+
+def _full_address(address, url):
     try:
-        image = urllib.parse.urljoin(url, image) if image else ""
+        address = urllib.parse.urljoin(url, address) if address else ""
     except ValueError:
-        image = ""
-    if not image.startswith(("http://", "https://")):
-        image = ""
+        return ""
+    return address if address.startswith(("http://", "https://")) else ""
+
+
+def view(url, title, paragraphs, words, site="", byline="", image="", dek=""):
     host = (urllib.parse.urlsplit(url).hostname or "").removeprefix("www.")
-    return {"url": url, "site": site or host, "title": title, "byline": byline, "image": image, "dek": dek,
+    return {"url": url, "site": site or host, "title": title, "byline": byline, "image": _full_address(image, url), "dek": dek,
             "paragraphs": paragraphs, "words": words}
 
 

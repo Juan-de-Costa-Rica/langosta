@@ -5,17 +5,26 @@ import { el } from "./dom.js";
 const answers = () => [...document.querySelectorAll(".cm.d0:not(.bot)")];
 const toTop = (element) => element.scrollIntoView({ behavior: "smooth", block: "start" });
 
+/** The place in `all` of the answer at the top of the screen, -1 above the first. */
+function placeOnScreen(all, scroller) {
+  const top = scroller.getBoundingClientRect().top + 60;
+  return all.findLastIndex((answer) => answer.getBoundingClientRect().top <= top);
+}
+
 /** Keys n and p move between answers; x folds the current one and moves on. */
-export function answerJumper() {
-  let current = -1;
+export function answerJumper(scroller) {
+  let current = null;  // the answer jumped to, until the reader moves the page
+  const placeOf = (all) => (all.includes(current) ? all.indexOf(current) : placeOnScreen(all, scroller));
   const go = (step) => {
     const all = answers();
     if (!all.length) return;
-    current = Math.min(Math.max(current + step, 0), all.length - 1);
+    current = all[Math.min(Math.max(placeOf(all) + step, 0), all.length - 1)];
     all.forEach((x) => x.classList.remove("flash"));
-    all[current].classList.add("flash");
-    toTop(all[current]);
+    current.classList.add("flash");
+    toTop(current);
   };
+  const forget = (e) => { if (!["n", "p", "x"].includes(e.key) && !e.target.closest?.(".fab")) current = null; };
+  for (const move of ["wheel", "touchmove", "pointerdown", "keydown"]) document.addEventListener(move, forget, { passive: true });
   document.body.append(el("button", { class: "fab", title: "Next answer (n)", onclick: () => go(1) }, "↓ Next answer"));
   document.addEventListener("keydown", (e) => {
     if (e.target.tagName === "INPUT" || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -23,8 +32,8 @@ export function answerJumper() {
     if (e.key === "p") go(-1);
     if (e.key === "x") {
       const all = answers();
-      if (current < 0) current = 0;
-      if (all[current]) all[current].classList.add("folded");
+      current = all[Math.max(placeOf(all), 0)];
+      current?.classList.add("folded");
       go(1);
     }
   });
@@ -35,9 +44,7 @@ export function threadMap(scroller) {
   const strip = el("div", { class: "outline", title: "Thread map: one bar per answer" });
   document.body.append(strip);
   const mark = () => {
-    const top = scroller.getBoundingClientRect().top + 60;
-    let current = 0;
-    answers().forEach((answer, i) => { if (answer.getBoundingClientRect().top <= top) current = i; });
+    const current = Math.max(placeOnScreen(answers(), scroller), 0);
     [...strip.children].forEach((bar, i) => bar.classList.toggle("on", i === current));
   };
   const draw = () => {
