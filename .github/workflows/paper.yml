@@ -4,6 +4,11 @@ name: Paper
 on:
   schedule:
     - cron: "17 9 * * *"  # 4:17 in New York, 10:17 in Berlin
+    - cron: "43 10 * * *"  # GitHub starts some runs late and leaves some out, so it gets three more chances
+    - cron: "11 12 * * *"
+    - cron: "37 14 * * *"
+  repository_dispatch:  # by hand: gh api repos/OWNER/langosta/dispatches -f event_type=paper
+    types: [paper]
   push:  # a change of the paper shows the same day
     branches: [main]
     paths: [.github/workflows/paper.yml, website/paper.py, website/paper_articles.py, website/paper.js,
@@ -20,10 +25,18 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
-      - run: >
+      - name: Is this morning's paper made already?
+        id: morning
+        if: github.event_name == 'schedule'
+        run: |
+          git fetch -q --depth 1 origin paper
+          [ "$(git log -1 --format=%ct FETCH_HEAD)" -lt "$(date -u -d 'today 09:00' +%s)" ] || echo "made=yes" >> "$GITHUB_OUTPUT"
+      - if: steps.morning.outputs.made != 'yes'
+        run: >
           docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/src" -w /src -e PYTHONPATH=/tmp/packages python:3.13-alpine sh -c
           "pip install -q --no-cache-dir --only-binary=:all: --target /tmp/packages pillow==13.0.0 pypdf==7.4.2 && python -B -m website.paper /src/made/hn"
       - name: Replace the branch
+        if: steps.morning.outputs.made != 'yes'
         run: |
           cd made
           git init -q -b paper
