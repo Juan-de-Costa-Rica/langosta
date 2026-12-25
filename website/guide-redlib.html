@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redlib not working? Self host Redlib with Docker</title>
+<meta name="description" content="Run Redlib at home with Docker, get Reddit's RSS feeds back, and what to try when it says Reddit refused this request (403) or Failed to create OAuth client.">
+<link rel="canonical" href="https://langosta.online/guide/redlib/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://langosta.online/guide/redlib/">
+<meta property="og:title" content="Redlib not working? Self host Redlib with Docker">
+<meta property="og:description" content="Run Redlib at home with Docker, get Reddit's RSS feeds back, and what to try when it says Reddit refused this request (403) or Failed to create OAuth client.">
+<meta property="og:image" content="https://langosta.online/trailer/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f1e9db" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#211d19" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/Newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/Inter.woff2" as="font" type="font/woff2" crossorigin>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Redlib not working? Self host Redlib with Docker",
+  "description": "Run Redlib at home with Docker, get Reddit's RSS feeds back, and what to try when it says Reddit refused this request (403) or Failed to create OAuth client.",
+  "datePublished": "2026-12-24",
+  "dateModified": "2026-12-24",
+  "mainEntityOfPage": "https://langosta.online/guide/redlib/",
+  "image": "https://langosta.online/trailer/share.jpg",
+  "author": {
+    "@type": "Person",
+    "name": "Juan",
+    "url": "https://github.com/Juan-de-Costa-Rica"
+  }
+}
+</script>
+{{STYLE}}
+<style>
+article { max-width: 720px; margin-inline: auto; padding-top: clamp(32px, 5vw, 56px); overflow-wrap: break-word; }
+article h1 { font-size: clamp(2.2rem, 5vw, 3.2rem); margin-bottom: 18px; }
+article h2 { font-size: clamp(1.5rem, 3vw, 1.9rem); margin: 40px 0 14px; padding-top: 24px; border-top: 1px solid var(--rule); }
+article p, article ul { margin: 0 0 14px; }
+article ul { color: var(--ink); gap: 10px; }
+article pre { overflow-x: auto; margin: 0 0 14px; padding: 14px 16px; border: 1px solid var(--rule); border-radius: 8px; font-size: .9rem; line-height: 1.5; }
+article pre code { font-size: 1em; overflow-wrap: normal; }
+article h3 { font-size: 1.15rem; margin: 26px 0 8px; }
+article code { font: .92em ui-monospace, "SF Mono", Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+{{HEADER}}
+<main>
+<article>
+<h1>Redlib not working? How to run your own</h1>
+<p>Updated December 24, 2026. This changes fast, so check the links.</p>
+<p>The short answer: run the <a href="https://github.com/Nachtalb/redlib">Nachtalb fork of Redlib</a> on a computer at home, and keep it updated. When it fails, it is often because Reddit refused the request, and you can't always fix that.</p>
+<p><a href="https://github.com/redlib-org/redlib">Redlib</a> is a plain, fast front end for Reddit with no ads. Thank you to the people who make it and the people who keep it going. I use it every day.</p>
+<h2>Set it up with Docker Compose</h2>
+<p>You need <a href="https://docs.docker.com/get-started/get-docker/">Docker</a>. Make a folder, and put this in a file named <code>compose.yaml</code> inside it:</p>
+<pre><code>services:
+  redlib:
+    image: ghcr.io/nachtalb/redlib:latest
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      REDLIB_ROBOTS_DISABLE_INDEXING: "on"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]</code></pre>
+<p>Then, in that folder:</p>
+<pre><code>docker compose up -d</code></pre>
+<p>Open <code>http://localhost:8080</code>. Other devices on your network can use the computer's address with <code>:8080</code> on the end. There is no password. For this computer only, change the port line to <code>"127.0.0.1:8080:8080"</code>.</p>
+<p>To update, run these two, one after the other. To see what it is complaining about, run the third.</p>
+<pre><code>docker compose pull
+docker compose up -d
+docker compose logs -f redlib</code></pre>
+<h2 id="rss">Get Reddit's RSS feeds back</h2>
+<p>Your own Redlib can make them. It's off by default. Add two lines under <code>environment:</code>, with the address of your computer in place of mine:</p>
+<pre><code>      REDLIB_ENABLE_RSS: "on"
+      REDLIB_FULL_URL: "http://192.168.1.20:8080"</code></pre>
+<p>Run <code>docker compose up -d</code> again. Then put <code>.rss</code> behind a subreddit and give that to your feed reader:</p>
+<ul>
+<li><code>http://192.168.1.20:8080/r/selfhosted/new.rss</code> for the newest posts</li>
+<li><code>http://192.168.1.20:8080/r/selfhosted/top.rss?t=week</code> for the best of the week</li>
+<li><code>http://192.168.1.20:8080/r/selfhosted+homelab.rss</code> for two in one feed</li>
+</ul>
+<p>I tried all three on December 24, on a clean machine at home and without a login. Each gave about 25 posts. Don't skip the second line: without it the links in the feed have no address in front, and they won't open.</p>
+<p>Your feed reader has to be able to reach that computer, so one that runs at home or on your own device works, and one in the cloud doesn't. Let it look once an hour or so, not every minute. And a feed only works while Redlib itself gets through to Reddit.</p>
+<h2>When it fails</h2>
+<p>Update first. Then find your message.</p>
+<h3>Failed to create OAuth client, or Failed to parse page JSON data</h3>
+<p>People running Redlib's original image have reported these errors (<a href="https://github.com/redlib-org/redlib/issues/485">here</a> and <a href="https://github.com/redlib-org/redlib/issues/551">here</a>). Some say another build fixed it for them. Check that your <code>image:</code> line is the one above, then pull. A refused request can show up as the JSON message too, so see the next one.</p>
+<h3>Reddit refused this request (403)</h3>
+<p>Reddit answered 403 Forbidden. The <a href="https://github.com/Nachtalb/redlib/blob/main/ERRORS.md">fork's list of errors</a> says Reddit refuses more and more requests that come without a login, and sometimes everything from one address. Try again later. If it never works, check where it runs: a server in a data center is often refused outright, and mine was.</p>
+<h3>Reddit refused this combined feed</h3>
+<p>Your front page, and addresses like <code>/r/a+b</code>, ask for several subreddits at once. Reddit can refuse that while each subreddit still opens by itself. <a href="https://github.com/Nachtalb/redlib/issues/242">One person's front page</a> was gone for about a week, came back, and failed again.</p>
+<h3>The list loads, but posts and comments don't</h3>
+<p>Redlib's <a href="https://github.com/Nachtalb/redlib/blob/main/CONFIGURATION.md#reddit-session">documentation</a> says Reddit only serves post pages to logged-in sessions, and describes how to give Redlib the login of a Reddit account. Read its warning first: don't use your main account, because Reddit may ban it. Redlib also turns on "I am over eighteen" in that account unless you tell it not to.</p>
+<p>In November my posts stopped opening, and a login fixed it. On December 22 a fresh install opened them without one. It goes back and forth.</p>
+<h3>Rate limit, or too many requests (429)</h3>
+<p>Reddit limits how much one visitor can ask. I have seen 429 after opening many posts in a quick burst. Wait a while and go slower. Some people find that <a href="https://github.com/redlib-org/redlib/issues/446">a restart</a> helps for a bit: <code>docker compose restart</code>. A public instance shares its limit with everyone who uses it.</p>
+<h3>NSFW, gated or quarantined subreddits won't open</h3>
+<p>Many of these are only shown to logged-in accounts. The message says which kind it is, and the <a href="https://github.com/Nachtalb/redlib/blob/main/ERRORS.md">list of errors</a> says what helps. Banned and private subreddits are a different thing, and mostly nothing opens them.</p>
+<h3>Can I run it on a VPS or a Raspberry Pi?</h3>
+<p>A VPS will probably be refused, so use a computer at home. The fork has <a href="https://github.com/Nachtalb/redlib#deployment">images for Raspberry Pi</a> and other ARM boards. I haven't run it on a Pi myself.</p>
+<h2>Other ways</h2>
+<p><b>A public instance</b> needs no setup. Pick one from <a href="https://github.com/redlib-org/redlib-instances/blob/main/instances.md">the list</a>. Some will be down or refused, so try another. Whoever runs it can see what you read.</p>
+<p><b>Something else:</b> feed services, a phone app and Lemmy are in <a href="/guide/">how to read Reddit now that RSS is gone</a>.</p>
+<h2>If the problem is that the list never ends</h2>
+<p><a href="/">Langosta</a> is mine. It runs on top of Redlib, picks the posts that stand out in the subs you follow, and puts them on one list with a last page. It can't get past anything Redlib can't: when Reddit refuses Redlib, Langosta gets nothing new. It is free for noncommercial use and you can read the code, but it is not open source. You can <a href="/demo/">try the demo</a> with made-up posts first. It brings its own Redlib and also uses port 8080, so run <code>docker compose down</code> in your Redlib folder before you install it, or give it another port.</p>
+<h2>What may stop working</h2>
+<p>Any of this, with little warning. Reddit has said it wants people logged in, and more closes in 2027. The <a href="/guide/#2027">dates are in the first guide</a>. Keep a second way in mind.</p>
+</article>
+</main>
+<footer><span>Langosta is not connected to Reddit.</span><a href="{{REPO}}">Code on GitHub</a></footer>
+</body>
+</html>

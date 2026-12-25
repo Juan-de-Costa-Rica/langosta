@@ -33,12 +33,21 @@ class Demo(unittest.TestCase):
                 self.assertEqual("https://github.com/sponsors/x" in text, shown)
                 self.assertNotIn("{{", text)
 
-    def test_the_guide_has_the_front_pages_looks(self):
+    def test_the_guides_have_the_front_pages_looks(self):
         with tempfile.TemporaryDirectory() as folder:
             build.save_front(Path(folder))
-            text = (Path(folder) / "guide/index.html").read_text()
-            self.assertNotIn("{{", text)
-            self.assertIn('href="/#install"', text)
+            for guide in build.GUIDES:
+                text = (Path(folder) / guide / "index.html").read_text()
+                self.assertNotIn("{{", text)
+                self.assertIn('href="/#install"', text)
+                self.assertIn(f'<link rel="canonical" href="{build.SITE}/{guide}">', text)
+                self.assertIn(f"<loc>{build.SITE}/{guide}</loc>", (Path(folder) / "sitemap.xml").read_text())
+            self.assertIn('href="/guide/redlib/"', (Path(folder) / "guide/index.html").read_text())
+            redlib = (Path(folder) / "guide/redlib/index.html").read_text()
+            self.assertIn('href="/guide/"', redlib)
+            self.assertIn('id="rss"', redlib)
+            self.assertIn('href="/guide/redlib/#rss"', (Path(folder) / "guide/index.html").read_text())
+            self.assertIn('id="2027"', (Path(folder) / "guide/index.html").read_text())
             for address in re.findall(r"<loc>https://langosta.online/(.*?)</loc>", (Path(folder) / "sitemap.xml").read_text()):
                 self.assertTrue(address == "hn/" or (Path(folder) / address / "index.html").exists(), address)
 

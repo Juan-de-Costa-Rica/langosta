@@ -1,6 +1,6 @@
 """The project's website, as a folder of plain files: `python -m website.build OUT`.
 
-The front page is `index.html`; `guide.html` borrows its style and header. The demo under /demo/ is the app itself: it runs on the made-up
+The front page is `index.html`; the guides borrow its style and header. The demo under /demo/ is the app itself: it runs on the made-up
 posts, and every page and answer is saved. `demo.js` stands in for the server afterwards.
 With Chromium at hand, the front page's pictures are taken from that demo. The trailer is not part of
 the repo: its files stay in /trailer/ on the web host.
@@ -35,6 +35,7 @@ SITE = "https://langosta.online"
 INDEXNOW_KEY = "499a33227bbb1b1be2c932de2bd39ed3"  # public by design: a file of this name tells Bing and others that a notice of new pages is ours
 CARDS = {"GitHub Sponsors": "", "Ko-fi": ""}  # pages that take a card; one shows once its address is filled in
 COFFEE = {"Bitcoin": "", "Ethereum": "0x55DE05974F8590ee9F4d013E1b63FcC68661136E"}  # receiving addresses; the section shows once one is filled in
+GUIDES = {"guide/": "guide.html", "guide/redlib/": "guide-redlib.html"}  # address: source file
 PICTURE_HOST = "https://pictures.example"  # articles need a full address for their picture
 OWN_PATH = re.compile(r"""(?<=["'`(])/(?=(?:posts|assets|settings|subs|session|img|preview|list\.json)\b)|(?<=href: ")/(?=")""")
 STORY = "/demo/posts/bridge1/"
@@ -135,9 +136,9 @@ def save_front(out):
     buttons = [f'<a class="button{" first" if i == 0 else ""}" href="{url}">{name}</a>' for i, (name, url) in enumerate(cards.items())]
     page = page.replace("{{CARDS}}", f'<div class="actions cards">{"".join(buttons)}</div>' if buttons else "")
     save(out / "index.html", page.replace("{{COFFEE}}", "\n".join(rows)))
-    save_guide(out, page)
+    save_guides(out, page)
     save(out / "robots.txt", f"User-agent: *\nDisallow: /demo/\nSitemap: {SITE}/sitemap.xml\n")  # the demo's news is made up
-    addresses = "".join(f"<url><loc>{SITE}{path}</loc></url>" for path in ("/", "/guide/", "/hn/"))  # /hn/ is made by paper.py
+    addresses = "".join(f"<url><loc>{SITE}{path}</loc></url>" for path in ("/", *(f"/{guide}" for guide in GUIDES), "/hn/"))  # /hn/ is made by paper.py
     save(out / "sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{addresses}</urlset>\n')
     save(out / f"{INDEXNOW_KEY}.txt", INDEXNOW_KEY)
     for name in ("fonts/Newsreader.LICENSE.txt", "fonts/Inter.LICENSE.txt", "img/icon.svg", "img/lobster-mark.svg"):
@@ -146,11 +147,13 @@ def save_front(out):
         save(out / name, (HERE / name).read_bytes())
 
 
-def save_guide(out, front):
+def save_guides(out, front):
+    """The pages of GUIDES, in the looks and under the header of the front page `front`."""
     style = re.search(r"<style>.*?</style>", front, re.S).group()
     header = re.search(r"<header>.*?</header>", front, re.S).group().replace('href="#', 'href="/#')
-    page = (HERE / "guide.html").read_text().replace("{{STYLE}}", style).replace("{{HEADER}}", header).replace("{{REPO}}", REPO)
-    save(out / "guide/index.html", page)
+    for address, source in GUIDES.items():
+        page = (HERE / source).read_text().replace("{{STYLE}}", style).replace("{{HEADER}}", header).replace("{{REPO}}", REPO)
+        save(out / address / "index.html", page)
 
 
 class _QuietHandler(SimpleHTTPRequestHandler):
