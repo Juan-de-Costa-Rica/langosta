@@ -53,7 +53,13 @@ class Demo(unittest.TestCase):
 
 
 class Paper(unittest.TestCase):
-    NOW = 1798160000
+    NOW = 1798160000  # 2026-12-25 UTC
+
+    def setUp(self):
+        self.on_the_site = set()  # days whose list the live site has
+        patch = mock.patch.object(paper, "is_there", lambda address: address.rstrip("/").rpartition("/")[2] in self.on_the_site)
+        patch.start()
+        self.addCleanup(patch.stop)
 
     def ask(self, address):
         """Hacker News, made up: 40 stories, the later ones with more comments."""
@@ -110,6 +116,28 @@ class Paper(unittest.TestCase):
             kept = (out / day / "index.html").read_text()
             self.assertEqual(kept.count('<li><a href="https://news.ycombinator.com/item?id='), count)
             self.assertIn(f"/hn/{day}/</link>", (out / "feed.xml").read_text())
+
+    def test_earlier_days_are_the_last_seven_the_site_has(self):
+        have = [f"2026-12-{day:02}" for day in (24, 23, 21, 20, 19, 18, 17, 16, 15)]
+        self.on_the_site = {*have, "2026-12-25"}
+        self.assertEqual([paper.day_of(then) for then in paper.earlier_days(self.NOW)], have[:7])
+
+    def test_a_site_that_does_not_answer_ends_the_search(self):
+        with mock.patch.object(paper, "is_there", side_effect=[True, OSError("down")]) as asked, mock.patch("builtins.print"):
+            self.assertEqual(len(paper.earlier_days(self.NOW)), 1)
+        self.assertEqual(asked.call_count, 2)
+
+    def test_the_paper_leads_to_earlier_days_and_has_the_light_fonts(self):
+        self.on_the_site = {"2026-12-23"}
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(paper, "ask", self.ask), mock.patch("builtins.print"), mock.patch("langosta.refresher.log"), mock.patch("time.time", lambda: self.NOW):
+            out = Path(folder) / "hn"
+            paper.save_paper(out, paper.stories(self.NOW), self.NOW)
+            link = '<a href="/hn/2026-12-23/">December 23</a>'
+            self.assertIn(link, (out / "index.html").read_text())
+            self.assertIn(link, (out / "2026-12-25/index.html").read_text())
+            self.assertIn(json.dumps(f"<p>Earlier days: {link}</p>"), (out / "paper.js").read_text())
+            for name, light in paper.FONTS.items():
+                self.assertEqual(next(out.glob(f"assets/*/{name}")).read_bytes(), light.read_bytes())
 
     def test_no_paper_on_a_day_without_stories(self):
         with tempfile.TemporaryDirectory() as folder, mock.patch("langosta.refresher.log"), self.assertRaises(SystemExit):

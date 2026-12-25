@@ -3,6 +3,7 @@
 (() => {
   const LISTED = [];  // {id, title} in list order; the build fills it in
   const DAY = "";  // of this paper; the build fills it in
+  const EARLIER = "";  // the line of links to earlier days; the build fills it in
   const LIST = "/hn/list.json";
   const KEEP = 200;  // read stories to remember
   const element = document.getElementById("data");
@@ -61,6 +62,7 @@
   const foot = document.createElement("footer");
   foot.className = "paper-foot";
   foot.innerHTML = `<p>This paper has a last page, and this is it. The next one comes tomorrow morning, <a href="/hn/feed.xml">by RSS</a> too.</p>
+    ${EARLIER}
     <p>I make the same thing for Reddit. <a href="/">Langosta</a> puts the posts that stand out in your subs on one list, on your own computer.</p>
     <p>No ads, no tracking, no account. If you like that it ends, <a href="/#coffee">buy me a coffee</a>.<br>
     Not connected to Hacker News or Y Combinator.</p>`;

@@ -3,7 +3,8 @@
 It is the app itself, run once on the stories of the last day and a half, for people who have not
 installed anything. Hacker News stands in for Reddit: its stories are served as a redlib would, so the
 list and the pages are drawn by the same code. `paper.js` stands in for the server afterwards.
-Articles are linked, never copied: their text belongs to the sites.
+Articles are linked, never copied: their text belongs to the sites. The web host keeps each day's list,
+and a new paper links to the ones it finds there.
 """
 import dataclasses
 import email.utils
@@ -14,6 +15,7 @@ import sys
 import tempfile
 import threading
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -45,6 +47,9 @@ MAX_ANSWERS = 40
 MAX_COMMENTS = 250  # a page
 MAX_DEPTH = 7
 PAUSE = 5  # seconds before asking again
+EARLIER_DAYS = 7  # linked at the end of a paper
+LOOK_BACK = 30  # days asked for, so that days without a paper do not shorten the list
+FONTS = {f"fonts/{name}.var.woff2": HERE / f"fonts/paper/{name}.woff2" for name in ("Inter", "Newsreader")}  # made by lighter_fonts.py
 OWN_PATH = re.compile(r"""(?<=["'`(])/(?=(?:posts|assets|settings|subs|session|list\.json)\b)|(?<=href: ")/(?=")""")
 SETTINGS = Settings(
     topics=(Topic("stories", "Stories", "#c2410c", ("HackerNews",), 11), Topic("ask", "Ask and tell", "#2563eb", ("AskHN",), 4),
@@ -82,6 +87,39 @@ def ask(url, tries=3):
             raise
         time.sleep(PAUSE)
         return ask(url, tries - 1)
+
+
+def is_there(address):
+    """Whether the live site has a page at `address`; raises OSError when the site gives no clear answer."""
+    try:
+        with urllib.request.urlopen(urllib.request.Request(address, method="HEAD", headers={"User-Agent": "langosta-paper"}), timeout=20) as response:
+            return response.url == address
+    except urllib.error.HTTPError as error:
+        if error.code == 404:
+            return False
+        raise
+
+
+def earlier_days(now):
+    """The times of up to EARLIER_DAYS days before `now` whose list is on the live site, newest first."""
+    found = []
+    for back in range(1, LOOK_BACK + 1):
+        then = now - back * 86400
+        try:
+            if is_there(f"{SITE}{BASE}/{day_of(then)}/"):
+                found.append(then)
+        except OSError as error:
+            print(f"no more earlier days: {error}")  # a paper with fewer links is better than a late one
+            break
+        if len(found) == EARLIER_DAYS:
+            break
+    return found
+
+
+def day_links(days):
+    """The line that leads to earlier days, or nothing when there are none."""
+    links = " · ".join(f'<a href="{BASE}/{day_of(then)}/">{time.strftime("%B %-d", time.gmtime(then))}</a>' for then in days)
+    return f"<p>Earlier days: {links}</p>" if links else ""
 
 
 def stories(now):
@@ -171,12 +209,16 @@ def reworded(name, text):
     return text
 
 
+def day_of(now):
+    return time.strftime("%Y-%m-%d", time.gmtime(now))
+
+
 def long_date(now):
     return time.strftime("%A, %B %-d, %Y", time.gmtime(now))
 
 
-def plain_list(posts, now, address):
-    """The day's list for a reader without scripts; `address` gives where a story's title leads."""
+def plain_list(posts, now, address, earlier):
+    """The day's list for a reader without scripts; `address` gives where a story's title leads, `earlier` is the line of day_links."""
     rows = "".join(f"""<li><a href="{html.escape(address(post))}">{html.escape(post["title"])}</a><br>
 <small>{html.escape(site_of(post))}, {post["comments_n"]} comments</small></li>\n""" for post in posts)
     return f"""<main class="plain">
@@ -184,6 +226,7 @@ def plain_list(posts, now, address):
 <p>{html.escape(ABOUT)}</p>
 <ol>
 {rows}</ol>
+{earlier}
 <p><a href="/">Langosta</a> does the same for Reddit, on your own computer. Not connected to Hacker News or Y Combinator.</p>
 </main>"""
 
@@ -206,9 +249,9 @@ def on_hn(post):
     return f"https://news.ycombinator.com/item?id={post['id']}"
 
 
-def day_page(posts, now):
+def day_page(posts, now, earlier):
     """One day's list, kept after the paper moves on. It needs no file of the paper, which changes daily."""
-    day = time.strftime("%Y-%m-%d", time.gmtime(now))
+    day = day_of(now)
     title = f"Hacker News on {long_date(now)}: the most discussed stories"
     return f"""<!doctype html>
 <html lang="en">
@@ -222,7 +265,7 @@ def day_page(posts, now):
 </head>
 <body>
 <p><a href="{BASE}/">Today's paper</a></p>
-{plain_list(posts, now, on_hn)}
+{plain_list(posts, now, on_hn, earlier)}
 </body>
 </html>
 """
@@ -243,7 +286,7 @@ def head_of(day, is_list):
 
 def feed(shown, now):
     """An RSS feed with one entry a day, the whole paper, so it does not flood a reader."""
-    day = time.strftime("%Y-%m-%d", time.gmtime(now))
+    day = day_of(now)
     rows = "".join(f'<li><a href="{SITE}{BASE}/posts/{post["id"]}/">{html.escape(post["title"])}</a> ({post["comments_n"]} comments)</li>' for post in shown)
     return f"""<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel><title>{NAME}</title><link>{SITE}{BASE}/</link><description>{html.escape(ABOUT)}</description>
@@ -255,7 +298,8 @@ def feed(shown, now):
 def save_paper(out, posts, now):
     if len(posts) < MIN_STORIES:
         raise SystemExit(f"only {len(posts)} stories to choose from, no paper today")
-    day = time.strftime("%Y-%m-%d", time.gmtime(now))
+    day = day_of(now)
+    earlier = day_links(earlier_days(now))
     source = HackerNews(posts, []).start()
     with tempfile.TemporaryDirectory() as folder, mock.patch.object(ranking, "FADE_HOURS", FADE_HOURS):
         app = App(Config(redlib_url=source.url, data_dir=folder, name=NAME))
@@ -288,7 +332,7 @@ def save_paper(out, posts, now):
             return page
 
         save(out / "list.json", renamed(get("/list.json")))
-        assets = re.search(rf"{BASE}(/assets/\w+)/", save_page("/", plain_list(shown, now, lambda post: f"{BASE}/posts/{post['id']}/"))).group(1)
+        assets = re.search(rf"{BASE}(/assets/\w+)/", save_page("/", plain_list(shown, now, lambda post: f"{BASE}/posts/{post['id']}/", earlier))).group(1)
         for post in pages:
             save_page(f"/posts/{post['id']}", plain_story(post))
             for part in ("comments", *(["article"] if post.get("link") else [])):
@@ -298,13 +342,13 @@ def save_paper(out, posts, now):
     for file in (file for file in STATIC.rglob("*") if file.is_file()):
         name = file.relative_to(STATIC)
         ours = file.suffix in (".js", ".css") and "vendor" not in file.parts
-        save(out / assets.strip("/") / name, in_place(reworded(str(name), file.read_text())) if ours else file.read_bytes())
+        save(out / assets.strip("/") / name, in_place(reworded(str(name), file.read_text())) if ours else FONTS.get(name.as_posix(), file).read_bytes())
     styles = out / assets.strip("/") / "css/base.css"
     styles.write_text(styles.read_text() + STYLE)
     save(out / "feed.xml", feed(shown, now))
-    save(out / day / "index.html", day_page(shown, now))
+    save(out / day / "index.html", day_page(shown, now, earlier))
     listed = json.dumps([{"id": post["id"], "title": post["title"]} for post in shown])
-    save(out / "paper.js", (HERE / "paper.js").read_text().replace("LISTED = []", f"LISTED = {listed}").replace('DAY = ""', f'DAY = "{day}"'))
+    save(out / "paper.js", (HERE / "paper.js").read_text().replace("LISTED = []", f"LISTED = {listed}").replace('DAY = ""', f'DAY = "{day}"').replace('EARLIER = ""', f"EARLIER = {json.dumps(earlier)}"))
     return len(shown)
 
 
