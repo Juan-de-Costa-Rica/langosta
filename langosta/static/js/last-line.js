@@ -19,8 +19,13 @@ const LINES = [
   "Done. That is a nice word.",
 ];
 
+const dayOf = (day) => (day ? new Date(day + "T12:00:00") : new Date());
+
 /** The line of a day, given as "2026-12-24"; of today without one. */
 export function lastLine(day) {
-  const date = day ? new Date(day + "T12:00:00") : new Date();
+  const date = dayOf(day);
   return LINES[Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400e3) % LINES.length];
 }
+
+/** Once a week the paper asks for something back, and only of who has read it all. */
+export const isAskingDay = (day) => dayOf(day).getDay() === 0;

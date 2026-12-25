@@ -2,7 +2,8 @@
 
 import { data, el, mastMark, pictureStyle, renew, setTabIcon, topicOf, topics, until } from "./dom.js";
 import { cogIcon } from "./icons.js";
-import { lastLine } from "./last-line.js";
+import { isAskingDay, lastLine } from "./last-line.js";
+import { COFFEE } from "./links.js";
 import { postRow } from "./list-row.js";
 import { getJson, post as send } from "./requests.js";
 import { sessionPart, wantsSession } from "./session.js";
@@ -252,7 +253,9 @@ function theEnd() {
   return el("section", { class: "finished" }, mastMark(),
     el("h2", {}, data.posts.length ? "You have read it all." : "Nothing worth reading right now."),
     data.posts.length ? el("p", { class: "last-line" }, lastLine(data.today)) : "",
-    el("p", { class: "fin-next" }, next), data.more ? button : "", said);
+    el("p", { class: "fin-next" }, next), data.more ? button : "", said,
+    data.posts.length && isAskingDay(data.today) ? el("p", { class: "fin-ask muted" }, "Does Langosta give you your mornings back? ",
+      el("a", { href: COFFEE, target: "_blank", rel: "noopener noreferrer" }, "Buy me a coffee")) : "");
 }
 
 function noSubs() {

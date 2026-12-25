@@ -83,6 +83,7 @@ picture.shot { display: block; }
 .play span { display: flex; align-items: center; gap: 12px; padding: 16px 26px 16px 22px; border-radius: 99px; background: var(--red); font: 600 1.125rem/1 "InterVar", "Inter early", system-ui, sans-serif; box-shadow: 0 12px 30px -8px rgb(70 45 20 / .55); transition: transform .18s ease-out; }
 .play:hover span { transform: scale(1.05); }
 .play:focus-visible { outline-offset: -6px; }
+.actions.cards { justify-content: start; }
 .hero .small { font-size: .9375rem; }
 .part { margin-top: clamp(56px, 8vw, 92px); padding-top: clamp(24px, 3vw, 32px); border-top: 1px solid var(--rule); display: grid; gap: clamp(28px, 4vw, 44px); scroll-margin-top: 0; }
 .intro { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 14px 48px; }
@@ -222,7 +223,8 @@ docker compose up -d</pre><button type="button" data-copy hidden>Copy</button></
     <div class="intro">
       <h2>Buy me a coffee</h2>
       <div>
-        <p>I make Langosta on my own. If it gives you your mornings back, a coffee is very welcome.</p>
+        <p>I make Langosta on my own. It's free, and there are no ads in it. If it gives you your mornings back, a coffee is very welcome.</p>
+        {{CARDS}}
       </div>
     </div>
     <dl class="coins">

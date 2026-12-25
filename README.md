@@ -1,6 +1,6 @@
 <h1 align="center"><img src="langosta/static/img/icon.svg" width="64" alt=""><br>Langosta</h1>
 <p align="center"><b>Read Reddit like a morning paper.</b><br>
-<a href="https://langosta.online/demo/">Try the demo</a> · <a href="https://langosta.online">Website</a> · <a href="#install">Install</a></p>
+<a href="https://langosta.online/demo/">Try the demo</a> · <a href="https://langosta.online">Website</a> · <a href="#install">Install</a> · <a href="https://langosta.online/#coffee">Buy me a coffee</a></p>
 
 <picture>
   <source srcset="https://langosta.online/shots/list-dark.png" media="(prefers-color-scheme: dark)">
@@ -183,8 +183,9 @@ Run the tests with `python -m unittest`. The browser checks need Chromium: `pyth
 
 ## Support
 
-Something broken, or an idea? [Open an issue](https://github.com/Juan-de-Costa-Rica/langosta/issues). If you like it, you
-can [buy me a coffee](https://langosta.online/#coffee).
+Something broken, or an idea? [Open an issue](https://github.com/Juan-de-Costa-Rica/langosta/issues). I make
+this on my own, it's free and there are no ads in it. If it gives you your mornings back, you can
+[buy me a coffee](https://langosta.online/#coffee).
 
 ## License
 

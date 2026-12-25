@@ -109,6 +109,15 @@ def gifs(app, fake):
     app.refresher.refresh()
 
 
+def all_read_on(day):
+    def prepare(app, fake):
+        for post in app.feed.current().posts:
+            app.store.mark(post["id"], "open")
+        usual = app.list_data
+        app.list_data = lambda: dict(usual(), today=day)
+    return prepare
+
+
 def many_answers(app, fake):
     next(post for post in fake.posts if post.id == "text2").comments = [Comment(f"<p>{f'Answer {n}. ' * 60}</p>", 100 - n) for n in range(12)]
     app.library._recent.clear()
@@ -207,6 +216,8 @@ PROBED = [
     Check("settings rename", "/settings", "settings-rename"),
     Check("settings order", "/settings", "settings-order"),
     Check("settings in place", "/settings", "settings-in-place"),
+    Check("sunday ask", "/", "sunday-ask", prepare=all_read_on("2026-12-27")),
+    Check("monday does not ask", "/", "sunday-ask", prepare=all_read_on("2026-12-28")),
     Check("list in step", "/", "list-in-step"),
     Check("first posts", "/", "first-posts", prepare=empty_pool),
     Check("top story on a phone", "/", "lead-row", prepare=lead_clip, size="390,844"),

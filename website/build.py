@@ -31,6 +31,7 @@ from . import pictures, posts
 
 HERE = Path(__file__).parent
 REPO = "https://github.com/Juan-de-Costa-Rica/langosta"
+CARDS = {"GitHub Sponsors": "", "Ko-fi": ""}  # pages that take a card; one shows once its address is filled in
 COFFEE = {"Bitcoin": "", "Ethereum": "0x55DE05974F8590ee9F4d013E1b63FcC68661136E"}  # receiving addresses; the section shows once one is filled in
 PICTURE_HOST = "https://pictures.example"  # articles need a full address for their picture
 OWN_PATH = re.compile(r"""(?<=["'`(])/(?=(?:posts|assets|settings|subs|session|img|preview|list\.json)\b)|(?<=href: ")/(?=")""")
@@ -125,9 +126,12 @@ def save_demo(out):
 def save_front(out):
     page = (HERE / "index.html").read_text().replace("{{REPO}}", REPO)
     addresses = {coin: address for coin, address in COFFEE.items() if address}
-    if not addresses:
+    cards = {name: url for name, url in CARDS.items() if url}
+    if not addresses and not cards:
         page = re.sub(r"<!-- coffee -->.*?<!-- /coffee -->", "", page, flags=re.S)
     rows = [f'<div><dt>{coin}</dt><dd><code>{address}</code><button type="button" data-copy="{address}" hidden>Copy</button></dd></div>' for coin, address in addresses.items()]
+    buttons = [f'<a class="button{" first" if i == 0 else ""}" href="{url}">{name}</a>' for i, (name, url) in enumerate(cards.items())]
+    page = page.replace("{{CARDS}}", f'<div class="actions cards">{"".join(buttons)}</div>' if buttons else "")
     save(out / "index.html", page.replace("{{COFFEE}}", "\n".join(rows)))
     save(out / "robots.txt", "User-agent: *\nDisallow: /demo/\n")  # its news is made up
     for name in ("fonts/Newsreader.LICENSE.txt", "fonts/Inter.LICENSE.txt", "img/icon.svg", "img/lobster-mark.svg"):

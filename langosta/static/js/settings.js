@@ -7,9 +7,8 @@ import { readPicker } from "./read-picker.js";
 import { drawWith, leaveSaved, refresh, save, saveNumber } from "./settings-save.js";
 import { celebrate } from "./settings-toast.js";
 import { topicsPart } from "./settings-topics.js";
+import { COFFEE, REPO } from "./links.js";
 
-const REPO = "https://github.com/Juan-de-Costa-Rica/langosta";
-const COFFEE = "https://langosta.online/#coffee";
 
 export function settingsPage() {
   drawWith(redraw);

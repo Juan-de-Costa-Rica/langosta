@@ -135,6 +135,8 @@
 @keyframes nap { 50% { transform: rotate(-5deg) scale(1.03); } }
 @media (prefers-reduced-motion: reduce) { .finished .mast-mark { animation: none; } }
 .bring-more { margin: var(--sp-3) 0; }
+.fin-ask { margin: var(--sp-5) 0 0; font-size: var(--fs-ui); }
+.fin-ask a { color: var(--accent); font-weight: 600; }
 
 /* The first visit */
 .welcome { max-width: 620px; margin: 8vh auto 0; }
