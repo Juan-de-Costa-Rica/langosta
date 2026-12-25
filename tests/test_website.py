@@ -2,6 +2,7 @@
 import json
 import re
 import tempfile
+import time
 import unittest
 import xml.dom.minidom
 from pathlib import Path
@@ -82,8 +83,24 @@ class Paper(unittest.TestCase):
             self.assertFalse(any(post.get(reason, "").startswith("For you") for post in shown.values() for reason in ("why", "top_why")))
             front = (out / "index.html").read_text()
             self.assertIn("Most talked about", front)
+            self.assertNotIn('"leaves"', front)
             self.assertNotIn("<b>x</b>", front)
             self.assertEqual(len(xml.dom.minidom.parse(str(out / "feed.xml")).getElementsByTagName("item")), 1)
+
+    def test_the_list_reads_without_scripts(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(paper, "ask", self.ask), mock.patch("builtins.print"), mock.patch("langosta.refresher.log"), mock.patch("time.time", lambda: self.NOW):
+            out = Path(folder) / "hn"
+            count = paper.save_paper(out, paper.stories(self.NOW), self.NOW)
+            day = time.strftime("%Y-%m-%d", time.gmtime(self.NOW))
+            front = (out / "index.html").read_text()
+            plain = front.partition("<noscript>")[2].partition("</noscript>")[0]
+            self.assertEqual(len(re.findall(r'<li><a href="/hn/posts/\d+/">', plain)), count)
+            self.assertIn(paper.long_date(self.NOW), plain)
+            self.assertIn("&quot;For you&quot; (/settings) &lt;b&gt;x&lt;/b&gt;", plain, "a story's words, not as markup")
+            self.assertIn("<title>Hacker News daily", front)
+            kept = (out / day / "index.html").read_text()
+            self.assertEqual(kept.count('<li><a href="https://news.ycombinator.com/item?id='), count)
+            self.assertIn(f"/hn/{day}/</link>", (out / "feed.xml").read_text())
 
     def test_no_paper_on_a_day_without_stories(self):
         with tempfile.TemporaryDirectory() as folder, mock.patch("langosta.refresher.log"), self.assertRaises(SystemExit):

@@ -33,7 +33,7 @@ from .build import SITE, save
 HERE = Path(__file__).parent
 BASE = "/hn"
 NAME = "The HN Paper"
-ABOUT = "Today's Hacker News on one list that ends: the stories people talked about most, with their comments. No account, no endless scroll. A new one every morning."
+ABOUT = "A daily Hacker News digest: the most discussed stories of the day, with their comments, on one list that ends. No account. New every morning."
 SEARCH = "https://hn.algolia.com/api/v1/search_by_date?"
 ITEM = "https://hn.algolia.com/api/v1/items/"
 RANKED = "https://hacker-news.firebaseio.com/v0/item/{}.json"  # only this one gives the answers in the site's own order
@@ -66,6 +66,9 @@ STYLE = """
 .on-hn { font-size: 13px; }
 .paper-foot { max-width: 720px; margin: 8px auto 48px; padding: 0 20px; text-align: center; color: var(--muted); font-size: 14px; line-height: 1.6; }
 .paper-foot a { color: var(--accent); }
+.plain { max-width: 720px; margin: 0 auto; padding: 16px 20px; line-height: 1.5; }
+.plain a { color: var(--accent); }
+.plain li { margin: 0 0 12px; }
 """
 
 
@@ -141,8 +144,11 @@ def in_place(text):
 
 
 def renamed(blob):
-    """The list's data; the app calls its best story "For you", but a paper is for everybody."""
+    """The data of a list or a story's page. The app calls its best story "For you", but a paper is for everybody,
+    and a paper's stories do not count down to leaving."""
     data = json.loads(blob)
+    for post in (*data.get("posts", ()), data.get("post") or {}):
+        post.pop("leaves", None)
     for post in data.get("posts", ()):
         for reason in ("why", "top_why"):
             if post.get(reason, "").startswith("For you"):
@@ -165,6 +171,63 @@ def reworded(name, text):
     return text
 
 
+def long_date(now):
+    return time.strftime("%A, %B %-d, %Y", time.gmtime(now))
+
+
+def plain_list(posts, now, address):
+    """The day's list for a reader without scripts; `address` gives where a story's title leads."""
+    rows = "".join(f"""<li><a href="{html.escape(address(post))}">{html.escape(post["title"])}</a><br>
+<small>{html.escape(site_of(post))}, {post["comments_n"]} comments</small></li>\n""" for post in posts)
+    return f"""<main class="plain">
+<h1>{NAME}, {long_date(now)}</h1>
+<p>{html.escape(ABOUT)}</p>
+<ol>
+{rows}</ol>
+<p><a href="/">Langosta</a> does the same for Reddit, on your own computer. Not connected to Hacker News or Y Combinator.</p>
+</main>"""
+
+
+def plain_story(post):
+    """What a story's page says without scripts, which the app needs to draw it."""
+    link = f'<p><a href="{html.escape(post["link"])}">The article, on {html.escape(site_of(post))}</a></p>' if post.get("link") else ""
+    return f"""<main class="plain">
+<h1>{html.escape(post["title"])}</h1>
+{link}<p><a href="{on_hn(post)}">{post["comments_n"]} comments on Hacker News</a></p>
+<p><a href="{BASE}/">{NAME}</a></p>
+</main>"""
+
+
+def site_of(post):
+    return urllib.parse.urlsplit(post.get("link") or "").netloc.removeprefix("www.") or "Hacker News"
+
+
+def on_hn(post):
+    return f"https://news.ycombinator.com/item?id={post['id']}"
+
+
+def day_page(posts, now):
+    """One day's list, kept after the paper moves on. It needs no file of the paper, which changes daily."""
+    day = time.strftime("%Y-%m-%d", time.gmtime(now))
+    title = f"Hacker News on {long_date(now)}: the most discussed stories"
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<meta name="description" content="{title}, with their number of comments.">
+<link rel="canonical" href="{SITE}{BASE}/{day}/">
+<style>:root {{ color-scheme: light dark; }} body {{ max-width: 720px; margin: 0 auto; padding: 16px 20px; font: 16px/1.5 system-ui, sans-serif; }} li {{ margin: 0 0 12px; }}</style>
+</head>
+<body>
+<p><a href="{BASE}/">Today's paper</a></p>
+{plain_list(posts, now, on_hn)}
+</body>
+</html>
+"""
+
+
 def head_of(day, is_list):
     """What the pages tell search engines and feed readers. Only the list is ours to be found."""
     if not is_list:
@@ -184,7 +247,7 @@ def feed(shown, now):
     rows = "".join(f'<li><a href="{SITE}{BASE}/posts/{post["id"]}/">{html.escape(post["title"])}</a> ({post["comments_n"]} comments)</li>' for post in shown)
     return f"""<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel><title>{NAME}</title><link>{SITE}{BASE}/</link><description>{html.escape(ABOUT)}</description>
-<item><title>{NAME}, {time.strftime("%A, %B %-d", time.gmtime(now))}</title><link>{SITE}{BASE}/</link><guid isPermaLink="false">hn-paper-{day}</guid>
+<item><title>{NAME}, {time.strftime("%A, %B %-d", time.gmtime(now))}</title><link>{SITE}{BASE}/{day}/</link><guid isPermaLink="false">hn-paper-{day}</guid>
 <pubDate>{email.utils.formatdate(now)}</pubDate><description>{html.escape(f"<ol>{rows}</ol>")}</description></item></channel></rss>
 """
 
@@ -214,16 +277,20 @@ def save_paper(out, posts, now):
             with urllib.request.urlopen(f"http://127.0.0.1:{server.server_port}{path}", timeout=60) as response:
                 return response.read().decode().replace('"bot": true', '"bot": false')  # Reddit's bots end so; here it is a person's name
 
-        def save_page(path):
+        def save_page(path, unscripted):
             page = page_in_place(get(path)).replace('<script type="module"', f'<script src="{BASE}/paper.js?v={day}"></script>\n<script type="module"')
+            page = page.replace('<script id="data"', f'<noscript>{unscripted}</noscript>\n<script id="data"', 1)
             page = page.replace("</head>", head_of(day, path == "/") + "\n</head>")
+            if path == "/":
+                title = f"Hacker News daily: most discussed stories, {time.strftime('%B %-d, %Y', time.gmtime(now))} | {NAME}"
+                page = re.sub("<title>.*?</title>", lambda _: f"<title>{title}</title>", page, count=1)
             save(out / path.strip("/") / "index.html", page)
             return page
 
         save(out / "list.json", renamed(get("/list.json")))
-        assets = re.search(rf"{BASE}(/assets/\w+)/", save_page("/")).group(1)
+        assets = re.search(rf"{BASE}(/assets/\w+)/", save_page("/", plain_list(shown, now, lambda post: f"{BASE}/posts/{post['id']}/"))).group(1)
         for post in pages:
-            save_page(f"/posts/{post['id']}")
+            save_page(f"/posts/{post['id']}", plain_story(post))
             for part in ("comments", *(["article"] if post.get("link") else [])):
                 save(out / f"posts/{post['id']}/{part}.json", get(f"/posts/{post['id']}/{part}.json"))
         server.shutdown()
@@ -235,6 +302,7 @@ def save_paper(out, posts, now):
     styles = out / assets.strip("/") / "css/base.css"
     styles.write_text(styles.read_text() + STYLE)
     save(out / "feed.xml", feed(shown, now))
+    save(out / day / "index.html", day_page(shown, now))
     listed = json.dumps([{"id": post["id"], "title": post["title"]} for post in shown])
     save(out / "paper.js", (HERE / "paper.js").read_text().replace("LISTED = []", f"LISTED = {listed}").replace('DAY = ""', f'DAY = "{day}"'))
     return len(shown)
