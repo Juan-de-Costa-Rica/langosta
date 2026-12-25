@@ -6,7 +6,8 @@ on:
     - cron: "17 9 * * *"  # 4:17 in New York, 10:17 in Berlin
   push:  # a change of the paper shows the same day
     branches: [main]
-    paths: [.github/workflows/paper.yml, website/paper.py, website/paper_articles.py, website/paper.js]
+    paths: [.github/workflows/paper.yml, website/paper.py, website/paper_articles.py, website/paper.js,
+            langosta/articles.py, langosta/reader_view.py, langosta/page_text.py, langosta/web_client.py]
   workflow_dispatch:
 
 permissions:
