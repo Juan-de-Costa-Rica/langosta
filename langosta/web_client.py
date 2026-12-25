@@ -18,6 +18,8 @@ from . import __version__
 USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64; rv:130.0) Gecko/20100101 Firefox/130.0"
 OWN_NAME = f"Langosta/{__version__} (+https://langosta.online)"  # some sites refuse a browser they doubt, and let a reader in that says who it is
 HEADERS = {"User-Agent": USER_AGENT, "Accept-Language": "en,*;q=0.5"}
+LEAVES_FRAME = re.compile(  # a page that will not stay in a frame
+    r"""\b(?:top|parent)(?:\.window)?(?:\.location|\[["']location["']\])(?:(?:\.href|\[["']href["']\])?\s*=(?!=)|\.(?:replace|assign)\()""")
 URL_PUNCTUATION = ":/?#[]@!$&'()*+,;=%~"  # what quote() must leave alone in a whole address
 PDF = "application/pdf"
 MAX_PAGE_BYTES = 8_000_000
@@ -162,8 +164,10 @@ def _codec(response, page):
         return "utf-8"
 
 
-def frame_address(response):
-    """The address of this page for a frame on another site, or "" when the site forbids that."""
+def frame_address(response, page):
+    """The address of `page` for a frame on another site, or "" when the site forbids that, or it would not show there."""
+    if response.status != 200 or LEAVES_FRAME.search(page):  # 202 is a robot check
+        return ""
     headers = response.headers
     policies = ",".join(headers.get_all("Content-Security-Policy") or ())
     ancestors = re.findall(r"frame-ancestors([^;,]*)", policies, re.I)
@@ -178,7 +182,7 @@ def get_public(url, timeout=20, name=USER_AGENT):
             with public_opener().open(request(url, {"User-Agent": name}), timeout=timeout) as response:
                 kind, address = response.headers.get_content_type(), response.geturl()
                 body = "" if kind == PDF else read_text(response)
-                return Page(body, address, kind, frame_address(response))
+                return Page(body, address, kind, frame_address(response, body))
         except urllib.error.HTTPError as error:
             raise SiteRefused(error.code, _error_page(error), "Memento-Datetime" in error.headers) from None
 

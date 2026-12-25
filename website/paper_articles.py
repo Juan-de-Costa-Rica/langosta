@@ -13,7 +13,7 @@ import urllib.parse
 
 from langosta.articles import readable_address, wayback_copy, x_post
 from langosta.parse import text
-from langosta.reader_view import extract, is_told, is_wall, meta_tags, summary_of, title_of, view
+from langosta.reader_view import extract, is_code, is_told, is_wall, meta_tags, summary_of, text_of_code, title_of, view
 from langosta.web_client import MAX_PAGE_BYTES, frame_address, public_opener, read_text, request, time_limit
 
 try:
@@ -37,18 +37,10 @@ PLAYERS = ("youtube.com", "youtu.be")  # the app plays these itself
 NO_PICTURES = ("opengraph.githubassets.com", "avatars.githubusercontent.com")  # the title as a picture, and faces
 ATTRIBUTE = re.compile(r"""([\w:-]+)\s*=\s*("[^"]*"|'[^']*'|[^\s"'>]+)""")
 OUR_NAME = {"User-Agent": "langosta-paper/1 (+https://langosta.online/hn/)"}  # some sites refuse a browser from a data center and let a named reader in
-# Paragraphs around a story that are not the story: what a page's buttons do, voices, licenses, cookies, thanks to subscribers.
-FURNITURE = re.compile(
-    r"arXivLabs|use the arrow keys|automated voice|tell google to|set us as (?:a )?prefer|licensed under a creative commons|"
-    r"leave a comment$|discover all available pages|join our .{0,30}(?:discord|wechat|slack)|sign in to view|lifeblood of|you agree to .{0,60}cookies", re.I)
-MAIL_HEADER = re.compile(r"^(?:From|To|Cc|Date|Subject|Message-ID|List-Id):", re.M | re.I)
-FOOTNOTE = re.compile(r"<sup>(?:[\s,\[\]]|<a>[^<]*</a>)*</sup>|<a>\W*\d+\W*</a>")  # its link leads nowhere here
-SENTENCE_END = re.compile(r"[.!?:…。！？][\"'”“’‘»«」』)\]]*$")
 KEEPS_OUT = re.compile(r"^if you are an AI scraper|^your browser is suspiciously", re.I)  # said to us in place of the page
 CUT_SHORT = ("...", "…")
 SEPARATOR = re.compile(r" [|·•—–»-]+ |: ")
 HN_NOTE = re.compile(r"(?:\s*[(\[](?:\d{4}|pdf|video|audio)[)\]])+$", re.I)
-LEAVES_FRAME = re.compile(r"\btop\.location(?:\.href)?\s*=(?!=)|\btop\.location\.(?:replace|assign)\(")  # a page that will not stay in a frame
 _archive = threading.Lock()  # archive.org turns away who asks in parallel
 
 
@@ -76,8 +68,6 @@ def read(url):
         return dict(view(url, "", [], 0), start_only=True, framed=framed, pictures=[url])
     if isinstance(page, bytes):
         return _pdf(page, url)
-    if LEAVES_FRAME.search(page):
-        framed = ""
     found = _start(page, url)
     if not found["paragraphs"]:
         found = _saved_copy(url) or found
@@ -95,7 +85,8 @@ def _fetch(url, name=None):
             return response.read(MAX_PDF_BYTES), ""
         if kind.startswith("image/"):
             return PICTURE, ""
-        return read_text(response), frame_address(response) if response.status == 200 else ""  # 202 is a robot check
+        page = read_text(response)
+        return page, frame_address(response, page)
 
 
 def _start(page, url):
@@ -107,31 +98,11 @@ def _start(page, url):
     if article and any(KEEPS_OUT.search(text(said)) for said in (article["title"], article["paragraphs"][0])):
         return dict(view(url, "", [], 0), start_only=True, pictures=[])
     summary = summary_of(meta)
-    paragraphs = _story_only(article["paragraphs"]) if article else []
-    if paragraphs and not _asks_first(article):
-        paragraphs = _first(paragraphs)
+    if article and not _asks_first(article):
+        paragraphs = _first(article["paragraphs"])
         dek = "" if _is_repeated(summary, article["title"], paragraphs) else summary
-        return dict(article, paragraphs=paragraphs, dek=dek, byline=_byline(article), image="", start_only=True, pictures=pictures)
-    return dict(view(url, title_of(page, meta), [html.escape(summary)] if summary else [], 0, site=meta.get("og:site_name", "")), start_only=True, pictures=pictures)
-
-
-def _story_only(paragraphs):
-    """`paragraphs` without bylines, menus, the head of a mail and other furniture, and without marks of footnotes."""
-    kept = []
-    for paragraph in paragraphs:
-        plain = text(paragraph)
-        if not (FURNITURE.search(plain) or _is_label(plain) or len(MAIL_HEADER.findall(html.unescape(paragraph))) > 2):
-            kept.append(FOOTNOTE.sub("", paragraph))
-    return kept
-
-
-def _is_label(plain):
-    """Whether `plain` is names, dates or links in a row: no end of a sentence, and signs between its parts or mostly capitals."""
-    if SENTENCE_END.search(plain):
-        return False
-    words = re.findall(r"(?<!\w)[^\W\d_]\S*", plain)
-    capitals = sum(word[0].isupper() for word in words)
-    return len(re.findall(r"\s[|·•>]\s", plain)) > 1 or capitals >= 3 and capitals * 2 >= len(words)
+        return dict(article, paragraphs=paragraphs, dek=dek, image="", start_only=True, pictures=pictures)
+    return dict(view(url, title_of(page, meta, url), [html.escape(summary)] if summary else [], 0, site=meta.get("og:site_name", "")), start_only=True, pictures=pictures)
 
 
 def _is_repeated(summary, title, paragraphs):
@@ -146,12 +117,6 @@ def _threes(words):
     """Every three words that follow each other."""
     words = re.findall(r"\w+", words.lower())
     return set(zip(words, words[1:], words[2:]))
-
-
-def _byline(article):
-    """Who wrote it, unless the page names itself there or fills in a form."""
-    byline = article["byline"]
-    return "" if "|" in byline or byline.startswith("http") or byline.lower() in (article["site"].lower(), article["title"].lower()) else byline
 
 
 def title_for(title, story):
@@ -193,11 +158,27 @@ def _first(paragraphs):
     kept, words = [], 0
     for paragraph in paragraphs:
         plain = text(paragraph).split()
-        kept.append(paragraph if len(plain) <= MAX_PARAGRAPH else html.escape(" ".join(plain[:START_WORDS])) + " …")
+        if len(plain) <= MAX_PARAGRAPH:
+            kept.append(paragraph)
+        elif is_code(paragraph):
+            kept.append(_first_lines(paragraph))
+        else:
+            kept.append(html.escape(" ".join(plain[:START_WORDS])) + " …")
         words += len(plain)
         if words >= START_WORDS:
             break
     return kept
+
+
+def _first_lines(code):
+    """The lines of a block of code up to START_WORDS words."""
+    kept, words = [], 0
+    for line in text_of_code(code).split("\n"):
+        words += len(line.split())
+        if words > START_WORDS and kept:
+            break
+        kept.append(line)
+    return "<pre>" + "\n".join([*kept, "…"]) + "</pre>"
 
 
 def _saved_copy(url):

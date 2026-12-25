@@ -79,6 +79,11 @@ class Parsing(unittest.TestCase):
                                     ("Bridge opens \u2013 BBC News", "BBC News", "Bridge opens"), ("Bridge opens", "", "Bridge opens"),
                                     ("Harbor Post - The old bridge opens", "Harbor Post", "The old bridge opens"), ("Harbor Phone - $99", "Harbor Phone", "Harbor Phone - $99")):
             self.assertEqual(reader_view._without_site(title, site), wanted)
+        for title, site, host, wanted in (("Bridge opens | CNN Politics", "CNN", "cnn.com", "Bridge opens"), ("Bridge opens \u2022 The Harbor Post", "", "theharborpost.com", "Bridge opens"),
+                                          ("Bridge opens - harbor", "", "example.com", "Bridge opens - harbor"), ("Bridge opens | Harbor Blog", "", "blog.harbor.example", "Bridge opens"),
+                                          ("Harbor Post | The old bridge opens", "Harbor Post", "example.com", "The old bridge opens"), ("Bridge opens | EX Financial Group", "", "ex.com", "Bridge opens | EX Financial Group"),
+                                          ("Bridge opens | HPO Financial Group", "", "hpo.com", "Bridge opens")):
+            self.assertEqual(reader_view._without_site(title, site, host), wanted)
 
     def test_article(self):
         prose = "<p>" + "Plain words about the harbor and its new bridge. " * 4 + "</p>"
@@ -101,6 +106,63 @@ class Parsing(unittest.TestCase):
             with self.subTest(name):
                 article = reader_view.extract(f"<title>T</title><div>{menu}</div><div class=story>{body}</div><footer>{menu}</footer>", "https://example.com/a")
                 self.assertEqual([parse.text(paragraph) for paragraph in article["paragraphs"]], says)
+
+    def test_code_keeps_its_lines_and_nothing_else(self):
+        prose = "<p>" + "Plain words about the harbor and its new bridge. " * 20 + "</p>"
+        code = '<pre class="hl"><code><span onclick="x()">if</span> a &lt; b:<br>    <img src=x onerror=bad()>open()\n\n<div>&lt;script&gt;bad()&lt;/script&gt;</div><button>Copy</button></code></pre>'
+        shown = "<pre>if a &lt; b:\n    open()\n\n&lt;script&gt;bad()&lt;/script&gt;</pre>"
+        for page in (f"<article>{prose}{code}{prose}</article>", f"<article>{prose}<figure>{code}</figure>{prose}</article>", f"<article>{prose.removesuffix('</p>')}{code}{prose}</article>",
+                     f"<div>{prose}{code}{prose}</div>".replace("<p>", "<div>").replace("</p>", "</div>")):
+            article = reader_view.extract(page, "https://example.com/a")
+            self.assertEqual((article["paragraphs"][1:2], len(article["paragraphs"]), article["words"]), ([shown], 3, 360), page)
+        numbered = f"<article>{prose}<table><td><pre>1\n2</pre></td><td><pre>open the bridge</pre></td></table>{prose}</article>"
+        self.assertEqual(reader_view.extract(numbered, "https://example.com/a")["paragraphs"][1:-1], ["<pre>open the bridge</pre>"])
+        self.assertIsNone(reader_view.extract(f"<pre><code>{'open the bridge ' * 200}</code></pre>" * 3, "https://example.com/a"))
+
+    def test_a_mail_is_prose_with_code_between(self):
+        says = [f"Day {day}: the crew of the harbor bridge worked until the evening tide came in,\nand then the ferries stopped for the night." for day in range(9)]
+        mail = "Message-ID: &lt;a@b.example&gt;\nDate: Wed, 23 Dec 2026\nFrom: Ann\nSubject: open\n\nHi all,\n\n" + "\n\n".join([*says, "$ ./bridge --open\nopen: 1\n\n$ echo $?", says[0], "Thanks,", "Ann Reed\nfor the harbor"])
+        found = reader_view.extract(f"<title>T</title><pre>{mail}</pre>", "https://example.com/a")["paragraphs"]
+        self.assertEqual(found, [*says, "<pre>$ ./bridge --open\nopen: 1\n\n$ echo $?</pre>", says[0]])
+
+    def test_what_stands_around_a_story_is_left_out(self):
+        story = [f"<p>On day {day} the crew of the harbor bridge worked until the evening tide came in and all ferries stopped, and nobody crossed it that night.</p>" for day in range(9)]
+        around = ("Home » Harbor » Bridges » The old bridge over the harbor opens again", "The bridge at noon on Monday, seen from the old town by the sea (Image: AFP via Getty Images)",
+                  "HARBOR - JULY 17: The bridge at noon on Monday, seen from the town (Photo by Ann Reed/Getty Images)", "https://www.example.com/news/the-old-bridge-over-the-harbor-opens-again-on-monday", "Official websites use .gov A .gov website belongs to an official government organization.",
+                  "Published: 19:56 GMT, 22 December 2026 | Updated: 03:37 GMT, 23 December 2026", "Want to bookmark your favourite articles and stories to read or reference later? Start today.",
+                  "On day 0 the crew of the harbor bridge worked until the evening tide came in")
+        page = "<article>" + "".join(f"<p>{line}</p>" for line in around) + "".join(story) + '</article><div id="comments">' + "<p>I crossed that bridge as a child with my father, and it was closed then too.</p>" * 40 + "</div>"
+        page = page.replace("day 1 the crew", "day 1 the crew<sup>[<a href='#n1'>1</a>]</sup>").replace("day 2 the crew", "day 2 the crew [<a href='#n1'>1</a>, <a href='#n2'>2</a>] (Fig. <a href='#f'>3</a>)")
+        story[2] = story[2].replace("crew", "crew (Fig. 3)")
+        for site in (page, page.replace("article>", "div>")):
+            self.assertEqual([f"<p>{paragraph}</p>" for paragraph in reader_view.extract(site, "https://example.com/a")["paragraphs"]], story)
+
+    def test_a_story_that_looks_like_furniture_stays(self):
+        around = [f"<p>On day {day} the crew of the harbor bridge worked until the evening tide came in and all ferries stopped, and nobody crossed it.</p>" for day in range(9)]
+        for line in ("Small family farms are still the lifeblood of the valley, and most of them sell their milk in the harbor.", "Agents who earn a commission on every sale have little reason to warn a buyer about the bridge.",
+                     "Published in the spring of 1962, Silent Spring changed how a country saw its farms and its rivers.", "She picked up the phone and heard an automated voice telling her that the bridge was closed.",
+                     "To stop it, open Settings > Privacy > History > Advanced and switch off the second box on that page", "Salt water holds Cl<sup>-</sup> and the paper of [<a>Smith and Lee</a>], which says how much of it."):
+            page = f"<article>{around[0]}<p>{line}</p>{''.join(around[1:])}</article>"
+            self.assertIn(parse.clean(line).replace("<a>", "").replace("</a>", ""), reader_view.extract(page, "https://example.com/a")["paragraphs"])
+        for wrapper in ('<div class="comments-open single">{}</div>', """<div><script>var t='<div class="comments">'+x+'<\\/div>'</script>{}</div>"""):
+            page = wrapper.format("".join(around)) + "<p>Another story about something else that happened in the old town today.</p>" * 2
+            self.assertIn(around[0][3:-4], reader_view.extract(page, "https://example.com/a")["paragraphs"])
+        for title, host in (("Tim Cook steps down \u2014 Apple names a new chief", "apple.com"), ("What is new - Python 3.14 is twice as fast", "python.org")):
+            self.assertEqual(reader_view._without_site(title, "", host), title)
+
+    def test_no_code_is_lost(self):
+        prose = "The bridge opens at noon, and then the ferries stop until the evening tide comes in."
+        self.assertEqual([piece.strip() for piece in page_text.preformatted(f"{prose}\n\nmake install\n\n{prose}")], [prose, "<pre>make install</pre>", prose])
+        colored = f'<span class="k">import</span> os\n<span class="k">import</span> sys\n\n<span class="s">{prose}</span>'
+        self.assertEqual(page_text.preformatted(colored), [f"<pre>import os\nimport sys\n\n{prose}</pre>"])
+        story = "<p>" + "Plain words about the harbor and its new bridge. " * 20 + "</p>"
+        self.assertIn("<pre>from: a\nto: b\ndate: c</pre>", reader_view.extract(f"{story}<pre>from: a\nto: b\ndate: c</pre>{story}", "https://example.com/a")["paragraphs"])
+        self.assertFalse(any(map(reader_view.is_code, reader_view.extract(story.replace("<p>", "<p><pre>") * 3, "https://example.com/a")["paragraphs"])))
+
+    def test_a_byline_that_names_the_site_is_none(self):
+        page = '<meta name="author" content="{}"><meta property="og:site_name" content="Harbor Post">' + "<p>" + "Plain words about the harbor and its new bridge. " * 20 + "</p>" + "<p>More plain words about the harbor and its new bridge, and the sea.</p>"
+        for author, byline in (("Harbor Post", ""), ("https://harbor.example/ann", ""), ("Ann Reed,Li Wu", "Ann Reed, Li Wu")):
+            self.assertEqual(reader_view.extract(page.format(author), "https://example.com/a")["byline"], byline)
 
     def test_a_link_left_open_ends_with_its_paragraph(self):
         story = "<div>The <a href=/b>harbor bridge" + " and the long road that leads there from the town" * 5 + "<div>" + "The ferries stopped for the night at the old pier. " * 30 + "</div></div>"
@@ -140,6 +202,8 @@ class Parsing(unittest.TestCase):
         for piece in ("<form ", "<!-- ", "<form>", "<p>", "<p ", "<article>", "<", "<meta ", "<title>", '<meta content="',
                       "<div>", "<a>", "<br>", "<pre>a\n\n", "<li>" + "word " * 20, '<script type="application/ld+json">[', "</div>" + "word " * 20, "<div>" + "word " * 20 + "</div>", "<b>x"):
             reader_view.extract(piece * 100_000, "https://example.com")
+        for piece in ("<pre>", "<pre>x</pre>", "<pre>a\n\n</pre>", "<figure><pre>", "<figure><pre>x</pre></figure>", "[<a>1</a>", "<sup><a>1</a>", '<div id="comments"', '<ol id="comments">'):
+            reader_view.extract(piece * 20_000, "https://example.com")
         reader_view.extract("<meta " + "a" * 1_000_000 + ">", "https://example.com")
         reader_view.extract("<script " + "application/ld+json " * 100_000, "https://example.com")
         reader_view.extract("<div>" * 199 + ("<div>" + "word " * 14 + "</div>") * 25_000, "https://example.com")
@@ -398,7 +462,7 @@ class Storage(unittest.TestCase):
 
 class Speech(unittest.TestCase):
     def test_pieces_grow_and_never_span_paragraphs(self):
-        article = {"title": "T", "paragraphs": ["One sentence here. " * 80, "<p>Last.</p>"]}
+        article = {"title": "T", "paragraphs": ["One sentence here. " * 80, "<p>Last.</p>", "<pre>open()</pre>"]}
         pieces = speech.pieces(article)
         self.assertEqual((pieces[0], pieces[-1]), ({"p": -1, "text": "T."}, {"p": 1, "text": "Last."}))
         self.assertLess(len(pieces[1]["text"]), len(pieces[4]["text"]))

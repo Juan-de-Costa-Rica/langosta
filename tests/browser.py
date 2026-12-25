@@ -35,6 +35,7 @@ PROSE = "<p>" + "Plain words about the harbor and its new bridge. " * 12 + "</p>
 WEB = {
     "https://example.com/harbor-bridge": f"<title>The bridge</title><article>{PROSE * 6}</article>",
     "https://example.com/shows-itself": "<title>The harbor map</title><meta name='description' content='Every pier of the harbor and its ferries, on one map.'>",
+    "https://example.com/bridge-code": f"<title>The bridge in code</title><article>{PROSE * 3}<pre>if (tide &lt; 2) {{\n    open('{'the old bridge over the harbor ' * 9}');\n}}</pre>{PROSE}</article>",
     articles.STREAMABLE + "qa13lp": '{"files": {"mp4": {"url": "https://cdn.example/v.mp4"}}}',
 }
 
@@ -65,6 +66,11 @@ def link_bridge2_to(link):
 
 def page_built_by_scripts(app, fake):
     fake.posts.append(Post("map1", "space", "A map of the harbor", link="https://example.com/shows-itself"))
+
+
+def page_with_code(app, fake):
+    fake.posts.append(Post("code1", "space", "How the bridge opens", link="https://example.com/bridge-code"))
+    app.refresher.refresh()
 
 
 def one_sub_story(app, fake):
@@ -250,6 +256,8 @@ PROBED = [
     Check("story clip", "/posts/bridge1", "story-clip", prepare=link_bridge2_to("https://streamable.com/qa13lp")),
     Check("split pane", "/posts/bridge1", "split-pane", prepare=text_story),
     Check("read it here", "/posts/map1", "read-it-here", prepare=page_built_by_scripts),
+    Check("article code", "/posts/code1", "article-code", prepare=page_with_code),
+    Check("article code stacked", "/posts/code1", "article-code", prepare=page_with_code, storage={"layout": "stack"}),
     Check("read it here stacked", "/posts/map1", "read-it-here", prepare=page_built_by_scripts, storage={"layout": "stack"}),
     Check("youtube", "/posts/yt1", "outside-player", prepare=youtube_post),
     Check("twitch clip", "/posts/tw1", "twitch", prepare=twitch_post),

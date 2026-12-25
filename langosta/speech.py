@@ -8,6 +8,7 @@ import time
 import urllib.request
 
 from .parse import text
+from .reader_view import is_code
 
 KEEP_DAYS = 30
 VOICES = {"en": "af_heart", "es": "ef_dora"}
@@ -44,7 +45,7 @@ def pieces(article):
         return min(MAX_LIMIT, FIRST_LIMIT + int(GROWTH * sum(len(p["text"]) for p in out)))
 
     for i, html in enumerate(article.get("paragraphs") or []):
-        plain = re.sub(r"\s+", " ", text(html)).strip()
+        plain = "" if is_code(html) else re.sub(r"\s+", " ", text(html)).strip()
         cur = ""
         for s in _SENTENCE.split(plain) if plain else []:
             if cur and len(cur) + 1 + len(s) > limit():

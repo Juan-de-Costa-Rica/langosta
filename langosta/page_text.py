@@ -6,6 +6,7 @@ that a site adds for search engines, and the part of the page where most of the 
 import html
 import json
 import re
+import textwrap
 from html.parser import HTMLParser
 
 from .parse import text
@@ -17,10 +18,16 @@ MAX_WALL = 0.3  # of the prose; more is a page that asks for something before it
 MAX_DEPTH = 200
 MAX_OPEN = 20  # inline tags at a time
 MAX_PAGE = 2_000_000
+MAX_CODE = 8000  # characters of one block
+PLAIN_WORDS = 0.7  # of the words in a piece of a <pre>; with fewer it is code, or a table
 SENTENCES = 3  # to a paragraph, when a text comes without any
 SCRIPT = re.compile(r"<script\b[^<>]*>", re.I)
 WALL = re.compile(r"\bcookies?\b|\bconsent\b|privacy policy|(?:sign|log) in|subscribe|javascript|(?:not|are) a robot|unusual traffic", re.I)
 COMMENTS = re.compile(r"(?:^|\s)(?:comments?|comment-?list|comments?-(?:area|section|container|thread)|disqus\w*)(?:\s|$)", re.I)
+PLAIN_WORD = re.compile(r"[\"'“‘(]*[^\W\d_]+(?:['’-][^\W\d_]+)*[\"'”’).,:;!?]*")
+CODE_LINE = re.compile(r"(?:[{}]|\);)[ \t]*$", re.M)  # how one ends
+PUNCTUATION = re.compile(r"[.,:;!?…][\"'”’)]*(?:\s|$)")
+PROMPT = re.compile(r"\s*(?:[$#%+@]|--|//|/\*|>>>)")
 BETWEEN_SENTENCES = re.compile(
     r"(?<=[.!?])\s+(?=[\"'“‘(A-Z0-9])"  # stops. Then
     r"|(?<=[.!?][\"'”’)])\s+(?=[\"'“‘(A-Z0-9])"  # "stops." Then
@@ -75,6 +82,40 @@ def _sentences(line):
     return found
 
 
+class Code(str):
+    """A <pre> that holds only escaped text, made here and never taken from a page as it is."""
+
+
+def _as_code(plain):
+    lines = [line.rstrip() for line in plain.expandtabs(4).splitlines()]
+    plain = textwrap.dedent("\n".join(lines)).strip("\n")
+    if len(plain) > MAX_CODE:
+        plain = plain[:MAX_CODE].rpartition("\n")[0] or plain[:MAX_CODE]
+        plain += "\n…"
+    return Code(f"<pre>{html.escape(plain, quote=False)}</pre>")
+
+
+def _is_prose(plain):
+    """Whether a piece of a <pre> is a paragraph of words, as in a mail."""
+    if sum(letter >= "\u2e80" for letter in plain) * 2 > len(plain):  # Chinese and the like, which put no spaces between words
+        return True
+    words = plain.split()
+    if CODE_LINE.search(plain) or not PUNCTUATION.search(plain):
+        return False
+    return not PROMPT.match(plain) and sum(bool(PLAIN_WORD.fullmatch(word)) for word in words) >= PLAIN_WORDS * len(words)
+
+
+def preformatted(inside):
+    """The pieces of a <pre>: its code as Code, and the paragraphs of a text that was written in one as raw HTML."""
+    pieces = _Pieces()
+    try:
+        pieces.feed(f"<pre>{inside}</pre>")
+        pieces.close()
+    except _TooDeep:
+        return []
+    return [markup for markup, _, _ in pieces.found]
+
+
 def densest_text(page):
     """The pieces of prose, as raw HTML, in the smallest part of the page that holds most of it.
 
@@ -87,7 +128,7 @@ def densest_text(page):
     except _TooDeep:
         return []
     article = pieces.of_the_article()
-    wall = sum(len(piece) for piece in article if WALL.search(piece))
+    wall = sum(len(piece) for piece in article if WALL.search(piece) and not isinstance(piece, Code))
     return article if wall <= MAX_WALL * sum(map(len, article)) else []
 
 
@@ -117,34 +158,77 @@ class _Pieces(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.around = [_Block("", 0, is_prose=True, is_pre=False)]
         self.parents = [None]  # of each block, by number; a block always has a higher number than its parent
-        self.found = []  # (HTML, length, number of its block)
+        self.found = []  # (HTML, length, number of its block); code has no length, for it is not prose
+        self.in_pre = None  # (HTML, plain text, whether it is mostly links) of the pieces of the <pre> that is open
+        self.is_marked_code, self.spans = False, 0  # of that <pre>
         self._start_piece()
 
     def _start_piece(self):
         self.html, self.plain, self.linked, self.open = [], [], 0, []
 
     def _end_piece(self):
-        plain = " ".join("".join(self.plain).split())
-        if len(plain) >= MIN_PROSE and self.linked <= MAX_LINKED * len(plain):
-            closing = "".join(f"</{tag}>" for tag in reversed(self.open))
-            self.found.append(("".join(self.html) + closing, len(plain), self.around[-1].number))
+        raw = "".join(self.plain)
+        plain = " ".join(raw.split())
+        is_linked = self.linked > MAX_LINKED * len(plain)
+        markup = "".join(self.html) + "".join(f"</{tag}>" for tag in reversed(self.open))
+        if self.in_pre is not None:
+            self.in_pre.append((markup, raw, is_linked))
+        elif len(plain) >= MIN_PROSE and not is_linked:
+            self.found.append((markup, len(plain), self.around[-1].number))
         self._start_piece()
+
+    def _end_pre(self):
+        """Keeps what the <pre> held: all as one block of code, or, when some of it is prose, each run of code between the paragraphs."""
+        pieces, self.in_pre = [piece for piece in self.in_pre if piece[1].strip()], None
+        number, code = self.around[-1].number, []
+        is_text = [_is_prose(raw) for _, raw, _ in pieces]
+        lines = sum(bool(line.strip()) for _, raw, _ in pieces for line in raw.splitlines())
+        is_colored = self.spans >= max(lines, 2)  # a span for each word or line
+        if self.is_marked_code or is_colored or not any(is_text[i] and len(raw) >= MIN_PROSE for i, (_, raw, _) in enumerate(pieces)):
+            is_text = [False] * len(pieces)
+        elif len(pieces[-1][1]) < MIN_PROSE and pieces[-1][1].lstrip()[0].isupper() and not CODE_LINE.search(pieces[-1][1]):
+            is_text[-1] = True  # the name under a mail
+        for (markup, raw, is_linked), prose in zip([*pieces, ("", "", False)], [*is_text, True]):
+            if not prose:
+                code.append(raw)
+                continue
+            if any(letter.isalpha() for part in code for letter in part):  # else the numbers of the lines
+                self.found.append((_as_code("\n\n".join(part.strip("\n") for part in code)), 0, number))
+            code = []
+            if len(raw) >= MIN_PROSE and not is_linked:
+                self.found.append((markup, len(raw), number))
 
     def handle_starttag(self, tag, attrs):
         if tag == "br":
             self._break_line()
         elif tag in self.INLINE:
+            self.is_marked_code |= tag == "code" and self.in_pre is not None
+            self.spans += tag == "span"
             if tag in self.KEPT and len(self.open) < MAX_OPEN:
                 self.html.append(self.get_starttag_text())
                 self.open.append(tag)
         else:
-            self._end_piece()
+            if self.in_pre is None:
+                self._end_piece()
+            else:
+                self._new_line()
             if tag not in self.VOID:
                 self._open_block(tag, attrs)
+            if tag == "pre" and self.in_pre is None:
+                self.in_pre, self.is_marked_code, self.spans = [], False, 0
+
+    def _new_line(self):
+        """Some sites put each line of their code in a block of its own."""
+        if self.plain and not self.plain[-1].endswith("\n"):
+            self.plain.append("\n")
+            self.html.append("\n")
 
     def _break_line(self):
         """One <br> stays in its piece, a second one ends it."""
-        if self.html and self.html[-1] == "<br>":
+        if self.in_pre is not None:
+            self.plain.append("\n")
+            self.html.append("<br>")
+        elif self.html and self.html[-1] == "<br>":
             self._end_piece()
         elif self.html:
             self.html.append("<br>")
@@ -171,10 +255,16 @@ class _Pieces(HTMLParser):
                 self.html.append(f"</{tag}>")
                 self.open.pop()
         elif tag != "br" and tag not in self.VOID:
-            self._end_piece()
+            if self.in_pre is None:
+                self._end_piece()
+            else:
+                self._new_line()
             if any(block.tag == tag for block in self.around):
                 while self.around.pop().tag != tag:
                     pass
+            if self.in_pre is not None and not self.around[-1].is_pre:
+                self._end_piece()
+                self._end_pre()
 
     def handle_data(self, data):
         block = self.around[-1]
@@ -187,7 +277,7 @@ class _Pieces(HTMLParser):
             self._add(other)
 
     def _add(self, data):
-        if data.strip() or (self.html and self.html[-1] != "<br>"):
+        if self.in_pre is not None or data.strip() or (self.html and self.html[-1] != "<br>"):
             self.html.append(html.escape(data, quote=False))
             self.plain.append(data)
             if "a" in self.open:
@@ -196,12 +286,14 @@ class _Pieces(HTMLParser):
     def close(self):
         super().close()
         self._end_piece()
+        if self.in_pre is not None:
+            self._end_pre()
 
     def of_the_article(self):
         sizes, counts = [0] * len(self.parents), [0] * len(self.parents)
         for _, size, block in self.found:
             sizes[block] += size
-            counts[block] += 1
+            counts[block] += size > 0
         largest = {}  # the child with the most prose, by its parent
         for block in range(len(self.parents) - 1, 0, -1):
             parent = self.parents[block]

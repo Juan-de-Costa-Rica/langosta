@@ -18,7 +18,7 @@ from datetime import datetime
 
 from .log import log
 from .parse import clean, text
-from .reader_view import MAX_PARAGRAPHS, extract, is_cut, is_told, is_wall, meta_tags, picture_of, start_of_page, title_of, view
+from .reader_view import MAX_PARAGRAPHS, extract, is_code, is_cut, is_told, is_wall, meta_tags, picture_of, start_of_page, title_of, view
 from .web_client import OWN_NAME, PDF, PrivateAddress, SiteRefused, get_public, public_opener, read_text, request, time_limit
 
 HOUR = 3600
@@ -142,7 +142,7 @@ def _page(url):
         if refusal.code not in REFUSALS:
             raise
         try:
-            return get_public(url, timeout=10, name=OWN_NAME)
+            return get_public(url, timeout=10, name=OWN_NAME)._replace(framed="")  # it would refuse the reader's browser too
         except OSError:
             raise refusal from None
 
@@ -209,7 +209,7 @@ def _archived(address):
 
 def start_of(article):
     """Only the first paragraph: what follows it in a cut copy is the site's furniture."""
-    first = article["paragraphs"][0]
+    first = next((paragraph for paragraph in article["paragraphs"] if not is_code(paragraph)), "")
     words = len(text(first).split())
     return _as_start(dict(article, paragraphs=[first])) if words >= MIN_START_WORDS else None
 

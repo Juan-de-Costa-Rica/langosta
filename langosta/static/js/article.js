@@ -19,7 +19,7 @@ export function readTime(article) {
 /** The article of post `postId`; the id tells the Listen player which article on the page it reads. */
 export function articleView(article, postId) {
   const body = el("div", { class: "ar-body", onclick: listenClick });
-  body.innerHTML = article.paragraphs.map((paragraph, i) => `<p data-i="${i}">${paragraph}</p>`).join("");
+  body.innerHTML = article.paragraphs.map((paragraph, i) => paragraph.startsWith("<pre>") ? paragraph : `<p data-i="${i}">${paragraph}</p>`).join("");
   return el("article", { class: "ar", "data-pid": postId },
     el("div", { class: "ar-site" }, article.site, el("span", {}, `${copyNote(article)} · ${readTime(article)}`)),
     el("h2", { class: "ar-title" }, article.title),

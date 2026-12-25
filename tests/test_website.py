@@ -11,6 +11,7 @@ import xml.dom.minidom
 from pathlib import Path
 from unittest import mock
 
+from langosta import web_client
 from website import build, paper, paper_articles
 
 
@@ -210,10 +211,15 @@ class LinkedPages(unittest.TestCase):
                 message[name] = value
             response = mock.MagicMock(headers=message, **{"geturl.return_value": "https://site.example/a", "read1.return_value": b""})
             response.__enter__.return_value = response
-            for status in (200, 202):  # 202: a robot check
+            leaves, stays = "<script>if (top !== self) { top.location = self.location }</script>", "<script>if (top.location == self.location) {}</script>"
+            for status, page, shows in ((200, stays, True), (202, stays, False), (200, leaves, False), (200, leaves.replace("top.location =", "parent.location.href ="), False), (200, leaves.replace("top.location =", "top['location'] ="), False)):  # 202: a robot check
                 response.status = status
-                with mock.patch.object(paper_articles, "public_opener", lambda: mock.Mock(open=lambda *args, **more: response)):
-                    self.assertEqual(paper_articles._fetch("https://site.example/a"), ("", "https://site.example/a" if allowed and status == 200 else ""), headers)
+                framed = "https://site.example/a" if allowed and shows else ""
+                for module in (paper_articles, web_client):  # the paper and the app
+                    response.read1.side_effect = [page.encode(), b""]
+                    with mock.patch.object(module, "public_opener", lambda: mock.Mock(open=lambda *args, **more: response)):
+                        found = paper_articles._fetch("https://site.example/a") if module is paper_articles else web_client.get_public("https://site.example/a")
+                    self.assertEqual((found[0], found[-1]), (page, framed), headers)
 
     def test_a_site_that_refuses_is_asked_again_by_name(self):
         def fetch(url, name=None):
@@ -223,12 +229,6 @@ class LinkedPages(unittest.TestCase):
         with mock.patch.object(paper_articles, "_fetch", fetch):
             found = paper_articles.read("https://site.example/a")
         self.assertEqual((len(found["paragraphs"]), found["framed"]), (3, ""), "it would refuse the browser of a reader too")
-
-    def test_a_page_that_leaves_a_frame_is_not_offered_in_one(self):
-        for script, framed in (("if (top !== self) { top.location = self.location }", ""), ("if (top.location == self.location) {}", "https://site.example/a")):
-            page = f"<script>{script}</script><article>{self.TEXT}</article>"
-            with mock.patch.object(paper_articles, "_fetch", lambda url, name=None: (page, url)):
-                self.assertEqual(paper_articles.read("https://site.example/a")["framed"], framed, script)
 
     def test_the_start_is_the_story(self):
         furniture = ("By Ann Harbor, Senior Editor at The Harbor Post", "Yair Quay and David Pier, Harbor Researchers | 21 Dec, 2026", "Download · Benchmark · Coverage · Translation · Cost",
@@ -244,6 +244,11 @@ class LinkedPages(unittest.TestCase):
             page = f"<article><p>{line}</p>{self.TEXT}</article>"
             self.assertEqual(paper_articles._start(page, "https://site.example/a")["paragraphs"][0], line)
         self.assertFalse(paper_articles._is_repeated("昨天港口的老桥重新开放了。", "The bridge", ["Another text."]))
+
+    def test_long_code_at_the_start_is_cut_between_lines(self):
+        lines = "\n".join(f"open bridge number {n}" for n in range(99))
+        found = paper_articles._start(f"<article><pre>{lines}</pre>{self.TEXT}</article>", "https://site.example/a")
+        self.assertEqual(found["paragraphs"], ["<pre>" + "\n".join([*lines.split("\n")[:32], "…"]) + "</pre>"])
 
     def test_a_page_of_furniture_shows_its_summary(self):
         page = '<meta name="citation_abstract" content="We measure how long a bridge stays closed, and find that it is long.">' + "<p>arXivLabs is a framework that allows collaborators to develop and share new features.</p>" * 3
