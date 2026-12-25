@@ -9,6 +9,7 @@ ones it finds there.
 """
 import dataclasses
 import email.utils
+import hashlib
 import html
 import json
 import re
@@ -26,7 +27,7 @@ from unittest import mock
 from langosta import ranking
 from langosta.app import App
 from langosta.config import Config
-from langosta.pages import STATIC
+from langosta.pages import STATIC, VERSION
 from langosta.server import make_server
 from langosta.settings import Settings, Topic
 from tests.fake_redlib import Comment, FakeRedlib, Post
@@ -89,6 +90,14 @@ STYLE = """
 .plain a { color: var(--accent); }
 .plain li { margin: 0 0 12px; }
 """
+
+
+def own_version():
+    """The name of the folder with the scripts and styles. Browsers keep those for a week, so what the paper changes in them must change it."""
+    changes = hashlib.sha256(json.dumps([VERSION, WORDS, STYLE]).encode())
+    for font in FONTS.values():
+        changes.update(font.read_bytes())
+    return changes.hexdigest()[:10]
 
 
 def ask(url, tries=3):
@@ -328,6 +337,7 @@ def save_paper(out, posts, now):
         raise SystemExit(f"only {len(posts)} stories to choose from, no paper today")
     day = day_of(now)
     earlier = day_links(earlier_days(now))
+    script_version = f"{day}-{hashlib.sha256((HERE / 'paper.js').read_bytes()).hexdigest()[:6]}"
     source = HackerNews(posts, []).start()
     with tempfile.TemporaryDirectory() as folder, mock.patch.object(ranking, "FADE_HOURS", FADE_HOURS):
         app = App(Config(redlib_url=source.url, data_dir=folder, name=NAME))
@@ -355,7 +365,7 @@ def save_paper(out, posts, now):
                 return response.read().decode().replace('"bot": true', '"bot": false')  # Reddit's bots end so; here it is a person's name
 
         def save_page(path, unscripted):
-            page = page_in_place(get(path)).replace('<script type="module"', f'<script src="{BASE}/paper.js?v={day}"></script>\n<script type="module"')
+            page = page_in_place(get(path).replace(f"/assets/{VERSION}/", f"/assets/{own_version()}/")).replace('<script type="module"', f'<script src="{BASE}/paper.js?v={script_version}"></script>\n<script type="module"')
             page = page.replace('<script id="data"', f'<noscript>{unscripted}</noscript>\n<script id="data"', 1)
             page = page.replace("</head>", head_of(day, path == "/") + "\n</head>")
             if path == "/":

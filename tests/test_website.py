@@ -125,6 +125,11 @@ class Paper(unittest.TestCase):
             self.assertIn("could not be read", read["139"]["error"], "one odd page does not stop the paper")
             self.assertIn("read-here", next(out.glob("assets/*/js/article.js")).read_text())
 
+    def test_a_changed_script_has_a_new_address(self):
+        before = paper.own_version()
+        with mock.patch.object(paper, "STYLE", paper.STYLE + ".new {}"):
+            self.assertNotEqual(paper.own_version(), before)
+
     def test_the_list_reads_without_scripts(self):
         with tempfile.TemporaryDirectory() as folder, mock.patch.object(paper, "ask", self.ask), mock.patch("builtins.print"), mock.patch("langosta.refresher.log"), mock.patch("time.time", lambda: self.NOW):
             out = Path(folder) / "hn"
