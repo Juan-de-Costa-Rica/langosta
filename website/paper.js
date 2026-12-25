@@ -60,9 +60,9 @@
   if (!data.posts) return;
   const foot = document.createElement("footer");
   foot.className = "paper-foot";
-  foot.innerHTML = `<p>Most sites earn more the longer you stay. This one ends. No ads, no tracking, no account, so only its readers pay for it.
-    If it saved you some scrolling today, <a href="/#coffee">buy me a coffee</a>.</p>
-    <p>A new one comes every morning, <a href="/hn/feed.xml">by RSS</a> too. <a href="/">Langosta</a> does the same for Reddit, on your own computer.<br>
+  foot.innerHTML = `<p>This paper has a last page, and this is it. The next one comes tomorrow morning, <a href="/hn/feed.xml">by RSS</a> too.</p>
+    <p>I make the same thing for Reddit. <a href="/">Langosta</a> puts the posts that stand out in your subs on one list, on your own computer.</p>
+    <p>No ads, no tracking, no account. If you like that it ends, <a href="/#coffee">buy me a coffee</a>.<br>
     Not connected to Hacker News or Y Combinator.</p>`;
   addEventListener("DOMContentLoaded", () => document.body.append(foot));
 })();

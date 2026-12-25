@@ -254,8 +254,8 @@ function theEnd() {
     el("h2", {}, data.posts.length ? "You have read it all." : "Nothing worth reading right now."),
     data.posts.length ? el("p", { class: "last-line" }, lastLine(data.today)) : "",
     el("p", { class: "fin-next" }, next), data.more ? button : "", said,
-    data.posts.length && isAskingDay(data.today) ? el("p", { class: "fin-ask muted" }, "Does Langosta give you your mornings back? ",
-      el("a", { href: COFFEE, target: "_blank", rel: "noopener noreferrer" }, "Buy me a coffee")) : "");
+    data.posts.length && isAskingDay(data.today) ? el("p", { class: "fin-ask muted" }, "Langosta never tells me that you got to the end. You can: ",
+      el("a", { href: COFFEE, target: "_blank", rel: "noopener noreferrer" }, "buy me a coffee")) : "");
 }
 
 function noSubs() {

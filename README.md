@@ -7,9 +7,10 @@
   <img src="https://langosta.online/shots/list.png" alt="The list: two top stories, then a section for each topic">
 </picture>
 
-I built this because I was spending too much time on Reddit. I still wanted the good stuff, just not the endless
-scrolling. So Langosta looks at the subs you follow, picks the posts that stand out, and puts them on one list, plus a
-few from Reddit's Popular page (set that to zero if you don't want them). You read it, and then you're done.
+I built this because I was spending too much time on Reddit. I still wanted the good stuff, but there was always one
+more post. A newspaper has a last page, so I made a Reddit reader that has one too. Langosta looks at the subs you
+follow, picks the posts that stand out, and puts them on one list, plus a few from Reddit's Popular page (set that to
+zero if you don't want them). You read it, and then you're done.
 
 It runs on your own machine. No account, no ads, no tracking.
 
@@ -184,7 +185,7 @@ Run the tests with `python -m unittest`. The browser checks need Chromium: `pyth
 ## Support
 
 Something broken, or an idea? [Open an issue](https://github.com/Juan-de-Costa-Rica/langosta/issues). I make
-this on my own, it's free and there are no ads in it. If it gives you your mornings back, you can
+this on my own, it's free and there are no ads in it. If you like that it ends, you can
 [buy me a coffee](https://langosta.online/#coffee).
 
 ## License
