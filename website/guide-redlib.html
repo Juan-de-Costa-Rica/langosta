@@ -87,6 +87,7 @@ docker compose logs -f redlib</code></pre>
 <li><code>http://192.168.1.20:8080/r/selfhosted+homelab.rss</code> for two in one feed</li>
 </ul>
 <p>I tried all three on December 24, on a clean machine at home and without a login. Each gave about 25 posts. Don't skip the second line: without it the links in the feed have no address in front, and they won't open.</p>
+<p><b>FreshRSS and Miniflux</b> refuse feeds from your own network until you allow it. In FreshRSS, give its container <code>INTERNAL_HOST_ALLOWLIST: "192.168.1.20:8080"</code>. In Miniflux it's <code>FETCHER_ALLOW_PRIVATE_NETWORKS: "1"</code>, which opens your whole network to it. With that, both took the feeds.</p>
 <p>Your feed reader has to be able to reach that computer, so one that runs at home or on your own device works, and one in the cloud doesn't. Let it look once an hour or so, not every minute. And a feed only works while Redlib itself gets through to Reddit.</p>
 <h2>When it fails</h2>
 <p>Update first. Then find your message.</p>
