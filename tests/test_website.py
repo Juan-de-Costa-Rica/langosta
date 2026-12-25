@@ -79,7 +79,7 @@ class Paper(unittest.TestCase):
             shown = {post["id"]: post for post in json.loads((out / "list.json").read_text())["posts"]}
             self.assertTrue(any("x=1&copy=2" in post["link"] for post in shown.values()))
             self.assertIn('"For you" (/settings) <b>x</b>', shown["139"]["title"], "a story's words stay as they are")
-            self.assertFalse(any(post.get("top_why", "").startswith("For you") for post in shown.values()))
+            self.assertFalse(any(post.get(reason, "").startswith("For you") for post in shown.values() for reason in ("why", "top_why")))
             front = (out / "index.html").read_text()
             self.assertIn("Most talked about", front)
             self.assertNotIn("<b>x</b>", front)

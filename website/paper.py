@@ -144,8 +144,9 @@ def renamed(blob):
     """The list's data; the app calls its best story "For you", but a paper is for everybody."""
     data = json.loads(blob)
     for post in data.get("posts", ()):
-        if post.get("top_why"):
-            post["top_why"] = post["top_why"].replace("For you", "Most talked about", 1)
+        for reason in ("why", "top_why"):
+            if post.get(reason, "").startswith("For you"):
+                post[reason] = post[reason].replace("For you", "Most talked about", 1)
     return json.dumps(data)
 
 
