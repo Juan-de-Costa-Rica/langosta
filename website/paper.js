@@ -58,13 +58,28 @@
     return change ? Response.json({}) : Response.json({ error: "The paper does not have this. Your own Langosta does." }, { status: 400 });
   };
 
+  /** "Read it here" shows the site's own page in place of its start, and puts the start back. */
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest(".read-here");
+    if (!button) return;
+    const article = button.closest(".ar");
+    const isOpen = article.classList.toggle("reads-here");
+    button.textContent = isOpen ? "Close the page" : "Read it here";
+    if (!isOpen) return article.querySelector(".site-page").remove();
+    const page = document.createElement("iframe");
+    Object.assign(page, { className: "site-page", title: button.dataset.site, referrerPolicy: "no-referrer", src: button.dataset.page });
+    page.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox");
+    button.before(page);
+  });
+
   if (!data.posts) return;
   const foot = document.createElement("footer");
   foot.className = "paper-foot";
-  foot.innerHTML = `<p>This paper has a last page, and this is it. The next one comes tomorrow morning, <a href="/hn/feed.xml">by RSS</a> too.</p>
+  foot.innerHTML = `<div><h2>This is the last page.</h2>
+    <p>The next paper comes tomorrow morning, <a href="/hn/feed.xml">by RSS</a> too.</p>
     ${EARLIER}
-    <p>I make the same thing for Reddit. <a href="/">Langosta</a> puts the posts that stand out in your subs on one list, on your own computer.</p>
-    <p>No ads, no tracking, no account. If you like that it ends, <a href="/#coffee">buy me a coffee</a>.<br>
-    Not connected to Hacker News or Y Combinator.</p>`;
+    <p>I make the same thing for Reddit. <a href="/">Langosta</a> puts the posts that stand out in your subs on one list, on your own computer.
+    If you like that it ends, <a href="/#coffee">buy me a coffee</a>.</p>
+    <p class="small">No ads, no tracking, no account. Not connected to Hacker News or Y Combinator.</p></div>`;
   addEventListener("DOMContentLoaded", () => document.body.append(foot));
 })();

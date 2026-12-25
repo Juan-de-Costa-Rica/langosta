@@ -1,14 +1,16 @@
 """The demo on the website: every address in its pages leads to a saved file."""
+import email.message
 import json
 import re
 import tempfile
 import time
 import unittest
+import urllib.error
 import xml.dom.minidom
 from pathlib import Path
 from unittest import mock
 
-from website import build, paper
+from website import build, paper, paper_articles
 
 
 class Demo(unittest.TestCase):
@@ -60,6 +62,16 @@ class Paper(unittest.TestCase):
         patch = mock.patch.object(paper, "is_there", lambda address: address.rstrip("/").rpartition("/")[2] in self.on_the_site)
         patch.start()
         self.addCleanup(patch.stop)
+        articles = mock.patch.object(paper_articles, "read", self.article)
+        articles.start()
+        self.addCleanup(articles.stop)
+
+    def article(self, url):
+        if "site39." in url:
+            raise ValueError("an odd page")
+        if "site36." in url:
+            return {"error": "the site refused (401)"}
+        return dict(paper_articles.view(url, "A title", ["How it starts."], 900), start_only=True, framed="site38." not in url, pictures=[])
 
     def ask(self, address):
         """Hacker News, made up: 40 stories, the later ones with more comments."""
@@ -101,6 +113,17 @@ class Paper(unittest.TestCase):
             self.assertNotIn('"leaves"', front)
             self.assertNotIn("<b>x</b>", front)
             self.assertEqual(len(xml.dom.minidom.parse(str(out / "feed.xml")).getElementsByTagName("item")), 1)
+
+    def test_a_story_shows_the_start_of_its_article(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(paper, "ask", self.ask), mock.patch("builtins.print"), mock.patch("langosta.refresher.log"), mock.patch("time.time", lambda: self.NOW):
+            out = Path(folder) / "hn"
+            paper.save_paper(out, paper.stories(self.NOW), self.NOW)
+            read = {file.parent.name: json.loads(file.read_text()) for file in out.glob("posts/*/article.json")}
+            self.assertEqual(read["138"]["paragraphs"], ["How it starts."])
+            self.assertFalse(read["138"]["framed"])
+            self.assertIn("401", read["136"]["error"])
+            self.assertIn("could not be read", read["139"]["error"], "one odd page does not stop the paper")
+            self.assertIn("read-here", next(out.glob("assets/*/js/article.js")).read_text())
 
     def test_the_list_reads_without_scripts(self):
         with tempfile.TemporaryDirectory() as folder, mock.patch.object(paper, "ask", self.ask), mock.patch("builtins.print"), mock.patch("langosta.refresher.log"), mock.patch("time.time", lambda: self.NOW):
@@ -146,3 +169,37 @@ class Paper(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class LinkedPages(unittest.TestCase):
+    TEXT = "".join(f"<p>{' '.join(f'word{n}{i}' for i in range(60))}.</p>" for n in range(9))
+
+    def test_only_the_start_of_a_long_page_is_kept(self):
+        page = f'<title>T</title><meta property="og:description" content="A summary that the page gives of itself &amp;amp; more."><meta content="/p.jpg" property="og:image"><article>{self.TEXT}</article>'
+        found = paper_articles._start(page, "https://site.example/a")
+        self.assertEqual((len(found["paragraphs"]), found["words"], found["dek"]), (3, 540, "A summary that the page gives of itself & more."))
+        self.assertEqual(found["pictures"], ["https://site.example/p.jpg"])
+
+    def test_a_wall_is_not_a_story(self):
+        page = "<article>" + "<p>Once registered, you can read free articles and get our newsletters every single day of the week.</p>" * 3 + "</article>"
+        self.assertEqual(paper_articles._start(page, "https://site.example/a")["paragraphs"], [])
+
+    def test_a_site_says_who_may_frame_its_page(self):
+        for headers, allowed in (({}, True), ({"X-Frame-Options": "DENY"}, False), ({"Content-Security-Policy": "frame-ancestors 'self'"}, False),
+                                 ({"Content-Security-Policy": "default-src 'self'"}, True), ({"Content-Security-Policy": "frame-ancestors *"}, True)):
+            message = email.message.EmailMessage()
+            message["Content-Type"] = "text/html"
+            for name, value in headers.items():
+                message[name] = value
+            response = mock.MagicMock(headers=message, **{"geturl.return_value": "https://site.example/a", "read1.return_value": b""})
+            response.__enter__.return_value = response
+            with mock.patch.object(paper_articles, "public_opener", lambda: mock.Mock(open=lambda *args, **more: response)):
+                self.assertEqual(paper_articles._fetch("https://site.example/a"), ("", allowed), headers)
+
+    def test_a_site_that_refuses_is_asked_again_by_name(self):
+        def fetch(url, name=None):
+            if not name:
+                raise urllib.error.HTTPError(url, 403, "no", {}, None)
+            return f"<article>{self.TEXT}</article>", False
+        with mock.patch.object(paper_articles, "_fetch", fetch):
+            self.assertEqual(len(paper_articles.read("https://site.example/a")["paragraphs"]), 3)

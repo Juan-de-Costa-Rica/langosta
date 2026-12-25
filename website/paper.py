@@ -3,8 +3,9 @@
 It is the app itself, run once on the stories of the last day and a half, for people who have not
 installed anything. Hacker News stands in for Reddit: its stories are served as a redlib would, so the
 list and the pages are drawn by the same code. `paper.js` stands in for the server afterwards.
-Articles are linked, never copied: their text belongs to the sites. The web host keeps each day's list,
-and a new paper links to the ones it finds there.
+Of a linked article it shows the picture and the start, and the site's own page after a click where the
+site allows that: `paper_articles.py`. The web host keeps each day's list, and a new paper links to the
+ones it finds there.
 """
 import dataclasses
 import email.utils
@@ -30,6 +31,7 @@ from langosta.server import make_server
 from langosta.settings import Settings, Topic
 from tests.fake_redlib import Comment, FakeRedlib, Post
 
+from . import paper_articles
 from .build import SITE, save
 
 HERE = Path(__file__).parent
@@ -62,6 +64,10 @@ WORDS = {
         " toComments),": " el(\"a\", { class: \"on-hn\", href: `https://news.ycombinator.com/item?id=${post.id}`, target: \"_blank\", rel: \"noopener\" }, \"On Hacker News ↗\"), toComments),"},
     "js/list.js": {"const next = data.frees ? `The next place frees up in ${until(data.frees)}.` : \"Places fill as posts that stand out come in.\";":
                    "const next = \"The next paper comes tomorrow morning.\";"},
+    "js/article.js": {
+        "article.start_only ? \"the start only\" : ": "!article.words ? \"the start\" : ",
+        "`Only the start: ${article.site} keeps the rest behind its paywall, and no free copy has it.`": "`That's the start. The rest is on ${article.site}.`",
+        "    el(\"a\", { class: \"ar-orig\"": "    article.framed ? el(\"button\", { class: \"tool read-here\", \"data-page\": article.url, \"data-site\": article.site }, \"Read it here\") : \"\",\n    el(\"a\", { class: \"ar-orig\""},
     "js/list-row.js": {"undo, post.popular ? \"\" : mute);": "undo);"},
     "js/story-comments.js": {"`r/${sub}, ${total": "`${sub}, ${total"},
 }
@@ -69,8 +75,16 @@ STYLE = """
 /* The paper: it has no settings, and its stories are all from one site. */
 .cog, .apart-btn, .chip, .modes { display: none !important; }
 .on-hn { font-size: 13px; }
-.paper-foot { max-width: 720px; margin: 8px auto 48px; padding: 0 20px; text-align: center; color: var(--muted); font-size: 14px; line-height: 1.6; }
-.paper-foot a { color: var(--accent); }
+.paper-foot { max-width: 940px; margin: 0 auto; padding: 0 var(--sp-4) var(--sp-7); font-size: var(--fs-ui); line-height: 1.5; }
+.paper-foot > div { padding-top: var(--sp-5); border-top: 3px double var(--ink); }
+.paper-foot h2 { margin: 0 0 var(--sp-2); font: 700 1.5rem/1.2 var(--serif); letter-spacing: -.01em; }
+.paper-foot p { max-width: 60ch; margin: 0 0 var(--sp-3); }
+.paper-foot .small { margin-top: var(--sp-5); color: var(--muted); font-size: var(--fs-meta); }
+.paper-foot a { color: var(--accent); font-weight: 600; }
+.read-here { margin: var(--sp-1) var(--sp-3) 0 0; font-family: var(--sans); font-weight: 600; }
+.site-page { display: block; width: 100%; height: min(85vh, 900px); margin: var(--sp-3) 0; border: 0; border-radius: var(--r); background: #fff; }
+.ar.reads-here { max-width: none; }
+.ar.reads-here :is(.ar-img, .ar-dek, .ar-body, .ar-start) { display: none; }
 .plain { max-width: 720px; margin: 0 auto; padding: 16px 20px; line-height: 1.5; }
 .plain a { color: var(--accent); }
 .plain li { margin: 0 0 12px; }
@@ -183,8 +197,10 @@ def in_place(text):
 
 def renamed(blob):
     """The data of a list or a story's page. The app calls its best story "For you", but a paper is for everybody,
-    and a paper's stories do not count down to leaving."""
+    a paper's stories do not count down to leaving, and a row needs only the small picture."""
     data = json.loads(blob)
+    for post in data.get("posts", ()):
+        post["pic"] = (post.get("pic") or "").replace("/large.webp", "/small.webp")
     for post in (*data.get("posts", ()), data.get("post") or {}):
         post.pop("leaves", None)
     for post in data.get("posts", ()):
@@ -295,6 +311,18 @@ def feed(shown, now):
 """
 
 
+def linked_article(post, out):
+    """The start of the story's article, with its picture saved beside the story's page."""
+    try:
+        article = paper_articles.read(post["link"])
+        if paper_articles.save_picture(article.pop("pictures", []), out / f"posts/{post['id']}"):
+            article["image"] = f"{BASE}/posts/{post['id']}/large.webp"
+    except Exception as error:  # one odd page must not cost the day's paper
+        print(f"no article for {post['link']}: {error!r}")
+        return {"error": "its page could not be read"}
+    return article
+
+
 def save_paper(out, posts, now):
     if len(posts) < MIN_STORIES:
         raise SystemExit(f"only {len(posts)} stories to choose from, no paper today")
@@ -307,13 +335,18 @@ def save_paper(out, posts, now):
         app.store.change_settings(lambda settings: dataclasses.replace(settings, **{field.name: getattr(SETTINGS, field.name) for field in dataclasses.fields(SETTINGS)}))
         for post in posts:
             if post.link:
-                app.store.save_article(post.link, {"error": "not an article"})  # nobody fetches it, and the page links to it
+                app.store.save_article(post.link, {"error": "not an article"})  # so the app fetches none; those of the list come below
         app.refresher.refresh()
         shown = app.feed.current().posts
         if len(shown) < MIN_STORIES:
             raise SystemExit(f"only {len(shown)} stories, no paper today")
         told = [other for post in shown for other in app.feed.story_of(post["id"])]
         pages = {post["id"]: post for post in shown + told}.values()
+        linked = [post for post in pages if post.get("link")]
+        with ThreadPoolExecutor(8) as pool:
+            for post, article in zip(linked, pool.map(lambda post: linked_article(post, out), linked)):
+                app.store.save_article(post["link"], article)
+                print(f"{article.get('error') or 'the start' + (' and its page' if article.get('framed') else '')}{', a picture' if article.get('image') else ''}: {post['link']}")
         server = make_server(app, ("127.0.0.1", 0))
         threading.Thread(target=server.serve_forever, daemon=True).start()
 
