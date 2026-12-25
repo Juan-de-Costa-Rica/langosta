@@ -1,0 +1,172 @@
+267 marginal_cost_mo: seat cars. huge.
+  41 trains_poster: yes, that's the whole story
+  22 upper_berth: took long enough
+  4 sumo_wrestling_fan: so day trains win
+    14 upper_berth: no, the combination wins
+      17 marginal_cost_mo: Right. The night train was always carrying empty seats through two hours where people actually wanted to travel. Now those hours pay, and the sleepers were already full. Same locomotive, same crew, same track slot, more tickets. It's about the least glamorous fix there is, and it took twenty years.
+231 ledger_line: Profit before or after whatever the state pays toward track fees?
+  199 trains_poster: The article doesn't say. It says six routes made a profit, first in two decades, and that the seat cars made the difference. I looked for a subsidy line and didn't find one, so I'd be careful.
+    64 ledger_line: Then "profit" could mean anything from covering crew and power to covering new cars.
+      31 spreadsheet_sam: Night paths are usually cheaper because nobody else wants them. The day hour at each end is the expensive bit, especially going into a big station at eight.
+        5 ledger_line: So they're selling the expensive hour to commuters. Which works only if the arrival is at a time commuters want. A train that gets in at ten sells nothing.
+          9 spreadsheet_sam: Yes, and that constrains which routes can copy it. You need a city about an hour short of the end of the line, with people who travel in for work, and a departure from the other end that catches the evening crowd going home. Six routes apparently have that. I'd guess a dozen more could be bent to fit with retiming, and the rest cannot, because the geography is wrong and no timetable fixes it.
+    18 yield_curve_kid: also they can price the sleepers like hotel rooms now. full since a while means they were too cheap
+      4 ledger_line: Or capped by the number of cars.
+        2 yield_curve_kid: Same thing from the price side. If you can't add supply until spring, the fare is too low.
+    6 spreadsheet_sam: the annual accounts would settle it, when they're out
+      1 trains_poster: will post them if I see them
+      1 dismal_scientist_jr: an operator that is pleased with itself usually publishes. if nothing appears by summer I'd assume the profit is the narrow kind
+        1 spreadsheet_sam: the report is usually out in april
+  18 elastic_eel: Good question.
+  5 couchette_cat: As a rider I don't care, I just want it to keep running. But I see why someone would.
+    18 ledger_line: That's why. The ones that only look profitable are the ones that vanish.
+      14 couchette_cat: ok yes, that happened to mine
+        3 two_suitcases: Mine too. Cut in a single winter with a press release about modernising, and we were told the bus was very comfortable. It was not.
+869 upper_berth: I take one for work twice a month. I leave after dinner, sleep, and walk into a morning meeting. Against a flight that means a hotel night and a 4:30 alarm, it isn't close, even when the ticket costs more. The article says people do it to win a day. That is exactly it.
+  282 lightsleeper_lou: Do you actually sleep?
+    79 upper_berth: After the second or third trip, like a stone. First time, no.
+      13 lightsleeper_lou: I've done two nights now and lay awake counting both times. Is there a trick, or does it just happen to some people and not to me
+      6 upper_berth: earplugs and feet to the window
+    29 bogie_nights: Get the lower berth in the middle of the car, away from the wheels. Makes a bigger difference than the mattress.
+      10 lightsleeper_lou: how do you choose that when booking
+        13 bogie_nights: middle numbers, usually
+          2 lightsleeper_lou: writing that down
+    5 nine_hour_nap: I sleep better there than at home, which says something about my home
+      1 upper_berth: it does a bit, maybe get heavier curtains for home and a recording of rails, and charge yourself a ticket
+    2 sumo_wrestling_fan: no
+  66 expense_report: does your company pay for the sleeper?
+    111 upper_berth: Yes, once I showed them the hotel.
+      23 expense_report: ours won't, apparently "train travel is daytime travel", whatever that means
+      7 upper_berth: show them the hotel line, seriously, it worked on mine
+      2 ledger_line: put both side by side in one table
+      6 cabin_fever_fin: Mine pays for the couchette but not the single. So I have become very close with strangers from accounting.
+        1 expense_report: lovely
+  21 platform_nine_ish: the 4:30 alarm is the real enemy
+  20 dry_timetable: Does this hold when the train is three hours late? I've had that twice and both times the meeting went on without me.
+    1 upper_berth: once. I joined from the corridor in socks, camera off, and someone asked why my office had a sink
+    19 tracksidetom: The night works are usually why.
+      21 dry_timetable: I had assumed it was weather.
+        22 tracksidetom: Sometimes. But the usual thing is that the night is when maintenance gets done, because day traffic is what pays the infrastructure owner. So your sleeper gets a diversion, or sits in a siding at two in the morning waiting for a single line past a work site. From your berth it feels like a mysterious long halt. It is a gang replacing rail, and they have had that slot booked for a year, and you are the thing that got added later.
+          4 upper_berth: the lamp. yes. I know that lamp. There is always one man standing under it holding a mug, not working, looking straight at your window as if he has been told you in particular are the reason he is out there at two. I have started to nod to him. Once he nodded back and I felt I had been forgiven for something, and slept until the coffee.
+          5 lightsleeper_lou: so that's the 2am stop
+            2 tracksidetom: Often a crew change too. Those are short.
+    2 ledger_line: Any figure on how often? Punctuality would matter for the seven in ten returning.
+  8 nine_hour_nap: the breakfast on mine is a roll in a bag and I love it more than I should
+  17 moneyball_moira: Win a day is a good pitch. They should print that.
+    4 expense_report: they probably paid someone a great deal to find it, and that person took three months and a workshop with coloured paper, and the runner up was "sleep your way there", which I hear was struck out after a short and awkward silence.
+  5 bed_and_boarding: Flying to my meeting now feels like a punishment, after three of these.
+  4 two_suitcases: Twice a month for work is a lot. Do you not get tired of the narrow bed and the rattle? I love it for holidays but I wonder about month after month.
+    2 upper_berth: less tired than of airports, by a long way
+  1 lowfare_lil: how much is it roughly
+    1 upper_berth: more than cheap flights, under flight plus hotel usually, unless you book late
+  1 window_seat_wen: the shower situation though
+    1 bogie_nights: bring a flannel
+  4 cabin_fever_fin: and a long cable, never trust the socket
+  2 lightsleeper_lou: I am going to try a third time on the strength of this thread and then report back.
+  3 sumo_wrestling_fan: I still say planes are faster and everyone here knows it. Door to door for long trips it's not even close, you just like the feeling and want it to be true.
+    1 upper_berth: door to door, asleep, it feels like zero hours, which is the whole trick
+    1 tracksidetom: Depends entirely on the distance. Past about fourteen hours you wake up and still have half a day in a seat, and most people do not come back for that. Under about seven they can't sleep enough.
+      1 marginal_cost_mo: That window is why there are only so many viable routes. The article's six probably sit inside it, and the two planned ones had better too, or the seat car trick won't save them.
+      1 bed_and_boarding: eight to twelve hours is the sweet spot, in my completely unscientific experience of five trips
+        1 spreadsheet_sam: agrees with the timetables I've looked at, for what that's worth
+      1 moneyball_moira: my longest was fifteen and by the end I hated the scenery
+        1 couchette_cat: never hate the scenery. it did nothing to you, it was just there being fields
+  1 lowfare_lil: ok
+  1 two_suitcases: book early, that's the other thing
+    1 expense_report: six weeks ahead, says the article
+319 rolling_stock_rae: Cars 44 years old. Thirty new ones on order. That's the whole constraint right there.
+  33 dismal_scientist_jr: Why so few? Surely someone wants to sell them more.
+    7 rolling_stock_rae: Small orders, long lead times, lots of certification.
+      3 dismal_scientist_jr: certification of a bed on wheels? what is there to check
+        6 rolling_stock_rae: Of a bed on wheels that has to not burn, open in an emergency from inside a dark compartment, and run through three countries' signalling without upsetting anything. Each border is its own stack of paper. A factory would much rather build four hundred identical commuter units for one buyer.
+    1 ledger_line: and nobody finances a car with a thirty year life on routes that were being cut a decade ago
+    1 elastic_eel: lessors might now, if the profits are real
+  4 cabin_fever_fin: first one in spring! I want to be on it, or at least wave at it from the old one
+129 yield_curve_kid: Six weeks ahead on average. People plan these.
+  52 couchette_cat: because you have to. Leave it a fortnight and there is nothing left but a seat by the toilet. I now put the trip in my calendar before I know the dates of the thing I'm going to, which is a strange way to live, and my friends have started arranging birthdays around when I can get a bed. My partner calls it the berth calendar and resents it slightly.
+    7 yield_curve_kid: Which is exactly what you'd expect with supply fixed. The early booking is rationing by patience instead of by price.
+      2 ledger_line: Partly. Some of it is that people going overnight are organised types to start with. You'd need to compare booking curves on a route with spare beds against one without, and I don't know that any route has spare beds. If the thirty cars arrive and the six weeks drops to three, you were right.
+    3 upper_berth: Same for work trips. I book the whole quarter in one evening and then move things. The fee for moving is the price of not sleeping next to the toilet, and I pay it happily, though I have twice ended up with a berth on a night when I had nothing to go to.
+      2 expense_report: your finance team must adore you. Mine queried a changed ticket last month with a three paragraph email and a chart, and the amount was about what they spend on biscuits in a week. I replied with the hotel prices for that city and have not heard back, which in that office counts as winning.
+    1 platform_nine_ish: seat by the toilet, my old friend
+      2 nine_hour_nap: the door goes all night
+        1 dry_timetable: and it bangs all night like a shutter
+71 elastic_eel: Seven in ten back within a year is an absurdly good retention number for travel. Most airlines would give a lot for that. Suggests the product is liked and not merely tolerated.
+  16 ledger_line: Or that the people who tried it once had a regular reason to travel that route.
+  4 elastic_eel: fair, selection. still very high for any kind of travel
+  1 moneyball_moira: I'm one of the seven
+7 sumo_wrestling_fan: in two years this will be subsidised again and everyone will pretend they didn't cheer. these things always go back to losing money.
+  9 marginal_cost_mo: Possible. But the sleepers were full before, so demand wasn't the problem.
+9 lowfare_lil: are any of the six cheap
+  15 two_suitcases: couchettes on most of them
+35 dismal_scientist_jr: Does anyone have the split between sleeper and seat revenue?
+  8 spreadsheet_sam: Not in the article. It only says the seat cars made the difference.
+    2 dismal_scientist_jr: "made the difference" is doing a lot there. If the margin was tiny before, a small day fare tips it.
+      1 ledger_line: exactly
+      1 trains_poster: will ask if they reply to mail
+        1 marginal_cost_mo: they won't
+33 tracksidetom: Tracks closed every night at one is the request I'd back. It costs money but not much hardware.
+  5 bed_and_boarding: what happens at one
+    16 tracksidetom: maintenance gangs take the line
+  14 ledger_line: The infrastructure owner and the operator are different companies with different incentives, that's the trouble. The one paying for the diversion isn't the one choosing the work window.
+    4 cabin_fever_fin: that explains my two hour siding
+      4 platform_nine_ish: mine was three, with a fox
+21 moneyball_moira: Commuters meet pyjamas at seven. Nobody looks.
+  3 window_seat_wen: the pyjama people win
+  6 nine_hour_nap: we do not care who sees us
+5 rolling_stock_rae: Forty four year old cars are not automatically bad, mind. Heavy, ride well, simple to fix. The problem is spares: when a heating valve dies there is nobody who makes it, so you take one off a car in the yard and then that car is dead. That's why thirty new ones matter even if they replace rather than add.
+  4 couchette_cat: oh, so maybe not many more beds at all?
+    13 ledger_line: Right, check how many of the thirty are additions.
+      1 elastic_eel: nobody has said, have they
+  2 yield_curve_kid: two more routes need cars from somewhere
+    2 upper_berth: probably from the yard
+5 dry_timetable: I'll be the grump: one profitable year after twenty bad ones isn't a trend. Fuel was kind, a couple of airlines had a rough summer, and people were in the mood. Call me after three of these.
+  7 marginal_cost_mo: Reasonable. The seat car change is structural though, it doesn't go away with the weather. If they keep the day fares and the sleepers stay full, the base is much better than it was even if the good luck goes.
+    1 dry_timetable: structural until someone retimes the day service on top of it
+    1 tracksidetom: that does happen
+16 expense_report: If more companies allowed sleepers in the travel policy, demand would jump. It's the cheapest lever there is and nobody in transport controls it.
+24 bogie_nights: Policy should say "door to door by nine" and let people choose.
+  6 cabin_fever_fin: mine says economy class, no mention of beds
+    2 expense_report: is a couchette economy class then
+      1 cabin_fever_fin: I have decided yes, it is
+2 lightsleeper_lou: update, booked third attempt. middle of the car, lower
+  1 bogie_nights: you won't regret it
+    2 sumo_wrestling_fan: you will
+  2 lowfare_lil: good luck
+    2 lightsleeper_lou: thanks, need it
+4 spreadsheet_sam: Would love to see this again with numbers.
+  7 trains_poster: If I find the operator's report I'll make a new post with the figures.
+    2 ledger_line: please do
+      3 trains_poster: set a reminder
+1 nine_hour_nap: One thing no table will show: the good mood. I arrive at work after one of these and people ask if I've been on holiday. Put that in the cost benefit, you cold creatures.
+  1 elastic_eel: it's in there, it's the seven in ten
+    3 window_seat_wen: nice answer, that
+    1 nine_hour_nap: I'll allow it
+2 marginal_cost_mo: Also worth saying the first and last hour sales probably raise the crew's workload a lot. Someone has to get breakfast out while commuters board. I hope that's in the costs.
+3 platform_nine_ish: attendant on mine does both with a face like thunder and very good coffee, and somehow never spills
+  1 marginal_cost_mo: pay that person double, they've earned it, and give them the first of the new cars to look after too, with the heating that works
+3 two_suitcases: seconded
+2 rolling_stock_rae: The new cars had better have hooks. Seriously.
+  3 couchette_cat: and a shelf for glasses, at head height, with a little lip round it so nothing flies off at the switches, please and thank you
+    2 bed_and_boarding: a shelf by the pillow would change my life
+    2 upper_berth: top bunk has a net. It holds one sock.
+      2 dry_timetable: luxury, and it's always the wrong sock
+  2 yield_curve_kid: they could charge for hooks
+    3 couchette_cat: do not give them ideas
+2 dismal_scientist_jr: Is there any country where this works without the day hours trick? I can't think of a clean example, but I don't follow it closely.
+  2 rolling_stock_rae: Very long routes with rich tourists, maybe, where it's sold as a cruise on rails and priced that way. That's a different business from getting someone to a nine o'clock meeting.
+    6 ledger_line: Agreed, keep those out of the average. A handful of luxury trains would make the whole sector look healthy while the ordinary couchette to the coast quietly loses money every night.
+      9 tracksidetom: the coast one is apparently sold out since autumn
+        1 lowfare_lil: then where's my second train to the coast, I have been refreshing that booking page since October
+          1 rolling_stock_rae: Waiting for carriages. Same answer as everything else on this page, I'm afraid.
+            1 bed_and_boarding: Waiting on a certificate for a toilet door, I bet. Take your time, lads, no rush at all, we will all just stand here with our cabin bags. I would happily travel without a door if it meant a second departure on a Friday, and I suspect I would be alone in that, and the certificate people know it.
+1 expense_report: good thread, I'm forwarding it to my manager with no comment
+  1 cabin_fever_fin: brave, sending that to a manager
+1 ledger_line: Show me the fees, the added cars and next year. Then I'll cheer.
+  4 upper_berth: cheer a bit now, it won't hurt, you can take it back in a year if it all goes wrong and I will help you write the grumpy comment, with a chart and everything, and we'll post it at two in the morning from a siding.
+    1 ledger_line: fine. hooray. there you are, one hooray, do not spend it all at once, and if the fees turn out to be nil I will want it back.
+2 moneyball_moira: there it is
+2 marginal_cost_mo: Night trains: cautiously good. Put it on the chart.
+2 nine_hour_nap: goodnight all, lower berths to everyone
+2 sumo_wrestling_fan: see you all at the bailout, bring slippers
+1 window_seat_wen: agreed

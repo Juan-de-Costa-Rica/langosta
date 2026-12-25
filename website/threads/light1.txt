@@ -1,0 +1,80 @@
+539 lamproom_lena: The green one is ours! It was meant to be white. Wrong glass.
+  148 harbor_hal: Wait, really? So the only green light on this whole coast is a delivery mistake that nobody ever bothered to correct?
+    70 lamproom_lena: So the story goes. By the time the right glass arrived the boats had learned it as green, and changing it would have put people on the rocks.
+      88 legend_first: I love this. I had it down as green from the list and assumed it marked something, a channel side or a hazard. It's now my favourite dot, and I might add a footnote if I redo the chart.
+        7 buoy_oh_buoy: Careful with the footnote. Every coast seems to have a "wrong glass" story and half of them don't survive a look in the records. Might be worth checking the harbor log for the year before it goes on a chart with your name on it, people copy these things forever.
+          7 lamproom_lena: fair. my source is my grandfather, who also told me eels could whistle
+          7 keeper_kin: There is a line in the old supply book at the station, I've seen a photo of it. It says one green chimney received, to be returned, and then nothing else about it ever again. Doesn't prove the boats part, but the glass really was supposed to go back, and it really didn't. I'd say the footnote can say that much.
+            4 legend_first: That is a much better footnote than mine, thank you.
+    9 salty_socks: nobody tell the glass company, they'll want it back
+    3 chart_nerd_cy: A green light where sailors expect white is not a small thing though. Glad it's on the charts properly.
+    1 harbor_hal: best thing I've heard about a lamp all week
+  14 keeper_kin: Green also eats more of the light than plain glass does, so it can't be seen as far. Somebody will have had to turn the lamp up.
+  3 lee_shore_lou: we always called it the pickle
+    1 salty_socks: justice for the pickle
+  1 tidy_axes: Lovely chart. Is the green worth its own colour in the legend for one dot? I'd keep it, obviously, but it's doing a lot of work.
+  1 buoy_oh_buoy: Note that the dot shows the main light only. Some stations also have a sector light in red.
+106 tidy_axes: Clear legend, no pie. Thank you.
+  30 legend_first: never
+73 chart_nerd_cy: Half of them are white. Is that typical, or is this coast boring?
+  8 keeper_kin: Typical. White carries furthest, so you use it unless you need to tell two neighbours apart.
+    3 chart_nerd_cy: And the flashing pattern does the rest of the telling apart, right? Two whites can't be confused if one blinks in threes.
+      4 keeper_kin: Exactly that.
+44 keeper_kin: A thing the colour alone won't tell you: each of these has a character, which is the rhythm. One long, then dark. Two quick, then a pause. Steady. A sailor identifies a light by colour and rhythm and period together, timed against a watch or counted out loud. My aunt could tell you which light she was looking at from bed by counting the sweep on her ceiling, and she'd get cross if anyone talked during the count. If you ever want a second chart, do the rhythms as little bar codes under each dot. I'd print it and put it in the kitchen, and I suspect so would a few others here.
+  19 legend_first: bar codes, yes. I have nine
+  15 salty_socks: my gran counts them too
+    14 keeper_kin: all grans do
+13 harbor_hal: Why do the red ones sit where they do? I count three, and at first glance they look spread about at random, but I assume nobody hands out red for fun given what it costs in range. Is there a rule, like reefs get red, harbors get white? Or is it just whatever stopped them looking like the neighbour?
+  11 buoy_oh_buoy: Mostly the second for main lights. Red as a warning shows up more in sector lights, which aren't on here.
+7 lee_shore_lou: ours is the yellow one near the top
+  7 lamproom_lena: yellow looks so cosy from the road
+  7 salty_socks: is yellow even official
+    6 keeper_kin: it is, though rare for a big light
+6 chart_nerd_cy: map north up?
+  7 legend_first: roughly, coast runs corner to corner
+    6 tidy_axes: add north
+      6 legend_first: fine, one small north arrow
+6 salty_socks: cute chart
+6 lee_shore_lou: Dot halos are nice, looks like fog.
+7 lamproom_lena: went up ours once, 112 steps I think
+  7 harbor_hal: I did the tower at the southern end on a school trip and cried halfway up, would not come down either, a teacher had to sit with me.
+7 buoy_oh_buoy: Are any of these still staffed, or all automatic now?
+  6 keeper_kin: All automatic, as far as I know.
+6 skerry_sam: The keepers cottages get me. Half are holiday lets now. You lie there with the beam going over the skylight and either sleep like a child or not at all. We stayed in one once.
+  3 peat_smoke_pia: which one can you book, asking for a tired person
+    3 skerry_sam: The second red one from the south. Bring your own milk, the nearest shop is a long walk and shuts at four, and the walk back is uphill the whole way with the wind in your face. There's a jigsaw of the lighthouse you're standing in, with one piece missing. The missing piece is the lantern. Everyone who stays writes about it in the guest book.
+      3 lee_shore_lou: A missing lantern on a lighthouse jigsaw is very good. Someone took it home on purpose.
+3 chart_nerd_cy: What did you use to make this? The spacing of the labels is tidier than anything I manage, mine always collide with a coastline somewhere and I end up dragging text about by hand at midnight.
+  3 legend_first: plain vector drawing, placed by hand
+    3 tidy_axes: by hand, I knew it
+    3 salty_socks: An honest craft. Twelve dots is the right amount to do by hand. At fifty you'd have written a script, and at two hundred you'd have given up and made a table.
+      4 peat_smoke_pia: a table would've got four upvotes
+        4 buoy_oh_buoy: and one of them from the author's mum
+3 harbor_hal: more of these please
+  4 skerry_sam: seconded
+4 keeper_kin: Do the foghorns next, if anyone still has the list.
+  3 lamproom_lena: ours was removed, everyone misses it
+    3 lee_shore_lou: not everyone
+      3 peat_smoke_pia: lee lives near it
+        3 lee_shore_lou: lived
+      3 salty_socks: understandable, thirty seconds is a lot
+        3 chart_nerd_cy: ok yes, fair
+  3 skerry_sam: I recorded one once and use it to get my flatmates up
+    4 tidy_axes: That's a war crime in a shared house, and I say this with admiration.
+1 harbor_hal: Is there a reason the legend lists white, red, green, yellow in that order? Not by count, not alphabetical. It's bugging me more than it should.
+  1 legend_first: order I found them
+    1 harbor_hal: unbearable, thank you
+  1 tidy_axes: Sort by count. White six, red three, yellow two, pickle one. It costs you nothing and I will be able to sleep tonight, which at the moment is looking doubtful given the foghorn discussion.
+    1 legend_first: Done in the next version, by count, pickle last. You can sleep. I'll also put the north arrow somewhere it doesn't fight with the coastline, and try the rhythm bars for the nine I have, leaving the other three blank until somebody who lives near them can count.
+      1 peat_smoke_pia: I can count one of those
+        1 keeper_kin: send it over
+          1 peat_smoke_pia: two flashes, then a long think
+            1 lee_shore_lou: that's the one by the fish shed. it's ten seconds, or it was when I was young and counted it from the back of the car on the way home from my aunt's, half asleep, every single Sunday.
+            1 peat_smoke_pia: still ten seconds, just checked
+            1 legend_first: excellent, ten down
+            1 buoy_oh_buoy: check it with a watch
+            1 lamproom_lena: she's doing it by heartbeat
+            1 skerry_sam: Heartbeat timing is how you end up with a light that speeds up when you've run up the hill to see it.
+1 salty_socks: love this sub sometimes
+1 chart_nerd_cy: saved, and waiting for version two
+1 harbor_hal: up the pickle

@@ -124,5 +124,8 @@
   note.textContent = "Demo · About Langosta";
   note.style.cssText = "position:fixed;left:16px;bottom:16px;z-index:90;padding:8px 14px;border-radius:99px;font:600 13px var(--sans);"
     + "background:var(--ink);color:var(--bg);text-decoration:none;box-shadow:0 4px 16px rgb(0 0 0 / .25)";
-  addEventListener("DOMContentLoaded", () => document.body.append(note));
+  const foot = document.createElement("p");  // under the list
+  foot.innerHTML = 'Every post, comment and article here is made up. Want it with real news? <a href="/hn/" style="color:var(--ink);text-decoration:underline">Read today\'s HN Paper</a>, the same list with Hacker News on it.';
+  foot.style.cssText = "max-width:940px;margin:0 auto;padding:var(--sp-5) var(--sp-4) 72px;font-size:var(--fs-ui);line-height:1.5;color:var(--muted)";
+  addEventListener("DOMContentLoaded", () => document.body.append(...(data.posts ? [foot] : []), note));
 })();

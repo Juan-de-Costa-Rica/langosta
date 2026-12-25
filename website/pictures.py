@@ -87,12 +87,33 @@ def lighthouses():
     return _scene("#16283a", _path(line + " V0 H0Z", "#22384d"), _path(line, stroke="#4c6a85", width=3), *lights, *legend)
 
 
-def goat():
-    fence = [_rect(x, 300, 18, 190, "#8a6240", 4) for x in range(40, 520, 80)] + [_rect(20, 340, 500, 16, "#a37750", 4), _rect(20, 420, 500, 16, "#a37750", 4)]
-    body = [_path("M604 312L650 372", stroke="#f4efe3", width=54), _rect(610, 330, 190, 100, "#f4efe3", 46), _circle(600, 300, 46, "#f4efe3"), _path("M580 262q-24 -40 -4 -66M612 260q-2 -44 26 -58", stroke="#7b6a55", width=12),
-            *[_rect(x, 410, 18, 84, "#d9d0bd", 6) for x in (640, 672, 746, 774)], _circle(586, 296, 6, "#222"), _path("M572 338q8 30 -4 46", stroke="#d9d0bd", width=12),
-            _path("M644 296q30 -6 40 10", stroke="#d9d0bd", width=14)]
-    return _scene("#cfe6ee", _circle(140, 110, 50, "#f6d36b"), _hills(420, 110, "#9cc48a", 40), _rect(0, 470, WIDTH, 130, "#7dae69"), *fence, *body)
+def goat(time=0):
+    """The goat at the gate. As `time` runs from 0 to 1 it lifts the latch, waits for the gate and walks out."""
+    def share(start, end):  # how far the part of the scene between these two times has come, slow at both ends
+        done = min(1, max(0, (time - start) / (end - start)))
+        return done * done * (3 - 2 * done)
+    nod = 16 * math.sin(math.pi * share(.05, .3))
+    steps = share(.5, .92)
+    lift = math.sin(steps * math.pi * 9) * 9 if 0 < steps < 1 else 0
+    fence = [_rect(x, 300, 18, 190, "#8a6240", 4) for x in range(40, 300, 80)] + [_rect(20, 340, 270, 16, "#a37750", 4), _rect(20, 420, 270, 16, "#a37750", 4)]
+    bars = _rect(290, 340, 236, 16, "#a37750", 4) + _rect(290, 420, 236, 16, "#a37750", 4) + _path("M300 432L516 348", stroke="#a37750", width=14) + _rect(508, 316, 18, 160, "#8a6240", 4)
+    gate = f'<g transform="translate(290 0) scale({1 - .8 * share(.25, .5):.3f} 1) translate(-290 0)">{bars}</g>'
+    latch = f'<g transform="rotate({-60 * share(.1, .25):.1f} 520 350)">{_rect(516, 345, 44, 9, "#3b4350", 4)}</g>' if time < .3 else ""
+    legs = [_rect(x, 410 - max(0, lift * way), 18, 84, "#d9d0bd", 6) for x, way in ((640, 1), (672, -1), (746, 1), (774, -1))]
+    head = [_circle(600, 300, 46, "#f4efe3"), _path("M580 262q-24 -40 -4 -66M612 260q-2 -44 26 -58", stroke="#7b6a55", width=12), _circle(586, 296, 6, "#222"),
+            _path("M572 338q8 30 -4 46", stroke="#d9d0bd", width=12), _path("M644 296q30 -6 40 10", stroke="#d9d0bd", width=14)]
+    body = [_path("M604 312L650 372", stroke="#f4efe3", width=54), _rect(610, 330, 190, 100, "#f4efe3", 46), f'<g transform="rotate({nod:.1f} 650 372)">{"".join(head)}</g>', *legs]
+    walker = f'<g transform="translate({-900 * steps:.1f} {-abs(lift) / 3:.1f})">{"".join(body)}</g>'
+    return _scene("#cfe6ee", _circle(140, 110, 50, "#f6d36b"), _hills(420, 110, "#9cc48a", 40), _rect(0, 470, WIDTH, 130, "#7dae69"), *fence, gate, latch, walker)
+
+
+def ferry(time=0):
+    """The ferry passes under the harbor bridge and blows its horn."""
+    x = -260 + 1240 * time
+    puffs = [_circle(x + 118 - n * 26 - 60 * (time - .4), 412 - n * 20, 9 + n * 5, "#fff", .85 - n * .18) for n in range(4) if .36 + n * .03 < time < .7 + n * .02]
+    boat = [_path(f"M{x:.0f} 505h240l-24 44h-196z", "#d9412b"), _rect(x + 40, 470, 150, 36, "#f7f3e8", 5), _rect(x + 96, 442, 60, 30, "#f7f3e8", 4), _rect(x + 112, 420, 18, 24, "#2b2b2b"),
+            *[_circle(x + 60 + n * 28, 488, 7, "#5d9a99") for n in range(5)]]
+    return bridge().replace("</svg>", "".join(puffs + boat) + "</svg>")
 
 
 def tomatoes():
@@ -103,4 +124,59 @@ def tomatoes():
                   _path("M190 420h580l-50 130h-480z", "#9b6a3c"), *[_path(f"M{x} 424l{(480 - x) // 12} 122", stroke="#b98550", width=5) for x in range(230, 760, 52)])
 
 
-ALL = {"bridge": bridge, "bats": bats, "train": train, "phone": phone, "island": island, "moon": moon, "lighthouses": lighthouses, "goat": goat, "tomatoes": tomatoes}
+def comet():
+    stars = [_circle((n * 173) % WIDTH, (n * 89) % 470, 1.5 + n % 3 * .6, "#fff", .75) for n in range(46)]
+    tail = [_path(f"M300 372Q{520 + n * 12} {250 - n * 22} {800 + n * 26} {90 + n * 26}L{780 + n * 30} {130 + n * 34}Q{520 + n * 10} {290 - n * 8} 300 372Z", color)
+            for n, color in enumerate(("#24425f", "#2f5a7a", "#4a7f9c"))]
+    roof = _path(f"M0 {HEIGHT}V500L210 440L420 500V{HEIGHT}Z", "#0b0e16") + _rect(250, 430, 34, 60, "#0b0e16")
+    return _scene("#101a2c", *stars, *tail, _circle(300, 372, 34, "#8fd0d8", .35), _circle(300, 372, 18, "#d9fbf6", .8), _circle(300, 372, 9, "#fff"),
+                  _hills(560, 60, "#0f1624", 80), roof)
+
+
+def _label(x, y, words, size=20, color="#4a4f58", anchor="start"):
+    return f'<text x="{x}" y="{y}" fill="{color}" font-family="sans-serif" font-size="{size}" text-anchor="{anchor}">{words}</text>'
+
+
+def curve():
+    """The comet's brightness from September to December: dots seen, a dashed line that was expected."""
+    def height(day):
+        return 420 - day * 1.1 if day < 44 else 470 - (day - 44) * .5 if day < 99 else 250 - (day - 99) * 3
+    dots = [_circle(110 + day * 6.6, height(day) + (day * day * 31 % 47 - 23) * 1.1, 5, "#0d9488", .7) for day in range(122)]
+    months = [_path(f"M{x} 90V500", stroke="#dcd8cd", width=2) + _label(x + 8, 530, name) for x, name in ((110, "September"), (308, "October"), (513, "November"), (711, "December"))]
+    return _scene("#f7f4ec", *months, _path("M110 500H920", stroke="#8a8f98", width=3), '<path d="M110 425Q500 360 915 330" fill="none" stroke="#c2410c" stroke-width="4" stroke-dasharray="12 10"/>',
+                  *dots, _label(110, 60, "How bright the comet is", 28, "#22262e"), _label(905, 318, "expected", 20, "#c2410c", "end"), _label(770, 232, "seen", 20, "#0d9488", "end"))
+
+
+def bakery():
+    """What is left over of 100, with the apps and without."""
+    bars = [(150, "with the apps", ((24, "#e8b33f", "flour"), (41, "#c79a64", "people"), (16, "#8a6240", "rent"), (12, "#8a8f98", "apps"), (7, "#16a34a", "left over"))),
+            (330, "without", ((24, "#e8b33f", "flour"), (43, "#c79a64", "people"), (17, "#8a6240", "rent"), (4, "#8a8f98", ""), (12, "#16a34a", "left over")))]
+    drawn = []
+    for y, name, parts in bars:
+        x = 80
+        drawn.append(_label(x, y - 14, name, 22, "#22262e"))
+        for share, color, label in parts:
+            drawn += [_rect(x, y, share * 8 - 3, 84, color), _label(x + 8, y + 34, share, 22, "#fff"), _label(x + 8, y + 60, label if share > 9 else "", 16, "#fff")]
+            x += share * 8
+    return _scene("#f7f4ec", _label(80, 70, "Where 100 of sales go", 30, "#22262e"), *drawn, _label(80, 500, "Fourteen bakeries, one year each way"))
+
+
+def piano():
+    keys = [_rect(250 + n * 23, 330, 21, 62, "#f7f3e8", 2) for n in range(20)] + [_rect(265 + n * 23, 330, 13, 38, "#20242b", 2) for n in range(19) if n % 7 not in (2, 6)]
+    reels = [_circle(x, 500, 34, "#8a8f98") + _circle(x, 500, 26, "#5b6483") + _circle(x, 500, 7, "#e9e4d8") for x in (330, 410, 490, 570, 650)]
+    return _scene("#e8d8bd", _rect(0, 540, WIDTH, 60, "#b98550"), _rect(210, 110, 540, 430, "#6b3f2a", 10), _rect(235, 135, 490, 150, "#7d4c33", 6), _rect(215, 300, 530, 100, "#54301f", 4),
+                  *keys, _rect(245, 420, 470, 116, "#2b1a12", 4), _path("M260 532Q480 470 700 532Z", "#d9412b"), *reels, _rect(300, 90, 60, 20, "#e8b33f", 4), _circle(330, 70, 16, "#f6d36b"))
+
+
+def pool():
+    racks = [_rect(x, 420, 96, 140, "#20242b", 8) + "".join(_circle(x + 18 + n * 20, 446, 5, color) for n, color in enumerate(("#4fae7b", "#4fae7b", "#eec04c", "#4fae7b"))) + _rect(x + 14, 470, 68, 74, "#d98a3c", 6)
+             for x in (150, 290, 430, 570, 710)]
+    steam = [_path(f"M{x} 150q-16 -24 0 -46t0 -46", stroke="#f7f3e8", width=6) for x in (240, 480, 700)]
+    swimmers = [_circle(x, 232, 13, "#e0b58f") + _path(f"M{x - 13} 230a13 13 0 0 1 26 0z", color) + _path(f"M{x + 18} 244q22 -16 44 0", stroke="#e0b58f", width=8) for x, color in ((300, "#d9412b"), (560, "#e8b33f"))]
+    return _scene("#dbe7e4", *steam, _rect(80, 190, 800, 150, "#5db3c4", 12), *[_path(f"M{x} {y}q18 -8 36 0t36 0", stroke="#a9dbe3", width=4) for x, y in ((130, 220), (400, 290), (720, 230), (640, 310))],
+                  *swimmers, _rect(0, 372, WIDTH, 228, "#6d6a66"), _path("M200 420V340M760 420V340", stroke="#d9412b", width=12), *racks)
+
+
+ALL = {"bridge": bridge, "bats": bats, "train": train, "phone": phone, "island": island, "moon": moon, "lighthouses": lighthouses, "goat": goat, "tomatoes": tomatoes,
+       "comet": comet, "curve": curve, "bakery": bakery, "piano": piano, "pool": pool}
+MOVING = {"goat": goat, "ferry": ferry}  # as GIFs, made by gifs.py

@@ -1,0 +1,67 @@
+74 puddle_ledger: Discuss what, you posted one line. They sold umbrellas nobody needed yet? To whom? Shops, I assume.
+266 basis_point_bea: Channel stuffing. Next.
+  97 slow_compound: or just a good quarter
+    58 basis_point_bea: In a dry one? Shipments aren't sales to people.
+      61 footnote_hunter: Check receivables. If they grew faster than revenue, she's probably right.
+        -19 moon_parasol: Oh here come the receivables people. A company beats and within an hour somebody who has never sold anything explains that it's fake. Some firms are just run well.
+          9 footnote_hunter: Maybe. Receivables would tell us, which is why I asked.
+          6 basis_point_bea: Great. Post them and I'll eat mine.
+  8 dry_powder_dan: every quarter, someone says this
+316 wet_bulb_wes: Buy when it's sunny, sell when it's pouring.
+  47 slow_compound: This is the whole newsletter industry in one line.
+  28 puddle_ledger: what if it never pours
+  5 dry_powder_dan: then sell parasols
+  10 moon_parasol: They have parasols. Smart.
+    5 wet_bulb_wes: If the same ribs and the same factory do both, that's actually a decent hedge. Nobody ever mentions it.
+136 footnote_hunter: The thing to look at is inventory against last year. The post says they filled the warehouse in July. If that stock went out to retailers this quarter, the beat is real accounting but borrowed from next quarter. Retailers with full shelves don't reorder when it finally rains. They sell what they have.
+  -11 moon_parasol: or it rains a lot
+    23 footnote_hunter: Then they do fine and I'm wrong, which I can live with. My point is only that the quarter doesn't tell you which. You'd want sell-through, and small makers rarely give it.
+44 gutter_gains: Did they cut costs? A beat can be anything. Cheaper fabric, fewer staff, a one-off sale of a building. "Beats forecasts" is about the forecast as much as the company.
+73 cloudy_with_cash: Who is forecasting umbrellas
+35 one_analyst: One analyst, probably. With a small caps like this there may be a single estimate, and beating one person's guess is not the achievement the headline makes it sound. That person also has a window and can see it isn't raining.
+16 sector_sock: The dull explanation: exports. Somewhere it was wet. A dry quarter here says nothing about where they ship, and I don't think anyone in this post has checked where that is, me included.
+  2 gutter_gains: I'd still check where they ship.
+    3 sector_sock: Somebody has to. Not me.
+46 gross_drizzle: Price rises. Sell fewer at more each and you can beat with a half empty order book. Look for the unit count, and if they've stopped publishing it, that is your answer.
+29 long_the_brolly: I've held a little of this for years. It's boring, pays something, and every dry spell people announce it's finished. Then people lose umbrellas on buses, at the same rate, whatever the weather.
+  7 ledger_lurker: lost umbrellas are recurring revenue
+    7 slow_compound: Is it though? People lose them when they carry them, and they carry them when it rains.
+24 drip_capital: Seasonal businesses should be read over four quarters, always. One quarter of an umbrella maker is like one page of a novel. I'd want the trailing year, the cash line, and what they owe the bank after paying for that warehouse.
+  2 puddle_ledger: Cash is the one I'd look at. Stock costs money.
+    3 drip_capital: Right. Profit can look fine while the cash is sitting in boxes.
+5 wet_bulb_wes: So, buy or not?
+  5 gutter_gains: Nobody here can tell you from a headline and a date in July. Read the filing.
+5 one_analyst: If the warehouse was filled in July on borrowed money and it stays dry through autumn, they'll be discounting by winter and the next print will be ugly. If it's their own money and the stuff doesn't spoil, it's a non-event. Umbrellas don't go off. That's the nice thing about them compared to, say, tomatoes. You can sit on them a year and lose only the rent and the interest, which is not nothing but it isn't a fire sale either. The worry would be fashion lines, printed ones, anything with this year on it.
+5 dry_quarter: OP here. I mostly posted because it amused me. But I did go and skim the statement afterwards: stock is up on the year, and there's a line about early orders from retailers. I couldn't find the receivables without logging in somewhere, and I didn't.
+  3 footnote_hunter: "Early orders" is doing a lot of work. That's the July warehouse going out the door, probably.
+    3 dry_quarter: Could be. They frame it as confidence.
+      1 basis_point_bea: they would
+        2 dry_quarter: they would, yes
+5 moon_parasol: See? Early orders. Demand. Told you all, sorry about your theories.
+  1 basis_point_bea: An order with a right to return isn't demand.
+2 cloudy_with_cash: what's the ticker, asking for a dry friend
+  3 ledger_lurker: don't, this sub will ruin it
+3 sector_sock: Weather forecasts for the autumn are basically a coin flip.
+  3 gross_drizzle: And the price already reflects the coin.
+3 long_the_brolly: I'm not selling. I've seen it fall on a sunny week and climb on a grey one, and neither had anything to do with what they earned that year.
+3 drip_capital: Anyone else find these tiny companies more fun than the big ones? You can actually understand the whole thing: fabric, ribs, handles, a warehouse, and the sky.
+  2 puddle_ledger: the sky is unpriced
+3 one_analyst: My honest take, for what a stranger's take is worth: the headline is true and tells you very little. Wait for the next two statements. If stock comes down and cash goes up, the July build was good planning. If stock stays up and the shops start asking for discounts, it wasn't. Either way you'll know by spring, and you'll have lost nothing by not knowing today, except the chance to be smug in this thread.
+  3 wet_bulb_wes: boring
+    2 slow_compound: boring is the good kind, usually
+  3 ledger_lurker: very sensible, annoyingly
+3 footnote_hunter: Found the receivables in a summary, for the person who asked: up, and a bit more than sales. Not wildly. Enough to keep an eye on, not enough to shout about. So the channel stuffing crowd and the well run crowd can both carry on exactly as before, which I suppose is what we all wanted.
+  3 basis_point_bea: a bit more than sales, you say, how interesting, do go on
+    2 moon_parasol: She said she'd eat hers.
+      3 basis_point_bea: I said if yours proved otherwise. It did not.
+3 sector_sock: While we're guessing, here's another: the wet part of their year might simply fall in a different quarter from ours, in which case a dry one is when they do all the selling into shops and none of the selling to people, every year, like clockwork. Check the same quarter for the last five.
+2 dry_powder_dan: I have seven umbrellas and none of them are in the car.
+-2 moon_parasol: Every single thread here ends with somebody saying wait two quarters. You could say that about anything. By the time you've waited, the people who bought have their gains and you have a spreadsheet.
+-1 moon_parasol: And it will rain. It always does in the end. That's the thesis.
+-4 moon_parasol: enjoy being dry
+  1 puddle_ledger: we are, that's the problem
+    -2 moon_parasol: You know what I mean. You lot would have told the first umbrella seller to wait for the filing.
+      1 ledger_lurker: The first umbrella seller was almost certainly asked for a filing by someone, and I like to think they stood there in the rain holding one and just pointing at it.
+1 long_the_brolly: Meeting in spring then. Bring a coat and your best theory, and whoever's wrong buys the other one an umbrella at full price.
+  -1 moon_parasol: Fine. I'll take a big one, with a wooden handle, from the July batch, at a discount I'm sure.
+    -1 basis_point_bea: A discount! So you agree there'll be one. I'm writing this down and dating it, and I'll be back in spring with the screenshot.

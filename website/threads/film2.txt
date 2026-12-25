@@ -1,0 +1,50 @@
+229 slow_dissolve: Check your attics.
+  55 matinee_mole: Attics are the worst place. Basements too. So check them quickly.
+  4 aspect_ratio_al: mine has only wasps and one ski
+  4 lantern_slides: My attic has a box of slides from someone else's wedding. No idea whose. Does that count, or is it only moving pictures?
+    5 kettle_and_grain: it all counts to somebody
+      14 lantern_slides: I suppose somebody's gran is looking for them. I have had them for twelve years and never tried to find out.
+-5 gruff_usher: Honestly most of what was lost deserved it. People act like every old reel is a masterpiece. A lot of it was cheap filler churned out in a week.
+109 second_reel_sam: "Who put the reels into the piano" is a better mystery than most films this year.
+64 film_poster: What got me is that the hall was only a cinema for two winters. Two. And that was enough to leave behind a film nobody else kept. Think how many little halls had a projector for a season or two, and how many operators did a runner. If even a few of them stashed something, the places to look are not archives at all. They are cupboards under stages.
+27 gauge_and_sprocket: The survival rate for silent features is grim. Depending on whose count you trust, well under half, maybe a quarter. Comedies from small outfits did worse, because nobody considered them worth a second print.
+116 kettle_and_grain: And the things that survive are survivors for silly reasons. A print forgotten at the end of a distribution route because shipping it back cost more than it was worth. Reels used as landfill in a cold place. Now a piano. We like to think history keeps the good stuff. It keeps the dry stuff.
+  4 slow_dissolve: "It keeps the dry stuff" yes
+21 matinee_mole: So what do people here think we lost that hurts most?
+  18 lantern_slides: For me it's less any single title and more the early work of people who later got good. We see them arrive fully formed because the learning years burned.
+  17 aspect_ratio_al: Newsreels and local films. A comedy we can imagine. A market day in a town that has since been flattened we can't.
+    19 gauge_and_sprocket: Agree with that. Local films were often shot by the cinema operator to get people in, since everyone would pay to see themselves. Usually one copy, shown twice. If this operator shot any of the village, I would search that hall very thoroughly, floorboards and all.
+29 quiet_projector: Tell me the stuck reel is a middle one.
+  60 film_poster: The articles don't say where it goes. Only that it is stuck.
+    42 quiet_projector: Then I will choose to believe it is the middle.
+      4 second_reel_sam: Comedies survive a missing middle fine.
+      4 gauge_and_sprocket: Depends. In a short feature the third reel is often where the whole chase is.
+        13 slow_dissolve: Nooo.
+          22 gruff_usher: There is always a chase.
+            4 matinee_mole: Not on holiday there isn't. It's a lamplighter's holiday.
+          5 aspect_ratio_al: And somebody always ends up in water.
+  4 boom_shadow: Fifth of five is the last.
+    4 kettle_and_grain: Last reel would be worse, and we already have the fall.
+4 usherette_torch: Is "Lamplighter" even a job in 1930s films anymore?
+4 lantern_slides: Some towns still had gas lamps well into that decade, so yes. It was also a nostalgic figure by then.
+4 flicker_rate: I want to push back a little on the romance of the lost film. Every find gets written up as if a masterpiece came back from the dead, and then it is screened and it is a pleasant, slightly slow comedy that goes on a bit. That is fine! Pleasant and slightly slow is what most films are, in any year. The value is that it shows what an ordinary night out looked like, what got a laugh, how people stood and walked. If we only rescue masterpieces we learn nothing about the audience. So I am glad, and I expect a mild picture with one very good ladder.
+4 matinee_mole: "one very good ladder" would be a fine poster line for it.
+-2 gruff_usher: Still think public money should not go on unsticking the fifth reel of a mild comedy. There are films people actually want.
+  1 boom_shadow: who's "people"
+    1 gruff_usher: Me.
+-7 loud_ticket_stub: Silent films are boring, there, somebody had to say it. Twenty minutes of a man pointing at things and a card that says "Alas!"
+  36 usherette_torch: You have not seen a good one with live music. Go once. If you still hate it I'll buy the ticket.
+  4 second_reel_sam: Alas!
+  4 kettle_and_grain: I used to think the same. What changed it was that the good ones barely use cards. They were made to play anywhere to anyone, so the storytelling is all in the bodies and the framing. You catch yourself not missing speech at all. Then you watch something modern where people explain their feelings to each other for two hours and it feels like the step backwards. The bad ones are very bad, though, I'll grant you that, and there were a lot of them, and the speed is often wrong on cheap copies, which makes everyone look frantic.
+    8 flicker_rate: Wrong speed ruins them. Half the "they all walked funny" thing is that.
+      4 quiet_projector: Right. Cameras were hand cranked and projectionists ran them faster to squeeze in another showing. So even at the time you might have seen a hurried version. A good restoration picks a speed scene by scene. It is fussy work and you only notice it when somebody skips it, which the cheap discs always did.
+1 aspect_ratio_al: I hope they keep the scratches and don't scrub it until it looks like plastic.
+  1 boom_shadow: Yes, leave the grain.
+  4 slow_dissolve: Clean the mould, keep the grain.
+1 lantern_slides: Where would one even send a found reel?
+  12 gauge_and_sprocket: Any national or regional film archive will take the call. Describe it, don't play it, keep it cool and away from flame.
+    1 lantern_slides: Thank you.
+      -1 loud_ticket_stub: Or the bin.
+        1 usherette_torch: You're not invited.
+          -2 loud_ticket_stub: To the mild comedy? How will I cope.
+            1 matinee_mole: There is a ladder. Last chance.

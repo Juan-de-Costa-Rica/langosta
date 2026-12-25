@@ -1,0 +1,100 @@
+519 fan_curve: My old laptop is silent. I'm scared.
+  100 bisect: Read the patch. The whole fix is basically one if inside a loop.
+    48 nullptr_nina: And it took how many years for someone to read the first byte?
+      12 tty_tom: In fairness, nothing crashes when a fan is loud. No crash, no log, no bug report that anyone takes seriously. People just assume the machine is old and buy a cooling pad. I did, twice.
+        1 segfault_sal: There were reports, scattered around. They all got answered with "clean the dust out".
+          1 kbuild_k: To be fair, clean it.
+            1 patch_penny: Do both, honestly.
+        1 makefile_mo: I bought a new laptop over this. I'm only half joking.
+          2 dmesg_dan: You can still go back and give the old one a job.
+            1 makefile_mo: It's currently holding a door open.
+            1 dmesg_dan: promoted
+          3 cable_cass: same here
+    1 readelf_r: The nasty part is how plausible the wrong behaviour looks. At 40 degrees full blast, so you think something's working hard. Run a compile, it warms up, fan eases off, then the second check catches it and roars back. From the outside that's just a flaky fan. Nobody would guess the list is backwards.
+    1 grep_goblin: I thought mine was haunted. Fan went quiet exactly when I started doing something heavy, which felt like it was holding its breath.
+  1 oldthink_pad: My 11 year old machine sounds like a library now.
+  1 cron_carla: Silly question: does this need me to do anything, or just update the kernel and reboot?
+  1 fork_bomber: Update and reboot. The table gets read at boot.
+306 syscall_sue: Why did nobody test this on the hardware when the driver was written?
+  36 vim_vic: Probably tested on one that lists cold to hot.
+    1 syscall_sue: That explains it. One machine on a desk and it's the lucky kind.
+    119 awk_ward: every driver ever, basically
+1 lazy_evaluator: The hair dryer recording is my favourite part of the thread on the list. Someone went to real effort for that.
+  1 tmux_ted: The laptop was louder. I believe it.
+19 ioctl_ida: A firmware that lists hot to cold isn't even wrong. It's just a choice, and it said so in the first byte. We didn't listen.
+  6 nohup_n: we rarely do
+    3 chmod_chad: read the manual
+      71 heapdump_h: There is no manual. There's a firmware blob and someone's best guess from watching what it does. People are lucky the header byte means anything at all.
+        26 rtfm_rita: Sure, but the byte was documented in the patch itself. Somebody worked it out, and they could have worked it out the first time.
+-2 grumpy_sysop: Nine of eleven. So it's not even a fix.
+  -1 heapdump_h: The other two need a new fan. That is a fix for the software and a broken part. Read the last paragraph before declaring failure, a bearing doesn't care what order the table is in. Both things can be true and usually are on a ten year old laptop.
+    1 grumpy_sysop: I did read it. I'm saying eleven machines is a tiny sample to call it done for a whole family.
+36 kbuild_k: It's a small patch with a flag check. If the flag isn't set, behaviour is exactly what it was.
+  4 bisect: That's the reassuring part. Old path untouched.
+  5 grumpy_sysop: Unless some firmware sets the bit by accident.
+    2 patch_penny: Then those machines were already weird.
+      6 kbuild_k: and someone will report it
+        1 grumpy_sysop: That's exactly what we're saying didn't happen for years with this one. Loud laptops get ignored, quiet ones that run hot get noticed only when they shut down. I'd rather have a parameter to force the direction, just in case some vendor shipped a table with a lying header. It's three lines and saves somebody an evening of building kernels to find out.
+          1 bisect: You're not wrong that an override would be handy. Send it as a follow-up, the list is friendly enough to a small diff.
+            1 grumpy_sysop: Maybe I will.
+1 nullptr_nina: Does anyone know if this covers the older business models? Mine's from around eight years back and whines constantly.
+  29 fan_curve: Check your table header. If the fan slows as it heats up, yes.
+    12 nullptr_nina: How do I check?
+      3 fan_curve: Watch the fan speed while idle, then run something heavy.
+        1 dmesg_dan: If it gets quieter as it works harder, congratulations, you're in the club. It's a very exclusive club of people with backwards fans.
+9 sudo_sam: I'm in the club and I want a badge.
+3 struct_stella: I love that the whole saga is a loop that copies an array, and the fix is copying it from the other end when told to. Half the bugs I've shipped were about which end something starts from, and none of them made a noise that loud.
+  3 offby_one: ask me about mine
+    3 struct_stella: go on
+      2 offby_one: no
+2 nvme_ned: Would the second check have saved it anyway? Sounds like the machines weren't cooking.
+  1 tty_tom: Yes, that's why it was never an emergency, just annoying.
+    4 readelf_r: Annoying for years is its own emergency.
+      1 oldthink_pad: My family called it the jet. They'd shout "it's taking off" when I opened it at dinner. Twelve years of that, and it was one byte.
+        1 cron_carla: the jet has landed
+2 git_blame_gus: I'd love to see who wrote the original reader. Not to shame them, just to know if they're still around and how they feel about today. I've been that person.
+  1 vim_vic: don't
+    1 git_blame_gus: Not going to post it. It's probably someone who did a great job on everything else and assumed, reasonably, that lists go low to high.
+      3 makefile_mo: they usually do
+        1 syscall_sue: Usually is how you get a loud decade.
+1 ioctl_ida: There's probably a whole lot of other tables being read with that same assumption right now.
+  1 nohup_n: Don't say that, it's late.
+  1 awk_ward: Keyboard backlight levels, I bet you anything.
+    1 sudo_sam: oh no, mine's inverted
+      1 rtfm_rita: That one might just be your laptop having opinions. Check whether the brightness steps go in the same order every boot before blaming firmware. I once spent a weekend on an inverted backlight that turned out to be me.
+        1 chmod_chad: relatable, very relatable
+1 cron_carla: Any word on which release it lands in for distros?
+  1 fork_bomber: soon
+  1 kbuild_k: Depends on your distro's schedule.
+  1 lazy_evaluator: Some will backport, probably.
+  1 tmux_ted: If yours doesn't backport and you can build your own, the diff applies cleanly from what I saw in the thread. It's tiny.
+1 heapdump_h: Four lines in, one out. I counted them twice.
+1 struct_stella: Also a reminder to thank the person who tests on old hardware. Keeping a shelf of six to twelve year old laptops and checking each is nobody's idea of a glamorous evening, and this is the sort of thing that only turns up that way.
+  1 grep_goblin: I have a shelf like that. My partner calls it something else, but it has saved me twice and it will save me a third time.
+1 offby_one: My fan is silent and I've never felt so uneasy. Keep touching the underside to make sure it's warm and not on fire.
+  1 fan_curve: It's fine. The article says load tests looked normal.
+  1 nvme_ned: mine too, silent
+  1 patch_penny: finally hear my keyboard
+    1 segfault_sal: And it's much louder than I remembered.
+  1 sudo_sam: Now the hard drive clicks and that's worse, honestly.
+    1 oldthink_pad: replace it
+1 awk_ward: A silent old laptop is a different animal. Mine went from "kitchen appliance" to "something I'd take to a cafe".
+  1 lazy_evaluator: take it, you earned it
+1 nullptr_nina: Update: mine does get quieter under load. Club member.
+  1 fan_curve: welcome, grab a badge
+  1 bisect: Nice, thanks for reporting back.
+    1 readelf_r: seconded
+1 ioctl_ida: If it doesn't help, check for dust.
+  1 kbuild_k: And if the fan has a rattle that changes when you tilt the machine, that's the bearing and no kernel will help. Order a new one.
+    1 git_blame_gus: Good tip. The tilt test has never let me down.
+      1 vim_vic: I did the tilt test and now my laptop thinks it's a phone.
+        1 nohup_n: lol
+        1 rtfm_rita: Please don't shake your laptops, people.
+          1 chmod_chad: gently tilting only, promise
+            1 dmesg_dan: very gently
+          1 syscall_sue: noted
+1 tmux_ted: Saving this thread for the next loud machine.
+1 grumpy_sysop: fine
+  1 heapdump_h: Grumpy said fine. Screenshot it.
+    1 grumpy_sysop: I said fine about the thread. The override parameter still isn't in there and I still think it should be.
+      1 bisect: Then write it.

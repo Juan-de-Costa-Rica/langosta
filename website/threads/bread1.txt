@@ -1,0 +1,71 @@
+510 crumb_theory: Partly heat, partly timing. Warmth makes aroma molecules evaporate much faster, so more reach your nose per breath. And a fresh loaf is still full of compounds that will have drifted off or changed by tomorrow. Both at once is why it's so strong.
+  172 proofbasket: The timing part gets overlooked. A loaf straight from the oven is losing water as steam, and that steam carries smell with it around the whole kitchen.
+    106 crumbs_everywhere: So the steam is basically a delivery service? Does that mean a dry loaf smells less even when warm?
+      100 proofbasket: Somewhat, yes. Less moisture moving, less carrying.
+  48 flour_fiend: Also warm air rises. You don't need your nose near a hot loaf, the loaf sends the air to you. A cold one just sits there.
+    -5 grumbly_miller: This is not the main effect. Stop repeating it.
+      42 flour_fiend: I didn't say main. I said also.
+358 aroma_anna: Vapour pressure. It climbs steeply with temperature for most of the smelly molecules involved.
+  1 volatile_vic: Steeply is doing real work there.
+    126 aroma_anna: Very roughly it doubles every ten degrees or so for many of these, though it varies a lot by molecule, so don't quote me.
+97 knead_ned: So the crust is the factory and the oven temperature is what runs it?
+  145 crust_chem: Mostly. Browning reactions happen at the crust, where it gets hot and dry enough. The inside never gets past boiling.
+    71 knead_ned: That's why the crumb smells milder and more like yeast and flour, then. I always wondered why the middle smelled so different from the outside.
+      35 crust_chem: Exactly. Two different chemistries in one object, and the crust one is the loud, toasty one. The crumb keeps more of the fermentation notes, the alcohols and a bit of sourness.
+        42 sourdough_sol: And with sourdough you get a lot more going on in the crumb, the acids carry surprisingly well when warm.
+          17 knead_ned: Mine smells like vinegar. Is that bad?
+            1 sourdough_sol: Not bad, just acetic acid. Longer cold proofs push it that way. If you want it milder, proof a bit warmer and shorter, and use the starter when it's just past its peak and not long after it's collapsed. It's mostly preference.
+176 yeast_beast: There's a molecule people love to mention, 2-acetyl-1-pyrroline, that smells of fresh crust even in tiny amounts. It's also in some fragrant rice. It's not very stable, so it fades within hours, which is part of why yesterday's bread smells flat even if you warm it up again.
+  45 rice_rascal: So bread and rice share a smell? Huh.
+    16 yeast_beast: One compound of many.
+  1 cold_start: Why does it fade?
+    73 yeast_beast: Some evaporates away and some reacts with other things in the loaf.
+    84 slice_of_life: And the starch firms up as the bread cools and ages, and that can trap some aroma inside. Reheating loosens it, so a toasted stale slice wakes up a bit.
+114 nose_nerd: Don't forget your side of it. Smell is about molecules landing on receptors, so anything that gets more molecules into the air and up your nose counts. But your nose also adapts very quickly to a constant smell: walk into a bakery and it hits you, five minutes later you can barely tell. A warm loaf you bring home is a sudden change against a room that didn't smell of anything, which your brain treats as news. That is a large part of why it seems so overwhelming in the first minute and then quietly stops mattering, even though the loaf has hardly changed in that time and is still pouring out vapour. Step outside and come back and it hits you again.
+  15 crumbs_everywhere: That explains why my partner smells it when they come home and I don't. I assumed their nose was better. So I've been bragging about nothing for years on their behalf, and you could say they've just been arriving.
+    1 nose_nerd: Arriving is a genuine skill. You can borrow it by opening the door, getting some air, and walking back in. Works for coffee too, and for the less pleasant things you've stopped noticing in your own house.
+-5 grumpy_greg: This is all overthinking. Hot things smell more. Everyone knows this. You don't need a molecule with a long name to tell you a warm loaf is stronger than a cold one, and you don't need an essay either. Soup smells more when hot, socks smell more when warm, bread does. Done. Half these answers are just people enjoying words like vapour pressure.
+  42 crumbs_everywhere: I asked whether it was only heat. The answer turns out to be no.
+    -1 grumpy_greg: It's mostly heat. Everything else is garnish. Let me know when someone's study of cold bread in a warm room shows otherwise, and I'll eat it, the study I mean, or the bread, whichever is less dry.
+      31 crust_chem: Fresh versus day old at the same temperature, then.
+        47 sniff_test: You can do that test at home. Two loaves, one baked yesterday and one an hour ago, let the fresh one cool to room temperature, smell both. The fresh one still wins clearly. That's not heat.
+          132 crumbs_everywhere: doing this tonight
+            243 floury_hands: Tell us. And smell them with your eyes closed, someone else handing them over, or you'll just pick the one you know is fresh.
+-3 grumpy_greg: you're all very dedicated to bread
+129 thermo_theo: One small physics add: a warm loaf also warms the thin layer of air around it, which sets up a gentle upward flow over its surface. That keeps sweeping away the saturated air and lets more evaporate, so you get both a higher rate at the surface and a better ride to your face. Cold bread has a little still blanket of its own smell sitting on it.
+  51 flour_fiend: thank you. So it's also convection. I will now be insufferable at grumbly_miller for a little while, politely, and then make toast.
+51 bakery_bo: Baker here. The smell out of the oven peaks, then the loaf goes quiet for an hour as it sets, and that's when we tell people to wait to cut it.
+  30 impatient_ivy: Nobody waits. Nobody has ever waited.
+    30 bakery_bo: And then they complain it's gummy. It's still cooking inside, the steam hasn't finished moving.
+      65 impatient_ivy: Worth it. Gummy warm bread with butter is the best thing there is, and I will take the texture as the cost of doing business.
+        1 butter_bri: seconded, butter first, science later
+111 tasting_tam: Butter is part of the smell too, by the way. Fats hold aroma compounds and release them slowly, and warm butter on warm bread adds its own notes, some of which are the buttery ketones that make you think of pastry. So "warm bread and butter smells amazing" is two sources plus one of them soaking into the other. If someone's selling you a bread smell experiment, control for the butter or you're measuring breakfast, and breakfast always wins.
+  73 lab_lou: Controlling for butter is the hardest thing I've been asked to do. It keeps disappearing from the bench, and none of the students will say anything.
+31 olfact_oz: There is an argument that your nose is a bit sharper when the air is warm and moist, and duller in cold dry air. The effect is smaller than the change in what comes off the bread, though. If you smell the same loaf in winter outside and then in the kitchen, most of the difference is that there's less floating about, and the wind takes what there is before you get a go.
+  15 coldnose_cal: So stick your nose right in it, got it.
+    1 olfact_oz: Scientifically, yes. Socially, ask first if it isn't your loaf.
+36 pan_pete: Does the same thing apply to cold pizza? Asking for tonight, I have no oven and a lot of enthusiasm.
+  14 slice_of_life: Yes. Heat it.
+    16 pan_pete: No oven, remember.
+      15 slice_of_life: A dry frying pan, lid on, low heat. The base crisps up, the cheese melts, and the smell comes back nearly as it was, because the fat softens and lets go of what it was holding. A microwave warms it fine for smell but leaves the base like a damp flannel, since it drives water from the crumb into the crust and there's no dry surface to brown again. Pan is better, and cheap, and takes about five minutes, which is shorter than waiting for bread to cool and much shorter than explaining vapour pressure to grumpy_greg over dinner. Sprinkle a few drops of water near the edge under the lid if the top stays cold.
+        18 pan_pete: You've saved my evening. Thank you. Also that's a lovely description of a flannel and I never want to see it in my kitchen again.
+        16 reheat_rhea: Same applies to bread. A little water on the crust and a few minutes in a hot oven brings back a surprising amount of the original smell, and the crunch too. It doesn't work twice, though. The second reheat is just dry, warm, tired bread that smells of the oven more than of itself, and at that point it wants to be breadcrumbs, or pudding if you're kind. My grandmother used to wrap a day old loaf in a damp cloth for the first few minutes, and it was as if the thing remembered being fresh.
+17 toast_tim: Or make toast.
+  1 reheat_rhea: Toast is a different smell, though. You're running the browning reactions again on a fresh surface, which makes new crust compounds. It's not reviving the old loaf, it's baking a thin new one on top. That's why toast from stale bread can smell better than the bread ever did, and why it can't tell you anything about what the loaf smelled like on the day.
+    29 toast_tim: That is the best argument for toast I've ever read and I was already on side. I'm going to say "baking a thin new one" to everyone I see today.
+      -1 grumpy_greg: toast is just hot bread
+        51 toast_tim: It is very much not, and I will not have this said in a science sub, where we apparently care about vapour pressure and browning and the honour of the crust. Hot bread is warm and soft. Toast is a reaction.
+          17 sniff_test: I'd pay to watch this.
+            64 lab_lou: Me too. Someone get greg a slice of toast and a slice of warm bread, blindfolded.
+            17 grumpy_greg: I'd get it right, obviously. The crunch gives it away.
+            35 lab_lou: Then we remove the crunch. Smell only, blindfold, peg on your toes, no touching.
+            1 grumpy_greg: Why the peg on the toes? What possible control is that? I'll do the test but I want it on record that I've agreed to nothing involving feet, and that if I get it wrong it's because the warm bread was suspiciously good and someone has put butter near it.
+            1 butter_bri: The butter was me. I regret nothing, and it was very soft, very yellow, and already half gone by the time anyone noticed.
+14 history_hal: Slightly off topic, but bakeries sometimes vent the oven smell out to the street on purpose, and some shops have been suspected of piping it from a can. I don't know about the cans. But I can tell you that standing outside a real one at six in the morning, when the first batch comes out, the smell travels a good distance down the street because the warm air carries it up and the cold morning pushes it along. People who haven't decided to buy anything end up in the queue. It's the cheapest advertising ever invented, and it only works while the loaf is hot, which is a nice demonstration of the whole question.
+  1 morning_mel: I've been that queue. Twice today.
+  -1 scoff_sam: Canned bread smell is nonsense and I wish people would stop repeating it. No bakery I've worked in needs it, the oven does that for free all morning. Where do these stories come from? It's the same crowd who think supermarkets pump in the smell of cookies. Maybe some do, but most places just have an oven at the front and a fan, which is not a conspiracy.
+    15 history_hal: Fair, I did say I didn't know about the cans. The fan and the oven I've seen with my own eyes, the rest is something people say at parties and I shouldn't pass it on in a sub like this without a source.
+      15 bakery_bo: From a baker: nobody I know uses any can. The smell is the best part of the job and it gets into your hair, coat and car. My dog greets me as if I'm a delivery. I have to shower before he'll stop trying to eat my sleeve, and even then he checks my pockets. If anyone is paying for artificial bread smell, please send them to me, I'll sell them a jacket.
+        15 dog_dad_dee: Your dog has excellent priorities and a better nose than any of us.
+          1 bakery_bo: He does. He can tell rye from wheat.
+1 crumbs_everywhere: Update from the home test, since some of you asked. Bought a fresh loaf, had yesterday's from the same place, let the new one cool right down until both felt the same, got my partner to hand me each one with my eyes shut, three rounds, shuffled. I got all three. The fresh one is clearly stronger, sweeter and a bit toasty, the old one smells mostly of flour and faintly of the paper bag. Then I warmed the old one in the oven and it got much better but still not as good, and the sweet note didn't really come back. So it's not only the heat, and the answer at the top holds. Then we ate the evidence with butter and nobody has any further questions.

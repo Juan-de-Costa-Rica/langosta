@@ -1,0 +1,59 @@
+466 section_cut: Look at the joints in the photos. They kept every old plate that could still carry load and let the new ones stay a shade smoother, so you can read the repair from the deck.
+  407 soft_pencil: This is what I try to teach and rarely get to show. An honest repair lets the next person see what you did. I'm taking my students in spring and we are going to sit under it and draw.
+    283 north_light: Bring them late in the day. The sun comes in low from the sea side and every rivet head throws its own little shadow, so the old rows and the new ones separate without anyone pointing.
+    34 plumb_bobby: Is there a public view from below, though? From the deck you only get the edges, and the good joints are all underneath. From the ferry is my guess, but it moves, and students drawing on a moving boat sounds like a long afternoon with a lot of lost erasers.
+  42 cornice_kid: Do the new pieces use rivets too or did they bolt them? From here they look like rivets but I have been fooled by dome headed bolts before and been smug about it in public.
+  91 arch_enemy: The drawings of 1911 sat in the library cellar while everyone assumed they were gone. Two years of measuring by hand, then a librarian lifts a stack of newsletters. Always ask a librarian first.
+  11 lintel: 187 of 212 pieces back is a remarkable ratio for steel that has stood over salt water for a century. I would have guessed half, and been accused of optimism by everyone in my office. Somebody must have spent a very long winter arguing for each plate, one by one, with a test result in hand, against people who wanted to order new ones and go home early.
+  13 gable_end: So which 25 didn't make it? Anyone seen a list or a diagram? I'd love it coloured in by piece.
+610 north_light: The benches face the sea and not the city. Somebody argued for that in a meeting and won.
+  47 cornice_kid: a hero, whoever
+-12 glass_box_guy: Hot take: it's a missed chance. A new deck in a modern material would have been lighter, cheaper to keep, and we'd have had something of our own time to look at instead of a very expensive copy of our great grandparents' homework.
+  96 soft_pencil: It isn't a copy. 187 pieces are the same pieces.
+    -6 glass_box_guy: And 25 are reproductions, dressed up to match. At what share does it stop being the original? A half? If they'd swapped sixty would you still say the same? I'm not against keeping things, I'm against every town deciding that the only good structure is one that's already there, because then nobody young ever gets to build the thing their grandchildren want to save.
+      13 lintel: They aren't dressed up, though. That's the whole point of the comment at the top. New ones read as new if you look.
+        11 glass_box_guy: If you have to lean over a railing with a trained eye to see it, it isn't reading as new to the public. It's reading as old. Which is what they wanted, and fine, but say so.
+      11 gable_end: Every bridge that old has had bits swapped. The paint alone had eleven coats. Where were you then
+        10 glass_box_guy: Paint isn't structure. Come on.
+  11 plumb_bobby: the drawings are of its own time too. reusing them is a choice made now
+  58 arch_enemy: I held something like your view for a long while about this exact bridge. The quote about children changed my mind.
+    1 glass_box_guy: That's an argument for listening to people, which I'm fine with. It isn't an argument that the result is good architecture. Plenty of popular things aren't, and we'd be a dull profession if the vote settled it every time there was something to build.
+      12 arch_enemy: Sure. This one is good though.
+  21 keystone_kay: As a town planner: the new bridge was quoted at more than twice the repair, so "cheaper" is doing a lot of work in your sentence.
+    -3 glass_box_guy: Cheaper to keep, I said. Upkeep over a hundred years. Old riveted steel over salt water eats paint and people, and nobody puts that in the headline number.
+  12 lintel: there is something to the upkeep point, honestly. somebody has to wash that arch every spring forever and budgets get cut in quiet years, which is how you end up closed at night by surprise
+    10 keystone_kay: True. The closure was a maintenance failure, not a design failure. If they don't ring fence the upkeep money we will be back here.
+      11 lintel: with worse coffee, a longer queue for the ferry, and all of us pretending in the meeting that nobody could possibly have seen it coming, while somebody quietly looks for the old painting schedule in a drawer.
+  10 corbel: A town with no cars on it has room to be sentimental. The road bridge does the modern job up north. This one only has to carry people and be loved, and it's allowed to be old while doing that.
+  11 tracing_paper: I did my final year project on a replacement for this crossing, during the closure, as a lot of students did. Mine was a shallow steel ribbon with one mast on the island side. I was extremely proud of the mast. I walked over the real thing yesterday and at the middle span I looked for where my mast would have gone and was relieved not to find it there. I still think the ribbon was a decent idea for somewhere. Just not for a place where people already had a shape in their heads when they shut their eyes.
+  10 glazing_bar: I'd have liked to see both built and then ask people. Since that's impossible, I'll take the one where the lamps come back with children's names in them. It's hard to commission that from scratch, however good the renderings are.
+    10 corbel: the renderings always have perfect weather and one red balloon
+    -1 glass_box_guy: nostalgia is a budget line now, apparently
+      11 keystone_kay: it always was. we usually just call it "character"
+149 cornice_kid: Dark green under eleven coats. Did not see that coming at all.
+  71 gable_end: The paint story is my favourite part. Restorers go through with a blade, layer by layer, and you find what each decade thought was sensible. Apparently this place went through a long grey period. Nobody alive remembered the green, so the town is relearning what its own bridge looks like, and the older folks like it.
+    23 mortar_mix: Same happens with front doors on old terraces. Under all the white you find something like oxblood and suddenly the whole street looks braver than you thought.
+87 lintel: Can someone explain why the arch had to be freed from the deck to fix it? I read it twice and my brain stops at the jacks.
+  61 load_path: The deck hangs from the arch. You can't swap a loaded member.
+    12 lintel: oh. that's obvious once somebody says it. I was picturing the jacks holding up the arch itself, which would explain why none of it made sense to me.
+  26 keystone_kay: The engineering piece about the lift is worth your time, for the bit where it opened 31 millimeters.
+    34 tracing_paper: I love that it opened two less than the drawings promised and the engineer who worked it out had to sit down. A hundred years of traffic, repairs and weather, and the old sum was out by the width of a match head. I'd need to sit down too.
+      11 corbel: two millimeters! I can't get a shelf within two millimeters and I have a spirit level and all afternoon
+  13 plumb_bobby: Also the barges. Using the water under the bridge to lift the bridge is such a tidy idea. Let water out, barge rises, deck comes up, all four corners together if you're careful with the pumps.
+    10 mortar_mix: and if you're not careful you have a very expensive seesaw with a hundred year old arch on the end of it, and no second go
+124 keystone_kay: From the planning side, the unusual thing is that the vote on cars happened during the works and not after. It meant the deck could be detailed for people from the start.
+  206 oldpier_draws: It also meant the railings could stay at the old height with the infill tightened, because nobody had to fit a vehicle barrier inside them. Look at any old bridge that kept traffic and there's a fat steel beam bolted right across the view. Here you sit on a bench and see water.
+    30 north_light: This is it exactly. The sea view from the benches only works because there is nothing between your knees and the railing. Put a crash barrier there and you'd be sitting facing a grey rail at eye level, and everyone would sit on the city side or not at all.
+      13 corbel: and then the benches get removed as unused, and someone says walkers never wanted them
+        13 keystone_kay: I have been in that meeting. Not for this bridge, but I have sat there while a chart was shown proving that nobody sits on benches that face a wall.
+  36 cornice_kid: the handrail looks really good to the touch too, is it timber on top?
+    50 oldpier_draws: Oak cap on the old iron posts, I believe the same oak as the lane boards. It will silver in a couple of years and get smooth where people lean. There's one spot by the third lamp that already has a shine because everyone stops there to peer down at the join between old and new plate. In ten years there will be a dip, and someone will write a report about it, and someone else will sensibly suggest leaving it alone because that is what handrails are for.
+  38 glazing_bar: I hope they leave the gas style lanterns unaltered. The temptation in five years will be brighter fittings because of the bike lane, and then you get hard white light on everything and the green turns black. Light the lane separately and low down, under the curb or in the rail, and leave the old lamps to be pretty.
+21 tracing_paper: Has anyone measured the deck camber since it went back? Sighting along from the harbor end it looks ever so slightly flatter on the island side than the old postcards, but postcards are taken with strange lenses and I've had a long day on my feet. Would love to be told I'm imagining it.
+  12 load_path: you're imagining it. or the postcard is. four jacks within nine millimeters, it went back where it was
+12 mortar_mix: the stone piers don't get any love here. somebody repointed all of that too, and did it with lime, as far as I can see from the steps. good work by whoever it was, you can hardly tell
+13 gable_end: What happens to the pieces that were replaced? Scrapping them would be a real shame. They have been up there since before anyone's parents, and some of them must be worth keeping for the marks alone. Even a short section by the harbor steps with a sign would tell people more about why it closed than any speech did, and children could put their hands on the rust.
+  13 arch_enemy: The library has asked for the cracked plate, and I gather one of the old bearings is already there, worn into a dish shape.
+  13 plumb_bobby: A few offcuts in the architecture school would be lovely. Students never get to handle a hundred year old riveted joint. You learn more from holding one that has been cut through than from a week of diagrams, the way the plates have rusted into each other.
+12 glazing_bar: Booked a ferry ticket purely to look at the underside. Never thought I'd write that.
+  13 corbel: the ferry keeps the evening run, so you get it with the lamps on

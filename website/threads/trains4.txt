@@ -1,0 +1,45 @@
+148 map_in_pocket: First one! Welcome.
+  27 upper_bunk_uma: How did you sleep, honestly?
+  23 knapsack_kit: Tip for next time: put your shoes in a bag and hang them up. People step on them in the dark, and by morning one has migrated under somebody else's berth. You end up asking a stranger in a vest if you can look under their bed. I have done this twice. The second stranger was very kind about it.
+  15 cheese_sandwich_sam: solo too? nice one
+  18 roaming_rosa: Get the seat car for the last hour and watch it get light.
+  17 sock_drawer_sid: welcome to the slippers
+69 roaming_rosa: I was nervous about sharing a compartment the first time and it was completely fine.
+67 lone_suitcase: did you book the six weeks ahead like they say
+39 first_timer_theo: I want to do this but I'm a light sleeper and I'm worried I'll just lie there.
+39 marigold_on_tour: Same as you, mine was a couple of months ago. I got on at ten thinking I'd read all night and watch the dark go past, like in a film. I was asleep before the first station with the book on my face. Woke up when someone knocked with coffee and had no idea which country I was in. Best travel day I've had in years and I did nothing but lie down. My back disagreed for a day and a half.
+31 map_in_pocket: How safe did it feel on your own? Asking because my sister wants to try and our mother is having opinions about it.
+  22 trains_poster: Very safe. The door locked from inside and the attendant checked on everyone before lights down.
+  14 knapsack_kit: Second that. Ask for a women's compartment if she'd like one, most lines have them.
+    1 map_in_pocket: oh that's useful, thank you
+      8 lone_suitcase: you usually tick it at booking, not on the night, or it can be full already by then
+        8 map_in_pocket: telling her now
+18 sock_drawer_sid: what did you pack
+  14 cheese_sandwich_sam: Food is the thing. Eat before or bring your own.
+    1 first_timer_theo: noted, bringing a feast
+18 upper_bunk_uma: Day trains for the first hour sounds odd to me, did people get on in work clothes while you were in pyjamas?
+  7 quiet_carriage_q: Yes, and they are very polite about pretending not to see you. One man read his paper around my feet.
+8 penny_farer: I'm planning a two month trip and this is tempting me to skip hostels on the travel nights altogether. It works out cheaper than a flight plus a bed if you book early, though I've learned the hard way that "early" means early. I left it three weeks once and got a seat by the door and a night of being hit by rucksacks.
+  14 map_in_pocket: how early is early
+    8 lone_suitcase: six weeks is average, so before that
+9 lone_suitcase: worth it
+9 marigold_on_tour: earplugs and an eye mask, the two cheapest things you'll pack and the ones you'd pay the most for at 3am
+8 roaming_rosa: Did you get woken at the border? I always worry about hearing a knock and not knowing where my passport is. I keep mine in a pouch round my neck now like a child on a school trip.
+  7 sock_drawer_sid: no knocks for me in years
+8 first_timer_theo: what's the bed like
+  8 quiet_carriage_q: Narrow, a bit firm, clean sheet and a blanket you fold into thirds. Fine if you don't thrash about. I'm tall and my feet touched the wall, which was cold, so wear socks. Clean ones, unlike that guy on r/trains.
+  9 penny_farer: Haha yes, one pair for six nights. I'm not that committed, I bring two.
+7 knapsack_kit: There are showers on a couple of the newer ones, but don't count on it.
+8 cheese_sandwich_sam: nice
+9 upper_bunk_uma: My advice: take the lower berth if you're traveling alone with a bag, you can keep an arm over it and you're not climbing a ladder in the dark in your socks while the train goes round a bend. I came down on a sleeping man once. He did not wake, which I still find alarming.
+9 marigold_on_tour: Where are you going next? Put the mountain route on your list if you haven't, the morning side of it is the whole point.
+  9 trains_poster: Window side, going south. You wake up and there is snow.
+7 roaming_rosa: I'd love a follow up once you've done a second one. The first is all excitement, the second is when you find out whether you're a night train person or just someone who had one nice night. Mine went badly, loud neighbors and a broken heater, and I went back for a third anyway, so I suppose I have my answer.
+  7 penny_farer: heaters, off and July
+7 sock_drawer_sid: enjoy it
+9 first_timer_theo: ok you've all convinced me. booking one for spring, lower berth, earplugs
+  1 upper_bunk_uma: report back
+  1 cheese_sandwich_sam: bring cheese
+  7 lone_suitcase: welcome
+  1 knapsack_kit: and hang your shoes
+  17 trains_poster: will do, already planning two

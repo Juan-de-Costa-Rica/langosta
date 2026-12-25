@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from statistics import median
 
+from . import __version__
 from .log import log
 from .settings import STARTER, Settings
 
@@ -207,13 +208,16 @@ class Store:
         self._write("INSERT OR REPLACE INTO threads VALUES (?, ?, ?)", pid, now or time.time(), json.dumps(thread))
 
     def article(self, url):
-        """(saved at, article) or None."""
+        """(saved at, article, whether this version of the app read it) or None."""
         rows = self._rows("SELECT at, article FROM articles WHERE url = ?", url)
-        return (rows[0][0], json.loads(rows[0][1])) if rows else None
+        if not rows:
+            return None
+        article = json.loads(rows[0][1])
+        return rows[0][0], article, article.pop("read_by", "") == __version__
 
     @_if_possible
     def save_article(self, url, article, now=None):
-        self._write("INSERT OR REPLACE INTO articles VALUES (?, ?, ?)", url, now or time.time(), json.dumps(article), changes_list=True)
+        self._write("INSERT OR REPLACE INTO articles VALUES (?, ?, ?)", url, now or time.time(), json.dumps(dict(article, read_by=__version__)), changes_list=True)
 
     def prune(self, now=None):
         now = now or time.time()

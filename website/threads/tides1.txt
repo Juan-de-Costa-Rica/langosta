@@ -1,0 +1,55 @@
+159 salt_ledger: By long records first. Write down the water for years and the pattern repeats, so you can read the future off the past.
+  23 mudflat_mo: how many years
+    3 salt_ledger: nineteen, ideally. moon cycle
+306 brass_wheel_bea: With machines of brass wheels, late in that century. Turn a crank, get a year of tides.
+  121 low_water: A machine? How does a wheel know the sea?
+    56 brass_wheel_bea: Each wheel stands for one pull of the moon or sun, turning at its speed. A wire runs over all of them and adds them up, and a pen draws the curve.
+      27 low_water: So someone still had to know what size to set each wheel, for my particular harbor?
+        9 brass_wheel_bea: Yes. You needed a year or so of measured water from your harbor first, and somebody to pick it apart into those separate rhythms by arithmetic. That gave the size and starting angle for every wheel. Then the machine did the dull part, the adding, forever.
+          1 slide_rule_sid: a computer that you have to oil regularly
+            1 brass_wheel_bea: Very much so. The arithmetic to get the settings was the real labour, weeks of columns by hand, and a slip in one column put your harbor's tides quietly wrong for a year. People checked each other's sums. Often the people doing it were never named on the printed table, which I think is a shame.
+    1 quay_cat: There's a museum I went to as a child with one behind glass. It was the size of a wardrobe and had a crank, and I was very sad that nobody would turn it.
+      1 low_water: now I'm sad too
+    1 slide_rule_sid: Also it only predicts the astronomy. Wind and air pressure can shift the real water a good bit, so "right to the minute" is partly a calm day.
+      1 low_water: I checked mine against today, I should say, not 1890. High water still lands within a minute of the old page for the matching day of the moon, using a method printed inside the cover. I assumed that meant the table itself was a marvel.
+        1 pier_post_pol: That rule inside the cover is the really old method and it's much older than any machine. You know the time of high water on the day of a new moon for your port, a single number that sailors learned by heart, and then you add about three quarters of an hour or a bit more for each day after. It gets you close. Pilots carried those numbers in their heads and in little painted tables, and some towns guarded good tide knowledge like a family recipe, because whoever knew when you could cross the bar got the work.
+          1 mudflat_mo: three quarters of an hour a day, yes, my dad did that on his fingers
+55 harbor_hetty: Before all that, a harbor master and a painted post.
+  77 low_water: every hour? all night?
+    10 harbor_hetty: Every hour. He had a boy for the nights.
+      30 marsh_widow: My great uncle was that boy, or one like him, a good bit later.
+        19 low_water: Please tell me everything. What did he actually have to do?
+          3 marsh_widow: Read the staff with a lantern and chalk it on a slate.
+            4 pier_post_pol: In choppy water that's harder than it sounds. The surface jumps up and down the marks. Some places had a pipe with a float inside to calm it.
+            1 marsh_widow: He talked about that pipe! Crabs got in it, the float sat on one and read high, and he got shouted at. After that he checked for crabs every evening.
+            1 harbor_hetty: a crab error in the official record. wonderful
+  48 salt_ledger: some drove a pen later
+    36 mudflat_mo: the boy is out of work
+15 brass_wheel_bea: The clever bit is that none of it needs you to understand why.
+  6 slide_rule_sid: People had the moon link long before the theory.
+    6 salt_ledger: Yes, by centuries.
+      3 low_water: That surprises me. I assumed you needed gravity explained first. You just need to notice the big tides come round the full and new moon and write it down for long enough.
+16 pier_post_pol: Spring tides, those. Nothing to do with the season, which confuses everyone. Smaller ones at half moon are neaps.
+  10 mudflat_mo: I am forty and I thought spring tides happened in spring. I have said this out loud, to other people, with confidence, on a boat, and nobody corrected me.
+    1 quay_cat: they were being kind, or they also thought it. I'd say half of any boat believes the spring thing and the other half is tired of explaining
+      1 mudflat_mo: going to ring my brother, he was there and he nodded
+7 slide_rule_sid: Almanac makers also sometimes copied a bigger port and added a fixed number of minutes. Cheap, and fine until you are in an odd estuary where the water does its own thing, and then you are on the mud.
+6 harbor_hetty: Is yours a local printing? The printer's name might lead you to who did the sums.
+  4 low_water: yes, a stationer by the fish market
+    3 marsh_widow: library may have their other years
+      2 low_water: I will ask on Saturday. It has a fish scale in October, which stays.
+        6 salt_ledger: Never remove the fish scale.
+          3 quay_cat: the archivist may disagree, gently, with gloves
+          1 mudflat_mo: scale stays
+1 brass_wheel_bea: If they have several years, compare the same moon day nineteen years apart. The times should nearly match, which is a lovely thing to see on paper with your own eyes and needs no sums at all.
+-6 knows_it_all_ned: just use your phone
+  10 low_water: my phone wasn't around in 1890
+    3 pier_post_pol: and the phone is doing the same adding up as the brass wheels, with more wheels. somebody still had to stand at a post and measure that harbor, or one like it, before the phone could say anything about it
+  2 marsh_widow: My great uncle would have had words for you, several of them about crabs, and you'd have stood there on the quay at five in the morning in the drizzle holding the lantern for him while he said them, and then you'd have checked the pipe.
+  1 harbor_hetty: phones don't smell of fish
+-13 knows_it_all_ned: It's a solved problem though. No offence to the lantern boys, but I don't see what there is to marvel at in slow arithmetic.
+-61 knows_it_all_ned: people just didn't have anything better to do back then
+  14 salt_ledger: They had boats to not sink.
+  7 marsh_widow: He was nine, up all night for a few coins that went to his mother. I don't think he was short of other things to do. He'd have liked to sleep.
+  1 low_water: That's a bit much. I'm grateful somebody cared enough to get it right.
+  1 quay_cat: go and stand on the mud flats without a table and report back

@@ -12,7 +12,7 @@ from pathlib import Path
 from unittest import mock
 
 from langosta import web_client
-from website import build, paper, paper_articles
+from website import build, paper, paper_articles, posts
 
 
 class Demo(unittest.TestCase):
@@ -23,11 +23,29 @@ class Demo(unittest.TestCase):
             self.assertGreater(len(pages), 18)
             for page in pages:
                 text = page.read_text()
-                for address in re.findall(r'"(/demo/[^"\s]*)"', text):
+                for address in re.findall(r'"(/demo/[^"\\\s]*)\\?"', text):
                     self.assertTrue((Path(folder) / address.split("?")[0].strip("/")).exists(), f"{address} in {page}")
                 self.assertNotRegex(text, r'"/(posts|assets|settings|img|preview)/', "an address outside the demo")
                 self.assertNotIn("127.0.0.1", text)
                 self.assertNotIn(build.PICTURE_HOST, text)
+
+    def test_the_day_has_the_shape_of_a_real_one(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch("langosta.refresher.log"):
+            out = Path(folder) / "demo"
+            build.save_demo(out)
+            listed = json.loads((out / "list.json").read_text())["posts"]
+            self.assertGreaterEqual(sum(bool(post["also"]) for post in listed), 8, "stories that several subs talk about")
+            self.assertGreaterEqual(sum(bool(post["also_src"]) for post in listed), 6, "stories with more than one source")
+            for post in listed:
+                comments = json.loads((out / f"posts/{post['id']}/comments.json").read_text())["comments"]
+                self.assertGreaterEqual(len(comments), 40, post["id"])
+                self.assertGreaterEqual(max(comment["depth"] for comment in comments), 2, post["id"])
+            for name in ("img/goat", "preview/pre/ferry"):  # a GIF post, and a GIF in a comment
+                self.assertGreater((out / f"{name}.gif").stat().st_size, 10 * (out / f"still/{name}.gif").stat().st_size)
+
+    def test_an_article_of_the_day_is_read(self):
+        links = {post.link for post in (*posts.posts(), *posts.popular(), *posts.elsewhere()) if post.link}
+        self.assertEqual(links, set(posts.ARTICLES), "an article without a post, or a post without its article")
 
     def test_a_page_that_takes_cards_shows_once_it_exists(self):
         for cards, shown in (({"GitHub Sponsors": ""}, False), ({"GitHub Sponsors": "https://github.com/sponsors/x"}, True)):

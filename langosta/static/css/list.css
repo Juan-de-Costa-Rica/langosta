@@ -121,6 +121,7 @@
 .row.open .expando { display: block; }
 .expando img, .expando video { display: block; max-width: 100%; max-height: 72vh; border-radius: var(--r-pic); margin: 0 0 var(--sp-2); background: #000; cursor: zoom-in; }
 .expando video { cursor: auto; }
+.expando .gif { display: block; margin: 0 0 var(--sp-2); }  /* the link to the comments stands under it */
 .exp-go { font-size: var(--fs-ui); font-weight: 600; color: var(--accent); }
 
 /* The fold of read posts: one quiet line that ends the page */
@@ -157,8 +158,8 @@
   .row > .skip { position: absolute; right: 0; bottom: 0; margin: 0; padding: 15px 14px; }
   .row > .was-skipped { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--sp-2); }
   .row > .row-link .row-meta { padding-right: 30px; }
-  .row:has(.th:not(.none)):not(.has-hero) > .row-link .row-meta { padding-right: 0; }
-  .row:not(.big) > .th:not(.none) { align-self: start; margin: 16px 0 34px; }
+  .row:is(:not(.big):has(.th), .big:has(.th:not(.none))):not(.has-hero) > .row-link .row-meta { padding-right: 0; }
+  .row:not(.big) > .th { align-self: start; margin: 16px 0 34px; }
 }
 
 /* Small movements under the pointer */

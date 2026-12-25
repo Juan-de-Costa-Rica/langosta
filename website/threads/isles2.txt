@@ -1,0 +1,29 @@
+51 netmender: Three islands, one boat, one count. About time.
+  22 drift_net: Whose boat, mine or theirs?
+    22 saltglove: Crew from all three, so nobody can say the other side fudged the numbers. That's the part that would have mattered at our quay.
+      2 drift_net: Until they argue about where to drag the net.
+        1 saltglove: Then fix the stations once, same spots every spring. Otherwise the count means nothing, you're just measuring where the skipper felt like going.
+          1 cork_float: This. Fixed stations or it's just a fishing trip with paperwork.
+17 oilskin_ode: My grandfather used to say every island stops fishing eventually, the question is who goes last. Sounds like they finally wrote down the answer: nobody does.
+  8 longline_lil: Stopping together is the hard part. Here we had a closure where one harbor shut early out of goodness and watched the next one fill their holds for three more weeks. Nobody shut early again for a decade. If the line in this treaty is binding on all three at once, that fear goes away, and honestly that's most of the fight. The rest is just arguing over where the line sits.
+    2 cork_float: who sets it?
+      1 longline_lil: Article doesn't say. Presumably they agreed a number when they signed, or agreed how to work it out. A single page doesn't leave much room for a formula, so I'd bet it's a plain figure with a short note on how the boat measures it. If it's left open, that's next spring's first fight, and the harbor masters had better pack a lunch.
+        1 heavy_sinker: If the figure's not on the page it isn't a treaty, it's a promise to argue later.
+    1 gutting_table: Still, spring counts miss things. Fish move, weather's bad, a late year looks like an empty one. I'd want a rule for a count that's plainly wrong, or they'll shut a good season over one rough week on the water.
+      19 bait_bucket: Count again in a fortnight. Simple.
+        13 gutting_table: And who pays the crew for the second trip? Ask that at the meeting and watch the faces.
+7 anchor_chain: The no court thing suits fishing folk. You can't sue your way to more fish, and by the time a court rules the season's gone anyway.
+  1 reel_slack: Three harbor masters on a small island until they agree.
+    1 bait_bucket: Bring a bunk. My harbor master can't agree with himself about where the ice should go.
+3 thimble_t: Who fills in if one of the harbor masters is ill?
+  1 cuddy_c: Presumably the deputy, or the meeting waits, which is a problem if it's the season.
+1 tallow: still better
+1 whelk_pot: Curious if visiting boats count.
+  1 eel_eye: Or boats from further off.
+    1 gaff_hook: That's the hole, honestly.
+1 handline_h: Three islands can stop all they like. If some bigger boat from elsewhere turns up over the same stock, the count just drops and they all sit at home watching.
+  1 mackerel_mo: one page, remember
+1 old_cod_end: Good on them anyway. I've sat through two days of meetings about a single mesh size and we didn't end with anything you could write on one page. If these lot managed the whole argument on a sheet, somebody in that room was very patient or very hungry.
+  1 winter_quay: Hungry, I reckon. Lock a skipper in with no kettle and see how fast he finds common ground.
+2 net_mender_nan: I'd like to know what happens to the men who only fish that one kind, in a stop year. If all three tie up together it's fair, but fair doesn't pay the diesel loan.
+  1 scale_and_tail: Other fish, or mending gear, same as ever.

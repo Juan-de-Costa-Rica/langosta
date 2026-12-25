@@ -1,0 +1,88 @@
+357 line_item_lee: A set of eight screws costs one, and they send twelve. I love them.
+554 depot_drone: The price of the screen is the real news. 84 is the first screen price I've seen that doesn't make the choice for you. Usually it's near enough a new phone that you just give up, which I always assumed was the idea.
+  84 margin_mouse: I'd add that printing all 23 prices matters more than any one of them. Once it's public, a shop can't quietly double it, and you can do the sum before you buy the phone: a battery in year three, maybe a socket in year four, a screen for the day you meet a staircase. Add it up and compare with replacing. That sum has never been possible before without ringing round and being told "it depends".
+    9 line_item_lee: Battery, socket, screen: 124. I'm sold.
+  364 spare_key_sid: And the battery at 29 is cheaper than the cheap kiosk near me charges to fit a glued one.
+    107 depot_drone: Plus you don't pay the fitting at all.
+    18 soldering_sue: The kiosk isn't ripping you off though. It's twenty minutes of heat and prying and a risk of breaking your screen that they carry.
+      99 spare_key_sid: Sure. I'm not blaming the kiosk, I'm blaming whoever decided a battery should be glued under the screen. The kiosk is just the person who has to live with that decision.
+        -15 grumpy_quill: Nobody "decided" to hurt you. Glue makes phones thinner, stiffer and sealed, and most buyers want exactly that and say so with their money. The people in this thread are a tiny group who enjoy taking things apart and assume everyone does. My mother does not want to own a screwdriver. She wants to hand the phone to someone and get it back. Price lists are a nice gesture to hobbyists.
+          61 soldering_sue: Your mother is exactly who this helps, though. She hands it to someone, and that someone now takes six minutes instead of forty, with no chance of cracking the screen, and buys the part from a list she can read. She never touches a screw. Cheaper labour, lower risk, shorter wait. The hobby bit is a side effect. I fix phones for people like her all week and the thing they care about is how long they're without it and what it costs, and both go down. About the sealing I half agree: I'd want to see a few of these after a rainy year before promising her anything.
+            23 grumpy_quill: If it's a repair shop doing it anyway, the glue matters less than you'd think. A practised hand with a proper heat plate does it fine. You're describing a saving of a few minutes and dressing it up as liberation. I'll grant the screen risk. I won't grant that this changes anything for most people, who trade in after two years regardless of what the back is held on with.
+          1 line_item_lee: My mother owns three screwdrivers and uses them all as a chisel. But she does read price lists, very closely, and she'd read this one out to the man at the kiosk until he agreed with it.
+            3 grumpy_quill: Your mother sounds like she'd be fine whatever the phone was made of, to be honest.
+      7 ohms_and_ends: Kiosk worker here, sort of, it's my cousin's stall. Glued backs are the worst part of the day. We'd happily lose that step.
+        2 tin_of_screws: kiosk guys deserve a medal
+      5 margin_mouse: The risk is the price, really.
+    3 battery_bea: 29 is also less than the postage and wait for sending one off.
+    -1 grumpy_quill: People said the same about replaceable batteries last time, then everyone bought sealed ones anyway and never looked back.
+    1 battery_bea: wait, you can just buy one? no account, no proof you're a shop?
+  6 tin_of_screws: 84! put it on a shirt
+  3 ohms_and_ends: Worth checking whether 84 includes the glass and the panel as one piece. If so it's a fair price. If it's glass only, less so.
+  -9 grumpy_quill: 84 is still a lot.
+90 quiet_multimeter: "People come in, look, and go home to do it themselves." Poor shop owner, but what a nice problem.
+217 shelf_stock: Three shops already had the parts on the shelf, one hasn't sold any. I'd love to know whether that means nothing's broken yet or nobody knows.
+  48 pry_bar_pru: Phone's too new for much to have broken. Batteries take a couple of years to go. Screens are the only early sales and those people might order direct.
+    33 shelf_stock: Good point. Ask that shop again in two years and the battery drawer will be empty. I'd guess sockets too, if anybody's pockets are like mine.
+      16 ohms_and_ends: Sockets are the quiet money. Half the "dead socket" jobs are fluff and we clean them for nothing and they buy a case on the way out.
+        -1 grumpy_quill: And the other half you charge triple for, I'm sure. Every stall I've been to finds a second fault once the thing is open.
+          3 ohms_and_ends: Come by sometime, I'll clean yours for free and you can watch the whole thing and count the faults out loud.
+  8 line_item_lee: a shelf of unsold parts is the most hopeful thing I've read today
+  2 tin_of_screws: I'd buy a screw set just to have it
+42 decade_dee: Ten years of parts and software. Set a reminder.
+  13 pry_bar_pru: Done. See you all then, if this site still exists.
+  2 decade_dee: The part about publishing the drawings if they stop early is the bit I'd hold them to. I hope it's in writing somewhere firmer than a news post, because a company that's going under has other things on its mind than uploading files nicely.
+31 gasket_gwen: What's actually in the 23? If there's no gasket or seal in there I'd be annoyed. You can't reuse a seal forever, and a repairable phone that leaks after the first battery swap is going to get blamed on the person who swapped it. I didn't see the full list, the article only names a few.
+  3 line_item_lee: I only know what's quoted: battery, socket, screen, screws. Would hope so though. A seal costs pennies and it's the first thing I'd stock.
+33 volt_nan: One screw is 1 divided by twelve. Finally a unit I can budget for.
+39 bench_dust: Does the software promise matter here if the screen is 84? Yes. Both, or neither is worth much.
+18 flux_fern: Charging socket at 11. I've thrown away a whole phone for less than that going wrong.
+26 cautious_otto: Good list. My worry is delivery. A part that costs 11 and takes six weeks and 15 to post is not an 11 part.
+  1 shelf_stock: That's what the three shops are for. Walk in, walk out with it.
+    5 cautious_otto: If you live near one of the three.
+      1 shelf_stock: Fair. I'd hope there are more soon.
+19 tin_of_screws: Twelve screws for the price of one. They know us. They've seen our floors.
+  1 battery_bea: my floor has eaten worse
+12 margin_mouse: I wonder what they earn on the parts. Not asking to be cynical; if parts make them money, they have a reason to keep the list going for ten years, and if they lose on them, they don't.
+5 volt_nan: the price of honesty, apparently: 1
+5 decade_dee: Printing prices is brave.
+7 flux_fern: could a small shop make money on this?
+  4 bench_dust: Less per job, more jobs, maybe.
+4 quiet_multimeter: The bit that got me was the shop owner sounding pleased and a bit baffled. I run a small hardware counter and we had the same with a kettle whose element you could buy. People would come in, hold the part, ask if it was really that easy, and then go off looking about ten feet tall. We sold very few elements. We sold an awful lot of other things to the same people afterwards, because they'd decided we were the shop that lets you have a go. I don't know if that pays for a screen drawer. It paid for something.
+  26 shelf_stock: That's a lovely way to put it, the shop that lets you have a go. I think that's what the good ones end up being. The place near my old flat would lend you the little driver if you bought the part there, and stand behind you saying "not that way" while you did it. I never paid them a fitting fee once and I bought every single thing from them for years.
+  22 pry_bar_pru: Until the element gets discontinued and you're the shop with a drawer of nothing. That happened to us with a mixer. Ten years printed on a website is better than a shrug, but I'd want to see them in year eight with the drawer still full.
+    18 quiet_multimeter: No argument there. We had exactly that, a drawer of knobs for a cooker nobody makes. But with this one they've said up front what happens if they stop, drawings out, so at worst somebody else can have a go at the knob. It's more than the cooker people offered us. They offered us a recorded message.
+  5 margin_mouse: The trick is you don't need to make money on the part. You make it on the person coming back. Some shops get that and some would rather sell the whole kettle once and never see you again, and you can tell which within about a minute of walking in.
+  3 ohms_and_ends: Our stall has a jar for people who just want to borrow a tool. It's mostly buttons.
+    7 volt_nan: what are the buttons for
+      1 quiet_multimeter: The buttons are the tip.
+    -2 grumpy_quill: Very sweet, all of this. Shops close because rent, not because of glue.
+      10 ohms_and_ends: Both can be true. Rent's the big one, glue is the one that makes the afternoon miserable.
+5 flux_fern: Comparing with what I paid last month for one glued battery, fitted, the parts list price is less than half, and I didn't get my screen back quite flat. There's a little lip on the left side that catches my thumb every time and reminds me. I know the person did their best. They warned me it might happen and made me sign a slip. Signing a slip for a battery is a mad thing when you think about it, and I just did it without thinking because that's how it has been.
+  4 cautious_otto: The slip is so real.
+2 gasket_gwen: Can someone who has one say if the screen comes with its cable?
+2 bench_dust: nice
+2 decade_dee: I hope other makers are reading the sales figures, whatever they are.
+2 cautious_otto: A price list is easy to publish on launch week. I'll be interested the first time one goes up.
+2 battery_bea: still love it
+1 volt_nan: Eleven for a socket. Take two, keep one in a drawer and forget which drawer.
+  3 flux_fern: That's what my drawer of spares is for: parts of things I no longer own, lovingly kept.
+3 pry_bar_pru: One thing I'd like beside each price is how long the job takes and what else you'll disturb. A screen at 84 that needs the gasket, the screws and a steady half hour is a different animal from a six minute battery. The launch test only timed the battery. I'd happily read a dull table of times for all 23, and I suspect I'd be one of a very small number of people, the rest having lives to get on with, and a company with a price list this plain might actually print it if enough of the small number asked nicely.
+  2 gasket_gwen: yes please, a dull table
+-1 grumpy_quill: You'll all buy it, post one picture of it opened, and go back to whatever's shiny by spring. It's happened with every "ethical" gadget. The screws are the marketing. The price list is the marketing. It's very good marketing because it's aimed precisely at people who like to think they're immune to marketing, and judging by the number of you doing sums for a phone you don't own, it's going extremely well for them. I'd be delighted to be wrong. I'm not often delighted.
+  1 line_item_lee: Marketing that sells you an 11 socket is marketing I can live with.
+    -3 grumpy_quill: For now. Wait.
+      3 spare_key_sid: If they raise it to 20 I'll come back and tell you that you were right, in public, with a picture of my sad face, and it will still be cheaper than the slip and the lip from the person above, so you'll have to live with that.
+  1 soldering_sue: I'll keep them in stock either way. Somebody's got to have the thing when it's needed.
+    -2 grumpy_quill: we'll see
+-1 grumpy_quill: Nobody repairs anything. Prove me wrong.
+  1 ohms_and_ends: Fourteen phones across the counter yesterday, all of them being repaired by someone.
+1 tin_of_screws: The twelve screws are still my favourite thing, I don't care what anyone says about marketing.
+  3 volt_nan: I'd like to think someone in that company sat down and asked how many screws a normal person loses, and someone else said four, and they argued about it for a whole meeting before settling on four spare. I'd like to have been in that meeting. I'd have said six. I've lost six screws from a job that only had five and I still can't explain it to anyone, least of all to myself.
+    1 bench_dust: Meeting of the year.
+-3 grumpy_quill: A company that gives away screws is a company that expects you to lose them, which is the maker telling you they don't think you can do this either.
+-2 grumpy_quill: And while I'm here, the ten year software line is doing all the heavy lifting in this story and nobody can check it until it's too late to matter. A drawer full of sockets is useless if the phone stops getting fixes in year three and your bank won't talk to it. Show me the fifth year update arriving on time and I'll start being nice. Until then it's a lovely price list for a brick with removable parts, and I say that as someone who does, occasionally, want to be nice.
+  7 software_sorrel: Annoyingly, the grump has a point on that one.
+    12 battery_bea: Even so, a brick with a changeable battery beats a brick that's swollen itself open. I'll take the list.
+  2 flux_fern: Updates are the thing to watch, agreed. It's in the article that they're promised for ten years, but a promise is all anyone can offer on day one, so I'll watch.
+    -1 grumpy_quill: Watch all you like. Year three.

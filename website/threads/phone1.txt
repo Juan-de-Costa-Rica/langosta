@@ -1,0 +1,178 @@
+921 solder_blob: Eight screws, all equal. Thank you.
+  635 cracked_corner: The equal screws matter more than people think.
+    376 phone_poster: yes, no screw map needed
+      97 bench_gremlin: bless
+        18 loose_ribbon: what screw map
+      61 bench_gremlin: Three lengths in one phone is normal.
+        26 loose_ribbon: And the long one goes through the board if you put it in the wrong hole.
+          9 solder_blob: how do you know
+      3 flux_capybara: and they're all tiny and roll away
+        4 pocket_moth: The box should really include one spare screw.
+    2 torx_and_tears: I'd go further. The number of screws matters less than whether they are a common head and whether they survive being done up and undone fifty times. If it's a soft metal and a weird star shape, the screwdriver in the box becomes the only one in the world that fits, and when you lose it you're stuck. The article doesn't say what head it is, which is the one thing I wanted to know. Also whether the screws go into metal inserts or straight into plastic. Plastic threads strip on about the third go.
+  154 volt_and_vine: Under six minutes for people who had never opened a phone is the real headline. I have repaired a fair number and some take me longer just to soften the glue.
+    98 heatgun_hal: And with glue there's the moment you wonder if the screen is about to crack. It never goes away.
+      39 cracked_corner: I cracked a back glass last month doing it "carefully", with the heat, the picks, the little suction cup, everything the video said.
+        21 volt_and_vine: The video never shows the four takes before that one.
+    4 pocket_moth: how does a thing like that stay water resistant with no glue anywhere in it? that was the one point of the glue
+      3 flux_capybara: Gasket, presumably. A rubber seal and even pressure from the screws.
+      2 bench_gremlin: Article doesn't mention water at all. I noticed that.
+        2 heatgun_hal: Then assume it's a bit.
+  67 sleepy_multimeter: Four of the five wanted to carry on and take out the camera. That's the most relatable detail. You open one thing and suddenly you want to see all the things.
+    4 ohm_my: this is how I lost a toaster
+      10 sleepy_multimeter: Did the toaster have a camera
+        3 ohm_my: it did not, it has no anything at all now, only a lever and a bag
+  7 quartz_nap: screwdriver in the box, nice touch
+    2 pocket_moth: I will lose it immediately.
+    7 flux_capybara: A coin would even be better than a screwdriver, everyone has one.
+      10 torx_and_tears: A coin slot would chew up in a week.
+        3 flux_capybara: Not if the metal is decent. My old camera's tripod screw is a coin slot and it's survived twenty years.
+          6 torx_and_tears: One screw, done up gently. Eight small ones done by strangers is different.
+  6 kettle_logic: Ten years of parts is a long promise. Has this maker been around for ten years?
+    15 wary_resistor: Neither article says. I would treat it as a promise and not a fact until year seven or so. Plenty of companies have promised support and then stopped existing, which is a very effective way of not having to honour anything.
+      7 kettle_logic: The other article says they'll publish the drawings if they stop early. Better than nothing.
+    6 solder_blob: Even half that would be more than I get now. My current one had no official battery after three years, only mystery ones from sellers with names that look like a cat walked on the keyboard.
+      3 volt_and_vine: And the mystery ones swell. I have pulled some out of phones that looked like little pillows, with the screen lifted right off the frame and the owner asking if that was normal. Please do not buy pillow batteries.
+  1 gravel_gnome: finally
+  1 quartz_nap: how much though
+  1 ohm_my: want
+  1 dusty_fuse: is it any good as a phone
+    1 gravel_gnome: nobody said
+326 thick_is_fine: A coin thicker? Make it two coins and give me a bigger battery.
+  40 wary_resistor: thinner every single year, never fails
+    42 phone_poster: It is only about a coin's height over its rivals. In a case you would not notice, and most people put it in a case anyway, which makes the whole thinness race a bit silly.
+  163 heatgun_hal: The thinness race was never for the buyer. It looks good held sideways in a shop photo. Nobody has ever said "my phone is too easy to hold".
+    48 kettle_logic: My hands say thank you to the extra coin. The thin ones feel like holding a wet biscuit and I drop them, then pay to fix them.
+      51 cracked_corner: Which is a nice business, if you make the thin ones and also sell the fixing. I don't think anyone sits in a room planning it. I think it's just that the drop is your problem and the thinness is their advertisement, so guess which wins.
+        17 wary_resistor: Incentives, not villains. Though the effect on my wallet is the same.
+          10 dusty_fuse: my wallet would still like a villain to shout at
+  30 loose_ribbon: Thickness I can live with. Weight is what I'd ask about.
+    8 gravel_gnome: Weight's not in either write up, sadly.
+      32 loose_ribbon: Then somebody weigh it.
+      7 sleepy_multimeter: Eight screws can't weigh much. The frame they screw into might.
+  4 dusty_fuse: two coins, final
+    1 quartz_nap: which coin though
+      1 ohm_my: measurement in coins, science is healing
+        2 pocket_moth: we have a standards body now
+          2 quartz_nap: it's the old bridge of units
+534 battery_day: Six minutes. Sold.
+  129 flux_capybara: Took me forty last time.
+    36 bench_gremlin: Forty is good with glue, honestly.
+      10 flux_capybara: I also bent the frame a bit so maybe not that good.
+        1 solder_blob: it happens to everyone once
+    7 torx_and_tears: six minutes for them, ten seconds for me in 2008
+      2 kettle_logic: Ha, the old pop-off backs. I miss those a lot.
+        3 gravel_gnome: you could swap one on the bus
+  5 heatgun_hal: Timed with or without finding the screwdriver?
+    4 dusty_fuse: The finding is the long part.
+    3 ohm_my: six minutes and one lost screw
+      1 battery_day: They send twelve, apparently.
+        1 wary_resistor: For a set of eight, yes.
+          1 quartz_nap: someone at that company has met a floor. respect
+  1 pocket_moth: sold to me too
+163 ten_percent: I just want a battery I can change.
+  23 battery_day: That's ninety percent of why phones get binned.
+    57 volt_and_vine: Screens are up there.
+      16 battery_day: Fair, batteries and screens, then.
+  2 sleepy_multimeter: And sockets full of pocket fluff that everyone thinks are broken. Clean yours with a wooden toothpick before you buy anything.
+144 cable_nest: Is the socket soldered or a module?
+  123 volt_and_vine: Test says the socket comes out by hand, so it's a module. Big deal.
+    38 loose_ribbon: Oh that is the one I care about.
+      21 cable_nest: Same, I kill a socket every couple of years.
+        1 ohm_my: what are you doing to them
+96 heatgun_hal: Small repair shop here. My honest worry is that it kills the easy half of my work. My honest hope is that people buy the parts from me anyway.
+  35 wary_resistor: From what I've seen, a lot of people will watch the video, look at the screws, and still walk in because they don't want to be the one who breaks it. The screws make your job faster, so you can charge less and do more of them.
+    10 heatgun_hal: Faster I'll take. Glue jobs are where I lose money.
+      3 wary_resistor: good news then
+  1 gravel_gnome: i'd pay someone. i can't be trusted
+    1 heatgun_hal: and we thank you for your service
+  1 cracked_corner: the customers who try first are the best customers
+69 software_first: Everyone's talking screws. The thing that makes me keep or bin a phone is whether it still gets updates. A battery swap on a phone your bank app refuses to run on isn't much use. Did the test say anything?
+  31 volt_and_vine: Not the test. The parts article says the maker promises updates for as long as parts, so ten years.
+    8 software_first: Right. That's the sentence I'd want in writing somewhere I can point at.
+  8 wary_resistor: Ten years of software is a much harder promise than ten years of sockets. A socket sits in a drawer. Software needs people, paid every month, for a device that stopped selling years before. It also depends on whoever makes the main chip continuing to cooperate, and in my experience they lose interest long before ten years. I want them to manage it. I would not build my plans on it, and I'd like to know what "updates" means: security fixes only, or new versions too.
+    1 kettle_logic: security only would be fine by me
+60 pocket_fluff_co: Five testers is a very small sample to lean on, though. Just saying.
+  35 ohm_my: For "can a beginner do it" it's enough. If all five manage, it's not hard.
+    32 pocket_fluff_co: ok fair
+    8 quartz_nap: I'd be the sixth and ruin it.
+  2 wary_resistor: Were they engineers' friends?
+    4 dusty_fuse: says never opened one, nothing about their friends
+  1 pocket_moth: my mum could be a sixth tester
+    2 loose_ribbon: give it to a toddler
+      8 pocket_fluff_co: The toddler would have it open in two minutes and eat a screw.
+6 gravel_gnome: does the screwdriver have a magnet tip. asking now because this one thing decides everything for me and my carpet
+24 dusty_fuse: the printed prices are my favourite part
+74 landfill_lou: Still counts for nothing if it's slow and takes bad photos.
+  37 volt_and_vine: Sure, but most mid phones have been good enough for ages. What kills them is the battery, the socket and the screen, in roughly that order in my experience.
+    2 landfill_lou: camera matters a lot more to me than screws do, sorry
+      3 sleepy_multimeter: Camera is one of the parts you can swap, at least.
+        17 kettle_logic: If they sell a better camera module later that fits the old body, that would be something. I doubt they will, but the layout would allow it, and it's the one upgrade I'd actually pay for.
+          7 bench_gremlin: Upgradable modules has been tried and it mostly fails for dull reasons. The new camera wants a newer chip to do the processing, the connector was chosen before anyone knew what would be needed, and the company now has to test every new part on every old body with every software version. That's a lot of work to sell a few thousand modules. Replacement like for like is realistic. Upgrade is a nice dream and I'd rather they spent the money on updates, which everybody benefits from and nobody has to open anything for. I'd love to be wrong about it.
+        4 landfill_lou: fine, you got me interested
+  2 cable_nest: slow is relative
+  1 quartz_nap: all phones take bad photos of the moon
+    4 ohm_my: that is entirely on the moon, not on any phone, to be fair to the phones, which are trying
+41 screw_loose_sue: I would pay extra to never use a hair dryer on my phone again. I've done it twice and both times I was sure I was about to start a fire on the kitchen table.
+  28 heatgun_hal: A warm heat mat is kinder than a dryer, but no heat at all is kinder than both.
+  13 cracked_corner: Glue has its reasons. Sealing, stiffness, thinness.
+    3 screw_loose_sue: reasons for whom, though? not me
+      3 cracked_corner: All three help the phone survive the first two years. After that they're all yours.
+  2 battery_day: my dryer and I have been through things
+    1 ohm_my: did both of you make it out
+      2 battery_day: The dryer is fine. The phone lives in a drawer with its back held on by a hair tie, and it still rings, which I find unsettling at night.
+3 pocket_moth: I want one for my parents.
+  3 quartz_nap: your parents will lose the screwdriver
+4 kettle_logic: ok
+4 solder_blob: coin thicker, don't care
+2 dusty_fuse: does it take a headphone plug? Scared to ask.
+  2 gravel_gnome: oh you know the answer to that one already, do you not
+    1 ohm_my: hope
+1 loose_ribbon: Eight equal screws is such a relief. I still have a little dish of mystery screws from my last repair, all from a phone that works fine without them.
+  1 cable_nest: those are bonus screws, the maker gave you extra for free and you should be grateful for them honestly
+3 flux_capybara: My last three phones died of the same thing, a battery that went soft, and each time the shop wanted nearly half the price of a new one. So I bought new ones. That's the whole cycle.
+1 torx_and_tears: what head are the screws
+2 wary_resistor: Good direction. I'd like the big makers to copy it, which I realise is the optimistic part of my day.
+  1 quartz_nap: they will copy the advert
+1 pocket_fluff_co: I'm keeping my current one until it dies, then this.
+1 gravel_gnome: magnet tip anyone
+  1 bench_gremlin: not mentioned
+  1 sleepy_multimeter: you can magnetise it with a fridge magnet
+1 landfill_lou: Where do you actually buy it? It doesn't say anywhere that I could find, unless I skimmed past.
+  1 battery_day: the maker's site I'd guess, that's where the prices are
+2 kettle_logic: screws beat glue, news at six, more on this as it comes in, back to the studio
+1 ten_percent: yes
+1 ohm_my: I like this a lot
+1 heatgun_hal: Would be nice if the screen part came with a new gasket.
+  1 cracked_corner: It should, and if not, budget for one. A reused seal is where the water gets in, later, when you have forgotten all about it.
+    1 dusty_fuse: noted
+1 volt_and_vine: Rare good gadget news.
+1 pocket_moth: my own battery is swelling as I read this
+  1 quartz_nap: nervous, swelling, listening to every single word of this, I expect, the poor old thing on the desk
+    1 solder_blob: don't joke about swelling
+      1 quartz_nap: sorry
+        1 solder_blob: pillows. never again
+          1 ohm_my: what happened to you
+1 wary_resistor: Ask me in ten years whether they kept the promise.
+1 software_first: Updates. That's all I'll say. Again. Sorry. Updates, though, because without them the rest of this is a very nice paperweight with spare parts, and I have a drawer of paperweights that all still switch on and none of them will open a map anymore, which is a sad way for good hardware to end up, and I'd like this one to be the exception if they actually mean it.
+  1 cable_nest: Said like someone with a drawer. Same here, mine has four, and one of them is just a very small clock now.
+    1 loose_ribbon: the clock is doing its best
+      1 flux_capybara: aw
+1 gravel_gnome: ordering one
+  1 sleepy_multimeter: report back please
+    1 landfill_lou: see you in six minutes
+      1 bench_gremlin: six to open, then the evening
+  1 pocket_fluff_co: check the floor
+    1 torx_and_tears: they sent twelve for a reason
+1 ten_percent: good phone, I bet
+1 screw_loose_sue: If it's half as good as it sounds I'll take it.
+  1 kettle_logic: me too
+1 cable_nest: hoping the camera holds up
+1 dusty_fuse: coins
+1 ohm_my: Is there a small one?
+  1 heatgun_hal: Not that anyone has said.
+1 battery_day: ten years though, I'd love that
+  1 volt_and_vine: Even seven would be a good run.
+    1 solder_blob: agreed
+1 flux_capybara: Saving this for when mine gives up, which going by the battery will be some time around Tuesday afternoon.
+1 pocket_moth: Sent it to my dad, who has been complaining about glue since before phones had any in them.
+1 cracked_corner: I'll be the sceptic and the first in the queue. Both. I've been promised repairable things before and then found one part that was glued, or one screw hidden under a sticker that voids something. Nobody in the test found that, so maybe this is the one, and if it is I will happily eat my words and then fix the phone I ate them on, with the supplied tool, in under six minutes, while telling everyone in my house about it until they leave the room, which they will, because they've heard me on glue before and they know the signs.

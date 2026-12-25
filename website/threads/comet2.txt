@@ -1,0 +1,61 @@
+283 lightcurve_lee: The dashed line is last summer's forecast. It aged about as well as you'd expect. Look at December 9.
+  59 orbit_nerd: Six times in under a day is an outburst, not the normal slow climb. Anything on either side of it?
+    15 comet_poster: Two estimates the evening before, both still on the old trend. So it happened in less than a day.
+      2 orbit_nerd: wow
+  6 faint_fuzzy_fan: The October drop is the one that had me write it off. Glad to be wrong.
+  2 magnitude_maud: How are you treating observers who are consistently bright or faint? With 60 people and 19 countries I'd expect each to have a personal offset of a few tenths, and if the mix of who observes changes, the curve can show steps that are really just a change of who had clear skies. Did you fit offsets?
+    1 lightcurve_lee: Not yet. This is the raw plot. Offsets are next weekend's job.
+  4 dew_shield_dan: Lovely graph. Where do we send new ones?
+    1 comet_poster: Same place as before. Include bad nights. An evening you didn't see it is an observation too, just say why: cloud, moon, lights, or simply not there to your eye with a good sky.
+      1 magnitude_maud: and the limiting magnitude if you can, so a non detection says how faint it must have been
+        1 faint_fuzzy_fan: will do
+  9 pier_end_pete: Nineteen people saw the October drop in the same two nights? That's a nice bit of agreement for something measured by squinting.
+    -1 data_grouch: Nineteen people squinting is nineteen squints. Averaging a lot of guesses together, however far apart the guessers stood, doesn't turn them into measurements, and I wish people would stop drawing them as if it did. Somebody will read six times off that line and believe it.
+      9 magnitude_maud: It does narrow the scatter if the errors are independent, which across countries and instruments they largely are. Systematic bias is a separate problem and you correct for it. A drop that big is far outside the noise anyway.
+        -7 data_grouch: "largely"
+      3 orbit_nerd: eye estimates have tracked comets for centuries, they're fine for this
+        -5 data_grouch: And for centuries they were off by a magnitude and nobody could check. Fine for a picture, not for a claim.
+      1 pier_end_pete: The claim is that it got fainter and then much brighter. I think even my squint survives that one.
+        -6 data_grouch: My point is the y axis has decimal places it hasn't earned. Put error bars on it or call it a sketch. Right now it looks like a sensor made it, and people will quote it as if one did, six times this and ten times that.
+          3 lightcurve_lee: Error bars are coming with the offsets. You're right that they should be there.
+            1 data_grouch: thank you. that's all
+          -3 dew_shield_dan: could have opened with that
+            2 data_grouch: I did, in spirit. Spirit is hard to plot, admittedly. For what it's worth I've sent in eleven of the points myself, so it's my own squint I'm complaining about.
+            -8 pier_end_pete: Eleven! You're on the graph you're insulting. Which ones are you, the low ones? I'd put money on the low ones. A man that gloomy sees everything half a magnitude fainter and then writes a comment about how nobody can trust observers.
+46 faint_fuzzy_fan: Mine is the little dot on December 10.
+85 orbit_nerd: If this is a chunk of crust coming off and exposing fresh ice, the curve should now decline smoothly over two or three weeks as that surface cooks and clogs up. If it's the nucleus breaking apart you might see a second jump, then a much steeper fall. So the next ten nights of this plot are the interesting ones. Keep them coming, especially from places east and west of each other, so the gaps between nights get filled and we don't miss a flare that happens while one half of the world is in daylight.
+  18 dew_shield_dan: Can you tell a split from the ground with small gear? I have an eight inch and a lot of optimism.
+    5 orbit_nerd: Sometimes. Look for a lengthened or double centre at high power.
+  3 magnitude_maud: Also note whether the central condensation changes. A number for how concentrated the head looks, zero to nine, is cheap to record and it often moves before the total brightness does. People skip it because it feels vague, but the same person on the same gear is quite consistent with it from night to night.
+    1 lightcurve_lee: I have that column, about a third of reports fill it in.
+  2 pier_end_pete: Watching from the end of the pier tonight. Darkest spot I've got, and the west is all sea, so I'll follow it down nearly to the water if the haze lets me. Will note where it vanishes. The fishermen think I'm strange already so there's nothing to lose there. They've started asking how it's doing, as if it's a relative of mine in hospital.
+    1 faint_fuzzy_fan: tell them it's stable
+  1 comet_poster: thank you all
+9 dew_shield_dan: nice plot
+  1 lightcurve_lee: thanks
+8 pier_end_pete: log axis or linear?
+  8 lightcurve_lee: magnitudes, so log already
+    1 pier_end_pete: ah
+    -1 data_grouch: And flipped, brighter is up, for anyone reading it upside down. Took me a minute and I do this.
+      1 magnitude_maud: it's the usual convention
+        -3 data_grouch: Usual for people who already know it. This got shared outside that crowd.
+          1 lightcurve_lee: I'll add an arrow that says brighter.
+            -1 data_grouch: good
+  1 comet_poster: magnitudes, yes. lower number is brighter
+    1 pier_end_pete: astronomers, honestly
+1 faint_fuzzy_fan: A thing I love about this: none of it needed money. Sixty people with old binoculars and notebooks, in nineteen countries, and together they caught the night something changed on a lump of ice further off than anything most of us will ever think about.
+  1 dew_shield_dan: my binoculars are older than me
+  1 magnitude_maud: And the notebooks matter more than the binoculars. An estimate with the time, the comparison stars and the sky written down can be rechecked in fifty years. A memory that it was "really bright" can't. If you're new, write down more than you think you need.
+4 orbit_nerd: Fit a slope before and after the ninth. I bet they differ.
+5 magnitude_maud: If anyone wants to start, pick two stars near it, one a bit brighter and one a bit fainter, defocus until all three are blobs, and judge where the comet sits between them.
+  2 faint_fuzzy_fan: Tried it, took ten minutes and I changed my mind twice, but I wrote down the first answer like someone here told me to last week.
+    1 data_grouch: first answer is usually best, annoyingly
+      1 comet_poster: agreed, don't argue with yourself at the eyepiece
+1 dew_shield_dan: cloud tonight, sending a blank
+  1 lightcurve_lee: blanks welcome, say it was cloud
+1 pier_end_pete: Seen from the pier, faint green, tail pointing up and a touch left. Haze took it just before eight.
+  1 orbit_nerd: head still compact?
+    5 pier_end_pete: compact as far as my eyes can say, which is not much at that height with the sea haze in front of it and a fish box for a seat.
+      6 orbit_nerd: Compact is good news. Seriously, that fish box observation is worth logging with those words.
+        3 lightcurve_lee: logged, fish box and all
+          1 data_grouch: finally, a calibrated instrument

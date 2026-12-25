@@ -17,6 +17,9 @@ export function listPage() {
   draw();
   // Back from a post, the browser shows this page as it was left, from its memory or its disk.
   const isReturn = performance.getEntriesByType("navigation")[0]?.type === "back_forward";
+  // Safari forgets the place of a page that it has to load again.
+  addEventListener("pagehide", () => history.replaceState({ ...history.state, top: scrollY }, ""));
+  if (isReturn && history.state?.top) scrollTo({ top: history.state.top, behavior: "instant" });
   addEventListener("pageshow", (event) => { if (event.persisted || isReturn) update(); });
   // Settings changed in another tab, or a post was opened there.
   document.addEventListener("mediaclosed", () => {

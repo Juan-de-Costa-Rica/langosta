@@ -1,0 +1,157 @@
+2148 gatepost: He looks so pleased with himself. Look at that face.
+  602 hay_hazel: Zero remorse. None.
+    569 fence_season: none
+      118 bleatrice: legend
+    28 mud_boots_mo: He planned this for weeks, you can tell.
+  54 oat_thief: He definitely watched you use the latch and took notes, didn't he
+    27 clover_cleo: Goats watch hands. Ours learned our bolt in two days.
+  16 latch_larry: That's how it starts. First the gate, then the back door, then your kettle.
+    3 goatherd_gwen: Former goat keeper here. They're relentless. They don't forget a latch, they just wait for you to get lazy with it. A simple hook is a toy to them. You need something that takes two separate motions, ideally one that needs a thumb, and even then keep an eye out. Mine once learned a carabiner by licking it until it opened, which I still can't explain to anyone who wasn't there. The lesson is that you aren't keeping a goat in. You're negotiating with one who has nothing else to do all day.
+      8 curd_kid: licking it open is deeply unfair
+      1 nibbles_n: well that's terrifying
+684 curd_kid: two motions and a thumb, noted
+  240 fence_fred: Or bribe the goat.
+    15 nibbles_n: With what, though?
+  60 hay_hazel: Carrot tops. Works on every creature.
+  17 barnaby_b: I'd bet the neighbor's next move is a lock, the goat's next move is finding the key.
+    29 oat_thief: He'll just eat the key, honestly.
+    6 mud_boots_mo: He'll eat the key and then stand there looking at you as if you were the one who lost it. I've been blamed by a goat for less. Once for a missing glove that was, at that moment, hanging out of his own mouth.
+  23 cud_chewer: Those rectangle pupils staring straight into your soul. He knows what you did, he knows what you'll do next, and he's already worked out that you're going to forget to latch it on your way back in.
+    12 goat_noir: Those eyes are not judging you. They're casing the joint.
+  6 sunday_sheep: My sheep wouldn't know a gate if it hit them. Watching a goat work a latch makes me feel very inadequate on their behalf, which is a new emotion for a weekday.
+    7 woolly_wren: Sheep are not thinkers. I say that with love.
+      1 sunday_sheep: One of mine got stuck in a bucket twice.
+  1 fence_season: He waved.
+    2 tin_bell: He did not wave.
+      2 fence_season: Fine, he shook his head at me.
+        318 tin_bell: That's a very different message, and somehow worse.
+    249 bleatrice: Is the neighbor okay with this photo being out there?
+      72 post_and_rail: It's a lovely photo, he should be flattered.
+        19 bleatrice: proud goat dad
+      3 pasture_pat: That gate never stood a chance.
+    49 fence_fred: The gate has resigned.
+      43 daisy_dell: gate is now decorative
+        29 post_and_rail: In fairness to the gate, it was built for a dog.
+          55 goatherd_gwen: Most garden gates are built for dogs, which is the issue. A dog pushes, a goat investigates. It goes over the whole frame with its lips, finds the moving part, and then tries it at different angles until something gives. They've got a surprisingly dexterous upper lip and no sense of shame, so they'll do it in front of you. I've had one open a feed bin with a lid that my own father couldn't manage. If you want to see real engineering, watch a goat with time on its hands. Not that it's ever without.
+          455 oat_thief: dexterous lips, noted forever
+      263 lip_service: That phrase will haunt me.
+        69 bramble_bea: Put it on a T shirt.
+          35 lip_service: please don't
+        8 bramble_bea: too late, sketching it now
+      35 hollow_hen: My hens have been trying to work out our latch for a year and they are nowhere near. I now respect them less.
+        20 cluck_norman: Hens don't want to open it. They want you to open it.
+          9 hollow_hen: Fair. They do stand next to it with tremendous expectation whenever I come out.
+        3 nest_box_ned: That is management, not stupidity.
+      50 ladder_lou: Story time. We looked after a neighbour's two goats for a week, and on day one I latched the gate, admired it, and went inside to make a coffee. By the time the kettle had boiled, both were on the front lawn. One was eating the roses, the other was standing on the garden table. I put them back, added a second latch, and they were out again by lunch. By day four I was tying it with twine, and they ate the twine. On day five I gave up and sat with them on the lawn, and they were perfectly content to stay right there with me. So the problem was never the gate. They just wanted company.
+        14 clover_cleo: That is the sweetest thing. Goats hate being alone.
+          32 ladder_lou: And they had each other, mind you.
+        3 curd_kid: Apparently they wanted a third, and you were it.
+      7 tin_bell: Honestly, he just wants to come visit you. Let the man in, make him a tiny cup of tea and ask him about his day.
+      3 pip_and_pear: I would fully trade my entire productivity for one afternoon of being followed around by a goat who has decided I'm his person. Is that available anywhere? Asking with a lot of intent and a small garden.
+      3 goatherd_gwen: A small garden won't survive that, I'm afraid. Sorry.
+      1044 pip_and_pear: I'm fine with losing the garden. I never liked the hydrangea anyway, and it has never once looked at me like that. Let him have it.
+        273 root_rita: Careful, hydrangeas and goats don't mix well.
+          88 pip_and_pear: Oh. In that case the hydrangea stays behind a wall.
+            62 root_rita: Do check what's in the hedge too, seriously. Some common garden plants are bad for them, and they'll try anything once.
+            15 pip_and_pear: Noted. Goat proof the garden before goat. Adding it to the list above "buy a second cup".
+            23 root_rita: The usual ones people mention are yew, rhododendron and foxgloves, and a few others depending on where you are. A vet or anyone who keeps goats can give you the full list. They're not careful about it the way you'd hope, despite looking so discerning. They'll nibble something dangerous with the exact same thoughtful face they use for a good carrot, and you only find out later. Fence off the risky bit entirely. Don't rely on the goat to decide, because the goat has already decided, and its decision is "yes, tasting".
+          4 hay_hazel: yes, tasting. every time
+        84 mud_boots_mo: Has he gone for the mail yet? Ours always started with the gate and moved on to the mail.
+        5 oat_thief: The mail? Oh, the mail is the best part. Did he read any of it? Please tell me there was something embarrassing in there, a late fee or a flyer for a gym.
+        16 tin_bell: eating it
+        3 moss_mitten: To be fair, he's sorting it.
+        13 goat_noir: He went through it, ate the bills and kept the postcard. A goat with priorities.
+          16 post_and_rail: In that case he's better organised than me. My mail sits on the hall table until it achieves a kind of geological structure, and then I move the whole pile to a drawer. A goat would at least have dealt with it, in his own way, and I would never again be asked about the thing from the insurance.
+        2 moss_mitten: Hire him. Pay him in cardboard, and keep the receipts somewhere high.
+        1 barnaby_b: Don't pay him in cardboard, the ink and glue aren't great. Pay in compliments and a good scratch behind the horns, which he'll accept.
+        4 dell_dweller: Kind of obsessed with how calm the face is while committing a crime.
+289 mitten_mabel: Arrest this goat.
+  60 gate_keeper_gil: You'd never get him into the car. He'd let himself out at the first light and be home before you.
+  11 sergeant_suds: He'd have the back door open before you'd found your keys. He's wanted in two gardens already.
+109 caprine_cat: chaos
+  4 whisker_wade: My cat opens doors by hanging from the handle. I thought that was impressive until today. She'd watch this and feel like an amateur.
+39 noodle_nan: aww
+  2 noodle_nat: absolute menace
+  1 foxy_fern: so smug
+133 quill_quinn: Teach him the word "no" and report back on how that goes, for science.
+  81 bleatrice: Genuinely, can they learn words? Ours as a child ignored everything except the sound of a biscuit tin, which I would argue is a word. He'd come from the far end of the field for it, and only for that one tin, not the other tin.
+    37 goatherd_gwen: They learn names and a few sounds fine, especially anything that comes before food. "No" is heard and filed under noise, unfortunately, unless you have a very convincing way of backing it up.
+      27 lark_lou: There's a small study saying goats can tell a happy human face from an angry one and prefer to approach the happy one. I'm not sure how strong it is. But it does suggest your stern pointing at the gate is being read perfectly well and then ignored on purpose, which I find both impressive and insulting. Keep smiling anyway, apparently.
+    9 sunny_suze: So he's not misreading me, he's just choosing. Great. Great for my self esteem.
+    4 quill_quinn: Try being very, very happy at the gate, then. Big smile, thumbs up, say "what a lovely closed gate". He might approach it cheerfully and then open it in the best of spirits, but at least you'll both be in a good mood about it, which is more than most neighbours manage over a fence dispute.
+    3 pasture_pat: My grandfather kept goats and his theory was that you never punish a goat at the scene. By the time you've reached him he's forgotten the gate and only remembers that you shouted when he came to say hello. He'd put the goat back, say nothing, fix the latch, and then go and sulk in private. He said it was the only way to keep both the goat's trust and your own dignity. Mostly it kept the goat. The dignity went early.
+  12 noodle_nan: Grandfather was wise and tired.
+    5 pasture_pat: Both, mostly tired. He also swore softly at the gate.
+      11 sunny_suze: I love that he went off to sulk rather than shout. More of us should. I'm going to try it next time the dog opens the bin, which is daily, so I'll have plenty of practice at quiet dignified sulking by the weekend.
+20 mitten_mabel: Now I want to see more photos of this goat.
+  4 pip_and_pear: Seconded. A full series, please. One where he's looking proud, one where he's mid crime, one asleep.
+  2 noodle_nat: asleep one especially
+159 foxy_fern: goat tax please
+  76 quill_quinn: Yes.
+    8 lark_lou: this is the way
+  55 oat_thief: any with babies?
+    5 goat_noir: please say yes
+  5 daisy_dell: Or one wearing a jumper. I don't care if it's undignified for him, I have needs this week.
+    2 cluck_norman: Jumper, yes please
+58 wiggly_wim: Does the neighbor have a name for him? A goat this capable deserves a full title, not just "goat". I'd go with something in the civil service, the kind with a lot of keys.
+  30 nibbles_n: My vote is something very ordinary, like Kevin.
+    23 moss_mitten: Kevin the Gatekeeper, long may he roam.
+76 root_rita: Every goat I've met has had a surprisingly gentle name for an animal with such strong opinions.
+13 barnaby_b: Ours was called Buttercup and she headbutted a delivery driver twice and a wheelie bin daily. The name was a lie from the start, and she knew it, and so did the driver.
+63 pasture_pat: Buttercup: the most dangerous flower.
+  22 fence_fred: I came for the gate and stayed for the grandfather and Buttercup. What a thread to read on a bus, people are looking.
+    56 sergeant_suds: People should look. This is important public information.
+      71 sunny_suze: Printing this out and leaving it at the neighbour's gate.
+        11 curd_kid: the goat will eat it, you know that, right
+        5 sunny_suze: Then at least he'll be informed. Knowledge has to go somewhere, and in this household it goes into a goat.
+  11 cotton_cass: Can someone explain why goats open things but not cows? Is it just the lips, or are cows also quietly doing this and we don't notice because they're enormous and slow?
+    4 byre_bill: Some cows do, and a clever one can manage a gate latch with her tongue.
+      11 cotton_cass: I did not need to know that about cow tongues.
+        10 byre_bill: Everyone needs to know it.
+        108 wiggly_wim: They're very long.
+        34 nibbles_n: And now we all know, thanks to you both, very much indeed.
+        40 byre_bill: you're welcome, any time
+  8 curd_kid: Would a goat teach a cow? Because I'm picturing a very patient lesson at dusk, and the cow nodding slowly, and then the whole farm gone by morning.
+    16 pip_and_pear: That's basically a film. I'd watch it twice, once for the plot and once for the cow's face during the lesson.
+      22 cotton_cass: The sequel is them opening the back door of the farmhouse for the pig, who's been waiting for years.
+        13 bramble_bea: The pig had the plan all along.
+        6 wiggly_wim: Always watch the pig, they're the quiet ones.
+      17 pip_and_pear: The hens are the lookouts.
+        5 cluck_norman: Hens would sell them out for seed.
+        3 hollow_hen: Mine would, immediately, while looking innocent. I've watched them betray each other over one dropped raisin.
+      6 goat_noir: Scene: dusk, the barn. A goat with a look of complete confidence, a cow chewing with suspicion, a pig who has been in the mud thinking since spring, and three hens who have already agreed to inform on everyone for a handful of grain. The goat whispers "it's the second latch, the one with the thumb". Nobody moves. A dog barks twice in the next field. The cow says, "I've been here nine years and nobody ever told me there was a thumb."
+        4 byre_bill: I'd fund this.
+        3 root_rita: Someone needs to adopt this as a picture book. It has a moral, sort of, which is that you should always check the second latch, and also never trust a hen with a secret. My nephew would ask for it every night for a month.
+        4 caprine_cat: yes
+        5 noodle_nan: instant classic
+        8 foxy_fern: please write
+        5 moss_mitten: illustrate it too
+        4 quill_quinn: and audiobook also
+        2 oat_thief: seconded
+4 gate_keeper_gil: I love how this went from a gate to a full farm conspiracy in one morning.
+  2 sergeant_suds: That's the goat effect. It spreads.
+  4 lip_service: Meanwhile the actual goat is still out there, standing in somebody's flower bed, completely unaware that he's now a screenplay, and very much enjoying the petunias.
+    5 mitten_mabel: unbothered
+    5 lark_lou: He'll find out when the rights get sold.
+      8 whisker_wade: get him an agent
+        2 byre_bill: He'd eat the contract. Which, to be fair, is the only sensible response to most contracts.
+2 daisy_dell: Honestly the goat was right.
+  2 nest_box_ned: always is
+  1 fence_fred: The gate disagrees, but quietly.
+2 tin_bell: Coming back to say I showed this to my partner and now we're seriously discussing whether two goats are allowed on a balcony. They are not.
+  1 goatherd_gwen: Please don't, for their sake and your downstairs neighbour's. Goats want ground to roam and company, and a balcony gives them neither. If you want goat time, some city farms take volunteers for a morning. You'll be followed around, chewed and butted gently in the knee, and you get to go home to a clean floor.
+    2 tin_bell: That's a very kind and also very convincing no. I've found one within a bus ride that takes volunteers on Saturdays, and they have a goat listed on their page called something like "the one who eats your lace". My partner has already claimed the boots with no laces. We're going next month. I'll report back, assuming I still have pockets, and I'll keep my phone somewhere they can't reach, which is harder than it sounds given that everything on my person is apparently edible to a goat, including, according to their page, the zip of a coat that had been worn for eight years without incident before meeting them.
+      3 pip_and_pear: That zip had a good run. Take pictures of the culprit, and if you get one in a jumper I will personally send flowers, not to the goat, he'd eat them.
+        1 noodle_nat: rip the zip
+      1 foxy_fern: brave of you
+      1 whisker_wade: take spare laces
+        1 moss_mitten: And tie them with a double knot.
+        1 goat_noir: A double knot is just a longer lunch for him. Slip on boots, honestly, are the only answer anyone has found.
+        1 lip_service: boots are snacks too
+        1 byre_bill: Just go barefoot and accept it.
+        1 cluck_norman: Toes are also on the menu, unfortunately.
+1 gatepost: I came back to check on the goat and found a whole farm volunteering program. Good internet today, well done everyone.
+  1 hay_hazel: Same. Posting it to my family group, where my mother will reply "who is feeding him" within four minutes, then ask if he's warm enough at night, then send a photo of our own cat, who has never opened anything in his life.
+    1 noodle_nan: your mum sounds lovely
+1 gatepost: Poster, if you're reading: did the neighbour ever manage to secure it? I'd like an update, even a short one, even if the news is that the goat has now opened two things and is living in your kitchen with full rights. We've come too far in this thread to not know how it ended.
+  1 goatherd_gwen: Not the poster, but my money is on the goat.

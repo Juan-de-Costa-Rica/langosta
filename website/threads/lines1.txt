@@ -1,0 +1,168 @@
+1 dead_branch: The invoice export on a Friday. Of course it was the invoices.
+  2 lines_poster: Always is. Ours went at quarter past four, a customer had a month end to close, and the car park got very quiet.
+604 tabs_please: Three date libraries is rookie numbers. I've seen five, plus one handwritten.
+  138 null_nora: The handwritten one is always the one that's actually used everywhere, and it thinks every month has thirty days.
+    103 cache_miss: Ours thinks the year starts in April. Someone in accounts asked for it once, nine years ago, and nobody has dared to ask whether they still need it.
+      25 yak_shaver: Does accounts still exist in that form?
+        21 cache_miss: That's the thing. The person who asked retired. Their replacement uses a spreadsheet and has no idea our system does anything with April at all. So there's a whole fiscal calendar in there serving precisely one scheduled report that goes to a mailbox nobody reads.
+          8 merge_marge: Delete the mailbox first. If nobody screams in a month, delete the report, then the calendar. Screaming is the best dependency graph.
+            2 yak_shaver: The scream test works but you need to wait for the quarterly people, and then the yearly people. I once removed something that was run exactly once a year by one person in March. We found out in March. She was very calm about it, which was much worse.
+            13 loop_de_lou: Calm is the worst. You can argue with shouting. A calm "oh, so how am I meant to file this then" takes a week off your life.
+            7 pipeline_pam: I'd add one thing to the scream test, from having done it badly. Log instead of deleting first. Put a line in the dead path that records who hit it and when, and leave it for a full year if the business has anything annual, which every business does. The log costs nothing, it tells you not only that somebody uses it but who, so you can go and ask them what they actually need. Half the time they want a much smaller thing than what you have, and you can write that in an afternoon and delete the rest with a clear conscience.
+            2 merge_marge: This is better than mine. Mine is faster, but yours doesn't end with a calm woman in March. I'd also note that the log has to go somewhere somebody reads, or you have just built a second mailbox nobody reads. We did that. There's a dashboard at our place counting hits on deprecated endpoints, it has been red since the summer before last, and it has a small following of people who check it for comfort. Nobody has removed anything. It has become furniture.
+            2 loop_de_lou: Make the warning page somebody. Nobody ignores a page twice.
+            7 pipeline_pam: They do. They add a filter. I have watched a grown engineer write a rule that moves his own alerts to a folder called "later".
+2 flaky_fran: The thing I like in the write up is that they admit it was wrong nine times in 140, and they say where the nine landed. Seven caught by tests, one by them, one by a customer. That is a real result. Most of these posts read as if every deletion was perfect and everyone clapped. A six percent miss rate from a crude script is about what I'd expect, and the interesting question is how much the tests were worth, because without them that would have been nine customer calls and a very different blog post. I'd put the time into the tests before the chainsaw.
+  2 heisen_hal: Seven out of nine is a good test suite.
+    1 flaky_fran: Or a lucky one. We don't know what else is in there that the tests would miss and nobody has touched yet.
+  1 regex_rex: The script only looks at python files. What about templates and config?
+    1 lint_lord: Config that names a module as a string. That'll bite.
+      2 regex_rex: Exactly. "import.*name" never sees a plugin loaded by path from a yaml file, or a task scheduled by its dotted name. Those are your two missing ones, probably.
+  11 monorepo_mo: Also the check greps for the file's base name, so anything called utils will look imported forever because something imports some other utils. You'd under-delete rather than over-delete, which is the safe direction, but it means there's more hiding in there than they found.
+    7 bitflip_bea: There's a bigger problem with "untouched for two years". The most stable code in a system is the code nobody needs to touch. Ours has a tax rounding module like that.
+      4 sprint_sid: And if you touch it, finance visits.
+        7 bitflip_bea: They brought a printout last time. Highlighted. I still think about the yellow.
+      1 green_bar: Which is why it's "untouched AND nothing imports it", though. Your tax module is imported all over, so the script leaves it alone. The age check is only there to avoid deleting something a colleague added yesterday and hasn't wired up yet. It's a candidate list, not an executioner. They then looked at 140 files by hand, or near enough.
+2 semver_sue: Twelve minutes to three is the real headline. What did the three libraries account for, out of those nine minutes?
+  3 cache_miss: Probably most. 61 packages fetched on every build.
+    1 dep_doug: Cache your dependencies, people. Nine minutes of fetching is a choice.
+  10 sprint_sid: What did the build actually do for the other three minutes afterwards? Compiling, tests, linting? Is it python all the way, or is there a front end bundle hiding in there? Because our python is quick and our javascript is where the hours go.
+    7 green_bar: Tests, mostly. It's always tests.
+      4 dep_doug: If it's the tests, split them and run them in parallel before you delete anything else. Cheaper win.
+        7 heisen_hal: Parallel tests reveal every shared file and every test that relies on another one running first. That's a week of its own.
+          3 flaky_fran: A good week, though. Those bugs were there already.
+  1 null_nora: My build is four minutes and I've stopped noticing. Should I care?
+    3 monorepo_mo: Count your pushes a day, multiply by four, then by the team. Then decide.
+      1 null_nora: I did the sum. I care now. Thanks a lot.
+        2 pipeline_pam: sorry, not sorry
+938 null_nora: Our build cache was thrown out by a timestamp. Every single time.
+178 the_rebaser: The customer finding number nine is the part I'd frame and put on a wall, gently. Not as a warning against deleting, just a reminder that the tests describe what you thought of.
+  82 green_bar: Nobody writes a test for the export they forgot existed. If they had remembered it existed they'd have kept it, or tested it, or at least argued about it in a meeting and then kept it.
+    29 the_rebaser: That's circular but true. The only real defence is something that watches production and knows what's actually called, which brings us back to pam's logging. Run it for a while first, then delete what nothing hits.
+      13 pipeline_pam: And keep the deletion in one commit per thing, so the revert on Friday afternoon is one line and not archaeology. I can't stress this enough. A single enormous "cleanup" commit is lovely for the changelog and horrible the first time you need one file back out of it, because now you're restoring by hand while someone waits on the phone.
+        12 squash_stan: We did the one giant commit. I was the one restoring by hand. There was a phone. It was warm from being held so long by the person waiting. I recommend nothing about that afternoon except that it ended. The lesson I took away is that git is very willing to give you a file back if you ask it correctly, and that I did not know how to ask it correctly while someone was breathing at me.
+          2 monorepo_mo: git log with diff filter D, then check out the parent of that commit. Write it on a sticky note.
+            3 squash_stan: I have it on a sticky note now. It's beside the other sticky note that says which of the two printers works.
+        1 bitflip_bea: One more vote for small commits: bisect works on them. When something odd turns up two months later and nobody remembers the cleanup, a small commit that says "remove the old invoice formatter" answers itself. A ten thousand line one just stares back at you.
+2 dead_branch: Deleting code is the only work where the diff is all red and everyone feels good. Should be a day a month.
+  12 regex_rex: We tried a monthly one. It lasted two months.
+    21 lint_lord: Ours is still going. The trick was a small prize for the biggest negative diff, and then a rule that generated files don't count, after someone deleted a lockfile and claimed victory.
+      3 dep_doug: There's always one. Ours deleted the tests. Coverage went up, technically, since the files with the lowest coverage were also the ones he removed along with their tests. He presented a graph. It went in the right direction. Our lead stared at it for a long while and then asked him to put everything back and never make a graph again.
+        6 null_nora: Legend, honestly. I mean, terrible, and I would have reverted it in seconds, but the sheer nerve of arriving with a graph. Some people are born for management. He's probably a director by now, with a dashboard that only ever goes up, and nobody can remember which files he removed to get it that way. I bet his team's build is very fast too.
+          4 squash_stan: He moved into consulting, last I heard.
+1 heisen_hal: A question for the people who've done this at scale: how do you get anyone to approve the time? Two weeks of "no new files" sounds like a dream and also like something no product owner here would sign. Every attempt turns into "can you do it alongside the feature work", which means it never happens, or it happens at 7 p.m. and breaks things.
+  3 monorepo_mo: You don't ask for two weeks of cleanup. You ask for two weeks to make the build fast, with a number. Twelve minutes times every push times every person is something you can put on a slide, and it's usually a shocking amount. Ours came to about one whole developer standing around. After that the deletion is just how you do the work you were approved for. Nobody asks how you're making the build faster, they ask if it's done. It was, and then they asked for another one, which I have been living off ever since. Don't call it refactoring in front of anyone who holds a budget. Call it what it saves.
+    6 sprint_sid: Or call it a security review. Fewer packages, fewer alerts.
+      1 semver_sue: That one actually works. Auditors love a smaller list.
+1 loop_de_lou: The man who wrote most of it brought cake. That's the whole culture right there, honestly.
+  1 merge_marge: Keep him. Whoever he is.
+  1 cache_miss: I'd be the one hiding in the toilet.
+    1 yak_shaver: You get used to it. My old code gets deleted twice a year and I've started to feel relieved, like someone cleared out a cupboard I was embarrassed by.
+      1 flaky_fran: Deleting your own is fine. Deleting a colleague's while they're on leave is how you make an enemy.
+1 lint_lord: Never delete while the author is on holiday. Not for technical reasons. They come back tanned and rested, open the repo, see the red, and immediately know it was you because the commit has your name on it, and then every review you send for a month comes back with fourteen comments about naming.
+  137 flaky_fran: This is very specific and I'm sorry it happened to you. Though in fairness, if your colleague's module was imported by nothing and untouched for two years, the holiday isn't really the issue. The conversation is, and it's better to have it before than after. A two line message asking "do you still need this" has saved me more grief than any amount of tooling, and about a third of the time the answer is "oh, I thought that was gone already".
+    17 heisen_hal: And another third is "no idea what that is, is it mine?"
+      15 bitflip_bea: git blame says it's yours. Then you discover you only reformatted it in 2019 and now you're its guardian for life. I am the guardian of four such things and understand none of them.
+        4 pipeline_pam: There should be a way to mark a commit as cosmetic so blame skips it. There is, actually: you can list revisions in a file for blame to ignore. It's a small kindness to everyone who comes after, and it would free bitflip_bea from at least one of her wards. Do it right after the big reformat, while you still remember which commit it was, and check it into the repo so everyone gets it. We added ours three years late and had to dig the hash out of a chat log.
+          19 the_rebaser: TIL, and that alone was worth the click. Three years of being blamed for someone's semicolons are over.
+            24 regex_rex: Set it up in your own config or it does nothing.
+            13 squash_stan: Ah, the old opt-in kindness.
+30 bitflip_bea: The number 10,412 is very satisfying for some reason. I don't know why it isn't 10,000.
+  36 semver_sue: Because they didn't stop at a round number, which I respect. The alternative is that someone had a target of ten thousand and padded the last 400 with blank lines and old comments. I've seen targets like that. A team given a goal of "lines removed" will find lines, and whether they were the right ones is a question for next quarter.
+    15 green_bar: That's the classic measurement trap. The goal was a faster build and no new files, and lines gone is just how they reported it afterwards. If they had made the line count the goal, you'd get someone collapsing every function onto one line and calling it a day, and the build wouldn't move an inch. The number to watch is the three minutes. The rest is colour. Though I admit colour is what gets a post read, and "we removed three date libraries" would not have made it to the front page.
+      3 semver_sue: I'd read "we removed three date libraries". Twice. I'd send it to my team with no comment.
+  26 dep_doug: The library only used by the tests of another library is my favourite detail. That's a dependency of a dependency of nothing. It was living there rent free for four years, being downloaded thousands of times, to test a thing nobody ran. Somewhere a server somewhere was very tired on its behalf.
+    5 squash_stan: We all have one. Ours is an image resizing package from a feature that was cancelled before launch.
+      3 lint_lord: Ours is worse: we have two copies of the same http client at different major versions, because one internal package pins the old one and the person who owns that package left, and the person who inherited it is me, and I have looked at it exactly once, saw that the old client's error handling is load bearing in four places, closed the laptop, and went for a walk. That was in the spring. The walk was very nice. The packages are both still there. Every so often a security alert arrives for the old one and I mark it as accepted risk with a comment saying I will get to it, and the comment now has a small history of its own, with dates.
+        2 null_nora: Accepted risk comments are diaries at this point. Some of ours have mood shifts you can follow over the years, from "will fix next sprint" to "see above" to just a full stop.
+          1 lint_lord: Mine says "soon" with a sad face.
+          3 the_rebaser: Set a date on them that fails the build. You'll either fix it or you'll learn exactly how easy it is to edit a date at six in the evening. I've learned the second thing many times.
+            1 heisen_hal: A date that fails the build is a time bomb, and it will go off on the day you're trying to ship a fix for something unrelated. Make it a ticket with an owner and a real date, not a tripwire.
+            6 the_rebaser: Tickets are where things go to sleep. A tripwire at least wakes someone, even if they're angry about it.
+            5 heisen_hal: and at you
+1 dead_branch: Something not mentioned: did onboarding get easier? Ten thousand fewer lines is a lot less for a new person to read and wonder about. I've wasted days in dead directories on a first week, carefully studying a module that hadn't been called since before I finished school, because it had the most promising name.
+  1 cache_miss: The one with the promising name is always the dead one. "core", "engine", "new_processor_v2". All fossils.
+    2 sprint_sid: There's a law here somewhere. Anything with "new" in the name is at least five years old, anything with "v2" has no v1 left to compare with, and anything called "legacy" is doing all the real work, handling every payment, and is understood by nobody who still works there. The actually new code is in a folder with a fish name because someone was feeling playful one Thursday, and in five years a newcomer will be equally baffled. We have a heron folder. I don't know what heron does. I've been here three years and everyone I ask says "ah, heron", nods, and goes back to their screen. I'm now one of those people and it frightens me.
+      1 yak_shaver: Delete heron. Tell nobody. Find out. It's the only way you'll ever know, and you'll never get a better excuse than this thread, which I'll happily testify to later if asked.
+        2 cache_miss: Please don't testify on his behalf, you weren't there. Also heron sounds like it's the billing thing. It's always the billing thing. Read the logs for a week first, like pam said.
+1 flaky_fran: One more practical tip from someone who cleared out a decade old repo: check for scripts that are run by hand by people. Nothing imports them, nobody commits to them, and they are how the monthly numbers get made. They look exactly like the dead ones.
+  2 regex_rex: Same for anything run by cron on a box.
+    38 lint_lord: The cron on a box nobody remembers is the final boss. It's been running since before the box was renamed, emailing a result to an alias, and somebody downstream builds a chart from it.
+      24 bitflip_bea: And the chart is shown to the board. Nobody knows where the number comes from, but everyone has strong feelings when it changes. When we finally traced one of those it turned out to be counting test accounts as real users, and had done so for years. The meeting about whether to fix it was longer than the fix by a factor of about a hundred, and in the end we fixed it and added a footnote, and the footnote is now what people argue about.
+        19 monorepo_mo: The footnote is the legacy now. Someone will delete it in two years, and then there'll be a second meeting, and the cycle of life continues. I'd like to think a few of the people in that meeting will learn something, but I've sat in enough of them.
+          4 pipeline_pam: In defence of meetings, the one time we skipped it and just corrected the number, the sales lead thought the company had lost a fifth of its users overnight and called the founder at home. A footnote with a date, saying why the line drops, would have been the cheapest thing we ever wrote. So yes, fix the bug, but tell people first, in one sentence, before they see the graph. It's the same rule as deleting code: the change is easy, the surprise is what hurts.
+            6 bitflip_bea: Fine, that's a good rule. I'd add: don't deploy the fix on the morning of the board meeting. We managed that once, by accident, and the founder spent twenty minutes of it explaining a cliff in the graph he had not been warned about, live, with a pointer. I was not in the room. I heard about it from three people, each with a slightly different version of his face.
+            2 loop_de_lou: The pointer makes it so much worse. He'd have been pointing right at the drop as he realised he didn't know.
+            1 merge_marge: Still, honest numbers beat flattering ones.
+            2 pipeline_pam: They do. It's the only part of the story I'd never change. A fifth fewer users on paper is a fifth fewer lies in the plan, and every decision after that was a bit better than it would have been.
+2 green_bar: Back on the article: the "did not happen" list at the end is the most persuasive part. Nobody missed a feature, nobody asked for a file back, nobody was offended. Those are the three fears that keep every dead directory alive in every company I've worked in, and they're almost always imagined. The offence one especially. People act as though deleting an old module is a comment on the person who wrote it. It isn't. It was right for its time, the time ended, and keeping it around as a memorial costs everyone who has to scroll past it, read it to check it's irrelevant, and build it. If you want to honour someone's work, the history is right there, forever, exactly as they left it. Cake is optional but welcome.
+  2 squash_stan: Saving this for my next pitch to the team lead.
+  1 heisen_hal: I'd push back a little on "nobody asked for a file back". They published this soon after, by the look of it. The annual users haven't had their annual yet. Ask again in thirteen months and I'd bet there's one more.
+    5 green_bar: Possibly. Then it's ten wrong in 140 and they revert one commit. Still a win by a mile, given that it was four times faster for every single build in between, which is a lot of builds.
+      6 null_nora: agreed, still a win
+1 dep_doug: Can I have their build back?
+8 cache_miss: Twelve minutes of coffee, gone.
+  3 yak_shaver: That's the hidden cost. Where do I go now?
+    1 cache_miss: Walk to the kitchen anyway. Nobody will know the build finished nine minutes ago. It can be our little secret, and theirs, and the three hundred people reading this.
+44 sprint_sid: We had a build so slow that people scheduled lunch around it. When it got fast, lunch got shorter, and there was a formal complaint.
+  24 lint_lord: I believe this. There's an ecosystem that forms around a slow build: a ping pong table, a plant that gets watered, two people who only ever talk while waiting. Speed it up and it all collapses.
+    7 monorepo_mo: The plant is the real victim here. Ours died two weeks after we moved to incremental builds. Nobody was standing next to it long enough to notice it was dry.
+      8 flaky_fran: In all seriousness, the thing about waiting is that the long build isn't really twelve minutes, it's twelve minutes plus the time to remember what you were doing. You switch to your email, somebody asks you something, you come back after half an hour and reread your own diff like a stranger wrote it. Three minutes is short enough that you stay in the problem. I'd guess the gain in how people work is bigger than the nine minutes suggest, and impossible to put on a slide, which is a shame because it's the best argument there is.
+        4 loop_de_lou: Yes, I do this.
+        3 the_rebaser: Under a minute is where it changes character again. You stop batching your changes and start trying things, because trying is free. That's a different way of programming, and I miss it every time I work on the big one.
+          2 dead_branch: Red diffs, green mornings. Or something like that.
+8 semver_sue: Saving the script. Going to run it on Monday.
+  2 lint_lord: Run it on Tuesday. Nothing good starts on a Monday, and you'll have Friday free to revert.
+    2 semver_sue: Never a Friday revert. Read the article again.
+2 pipeline_pam: One small thing about the script itself: it asks git log for the last commit on each file, which is slow on a big repo when you loop over thousands of files, one process each. You can get the same answer in a single pass over the log with names only, keeping the first date you see for every path. On ours it went from a coffee to a couple of seconds. Not that anyone runs it often enough to care, but if you're going to show it to people, it's nicer when it finishes while they're still looking. Also quote your variables, which they did, and be careful with renames, which it ignores. A file moved last week will look brand new, and stays on the safe side.
+  3 regex_rex: Safe side is where I want a delete script to err.
+  1 cache_miss: The rename thing has bitten me in the other direction on blame.
+1 bitflip_bea: Somewhere a module is shaking, hearing all this. It is untouched since 2016, nothing imports it, and it exports the invoices.
+  3 sprint_sid: Don't you dare. That one has a memorial now. After the story in the article it gets a test, a comment at the top with the customer's name removed, a second test for the first test, and a little note saying "yes, this is used, really, ask around". We've all got a file like that, and if you don't, you haven't deleted enough yet.
+    2 squash_stan: Ours says "do not remove" in capitals. Nobody knows who wrote it. It does nothing.
+      1 lint_lord: Then remove it. Capitals are not a dependency. I'd be more worried if it said it politely.
+        1 squash_stan: I have tried twice. Each time someone senior passes my desk, sees the diff, and says "hm, I'd leave that one". They can't say why. It's like an old superstition with a pull request number. I'm beginning to think it's holding the building up.
+          1 heisen_hal: Ask for the log line. No hits, no superstition.
+            1 squash_stan: The log line was added. It was also reverted by someone senior.
+            1 green_bar: That's not superstition then, that's a person with knowledge they haven't written down, and it's the most dangerous thing in the whole codebase, far more than any dead file. Sit them down with a coffee and get it out of them, and put it in a comment above the capitals. If it turns out they genuinely don't remember, then you have your answer and you can delete with witnesses. If they do remember, it's often something real and odd: a partner who sends a file in the old format once a year, a legal retention rule, a workaround for a device that's still in one warehouse. Those are exactly the things a script can't see and a test won't catch, and the person carrying them in their head will eventually leave.
+            1 squash_stan: Good. I'm booking the coffee. If they cry I'm leaving the file alone.
+            1 the_rebaser: Offer cake, not coffee. It's traditional now.
+            1 dead_branch: The cake is doing a lot of heavy lifting today.
+            1 monorepo_mo: Cake driven development. I'd sign up.
+1 loop_de_lou: Our team does the opposite: whoever adds a new dependency brings the cake. Dependency count has been flat for a year and nobody's gained weight.
+  1 dep_doug: That's genuinely clever. Stealing it for Monday, and buying a cake just in case.
+    1 pipeline_pam: Buy a very small one.
+1 yak_shaver: The one thing I'd add: tell support before you start, so they recognise the call.
+  1 null_nora: This. When the export breaks and support already knows there was a clear out last week, they go straight to you and it's fixed in an hour. If they don't know, it bounces between three teams for a day while the customer gets increasingly precise in their language, and then someone in a meeting says cleanups are risky.
+    1 heisen_hal: And then there are no more cleanups for a year. Exactly how it happens.
+      1 flaky_fran: Very true. One bad incident poisons the whole idea, so the first round should be boring on purpose: only the certain ones, announced, in small commits, on a Tuesday.
+1 merge_marge: Start with the date libraries. Nobody will mourn them, and the build gets faster on day one, which buys you goodwill for the scary part later. You also get to say a number out loud in standup, and people love a number.
+  1 bitflip_bea: Which number, though.
+    1 semver_sue: 61 packages. It's a good one to say slowly.
+      1 regex_rex: Sixty one. For dates. Wow.
+        1 cache_miss: calendars are hard
+          1 yak_shaver: Calendars are hard, but not sixty one packages hard. Time zones are maybe forty of those on their own.
+            1 loop_de_lou: And then someone's country changes its clocks on short notice and you're glad of thirty of them. For about a week.
+            1 green_bar: yes, then delete again
+1 dead_branch: Honestly the most cheering thing I've read all week. It's so rare to hear about software getting smaller. Usually the story is that it got four times bigger and everyone's proud.
+  1 lint_lord: Smaller is a feature. Nobody sells it though, you can't put "has less" on the box.
+    1 monorepo_mo: You can put "starts faster", "breaks less" and "a new person understands it in a week". That's three features for the price of a red diff, and two of them are even true most of the time. The third depends on the new person, and on whether they're given the heron folder on day one.
+1 sprint_sid: Heron is mine. Leave heron alone. I've grown attached since this morning and I'm not ready to learn that it does nothing, or worse, that it does everything and I've been nodding at it for three years.
+  1 cache_miss: heron stays
+  1 yak_shaver: Run the logs, come back and tell us. We're invested now.
+    1 pipeline_pam: And if it gets one hit a year, we'll all sing. Seriously though, the answer might be that somebody's job depends on it, and that's worth knowing whichever way it goes. Go and find out who calls it before the next person decides for you with a script and a free afternoon.
+      1 sprint_sid: Fine. Log line goes in on Monday. If nothing turns up by spring I'm writing the sequel to this article, with cake, and if something does turn up I'm never mentioning any of this again.
+        1 bitflip_bea: Tell us either way. Half the value of the original post is that they wrote down the nine they got wrong, with where each one landed. A sequel that says "heron turned out to pay everyone's salary and I nearly removed it" would help more people than any success story. It would also be extremely funny, to us, at a safe distance, which I think you owe the thread by now after making us care about a folder.
+          1 dep_doug: I'd read that one first, and then the sensible ones.
+1 the_rebaser: While we're sharing: our best deletion was a feature flag system with 212 flags, of which 190 had been permanently on for over a year. Removing the dead branches took a fortnight and the code became readable for the first time since I joined. Two flags turned out to be permanently on for everyone except one customer, which was a fun conversation with sales, who had promised them something and forgotten it.
+  1 squash_stan: Every flag is a promise to delete it later. Nobody keeps those promises.
+    1 null_nora: We expire ours. Flag older than three months shows up red on the board, with the owner's face next to it. The face does most of the work.
+      1 loop_de_lou: Publicly shaming with a face is bold. Effective, I imagine.
+        1 null_nora: People pick very nice photos now, so maybe it's less of a shame than we hoped.
+1 merge_marge: I think the honest summary of this whole thread is that deleting is easy and knowing is hard, which I'm aware sounds like something off a poster, so let me say it plainly: the script took them an afternoon, probably, and the two weeks went on reading, asking and checking. Budget for the asking. It's most of the work and nobody puts it in the estimate.
+  1 yak_shaver: And for the asking, pick the person who was there longest, buy them a drink, and take notes while they talk. You'll get stories about half the files, three of which are true, and you'll delete more confidently afterwards.
+    1 monorepo_mo: The stories are how you find the invoice export before the customer does. Somebody always says "oh, and don't touch the thing that makes the invoices", usually just as they're leaving the room, with their coat already on.
+      1 flaky_fran: "Oh and one more thing" is where all the real requirements live.
+        1 heisen_hal: Write it in the ticket before they reach the lift, or it's gone. I've lost two good warnings to a closing door and one of them cost us a weekend.
+1 dead_branch: Good post, good thread. I'm going to go and delete something small.
+  1 cache_miss: Small, and in its own commit, please.

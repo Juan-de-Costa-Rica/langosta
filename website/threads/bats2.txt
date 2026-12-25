@@ -1,0 +1,42 @@
+207 sonogram: Heads up, the university page only gives the first sentence. There is nothing more to scroll to.
+56 hollow_oak: confirmed
+106 warbler_w: Forty roosts in one valley is decent, but how did they move pups without upsetting the mothers?
+  22 nestwatch: And did the foster roost accept them?
+    52 larynx_lab: Depends a lot on the species.
+  2 pipette_pat: gently
+  2 moth_snack: carefully
+  1 undergrad_owl: In a warm sock, I assume. Or a shoebox with a little heat pad?
+18 quietculture: How many pups, though?
+25 cytoplasm_cat: Vocal learning is rare among mammals, which is why this matters. Most come with their calls more or less built in.
+  11 synapse_sue: Rare, or rarely tested?
+  1 mitotic_m: Bit of both. Testing it takes years per species.
+13 gel_runner: Show me the spread.
+3 thesis_due: me, reading this instead of writing my methods
+3 agar_dish: The obvious confound is that neighbouring roosts might be related and differ by genes. Moving pups in the first week is what gets around that, so it is a sensible design if the numbers hold up.
+4 crispy_frog: Acoustic work is painful. You record for weeks, then spend months working out who was calling. Three summers is real effort.
+  5 enzyme_emma: And then one moth flies past the microphone and your best file is ruined. I did frogs, which at least sit still while they shout.
+    1 loris_lurker: frog people unite
+28 ratio_of_one: Actual paper?
+  102 bats_poster: Looking.
+    48 bats_poster: found it
+      7 tardigrade_t: thank you
+      4 phylum_phil: That was quick, is it open access?
+        6 wetlab_wanda: Only the summary is open, from what I can see.
+          1 mossy_slide: typical
+          1 zeiss_and_shine: ask the authors
+30 methodical: Bats fly much further than one roost to the next in a night. I'd expect it all to blend into one valley-wide way of calling. Why doesn't it?
+  20 krill_bill: stubbornness, probably
+  8 fig_wasp: homesickness?
+  21 axolotl_ax: I'd test it with playback. Speaker outside two roosts, see which one the returning bats turn to.
+    4 daphnia_d: playback or it didn't happen
+      1 axolotl_ax: Come hold the speaker then. It's at dawn, bring a coat.
+13 seqbot: A single sentence and no number of animals is thin for a university release. I'd hold off until someone has read the whole study, however nice it sounds.
+  1 dr_no_grant: well said
+  4 biofilm_bo: To be fair to the university, one plain sentence is still better than a headline promising that bats talk like us. Nobody is claiming that here, which I appreciate.
+-33 larva_lars: Bats are just flying gossip.
+5 pupal_case: I am a simple person. I see bat pups and I ask if there are photos.
+  5 ferret_fan: No photos on that page. Think of a small grape with ears that is very annoyed at being held by someone in gloves. That is roughly it, and I say this with love.
+5 mud_skipper: "Neighbors" is doing some work there. In many species a roost is mostly relatives, so who counts as a neighbour depends a lot on the bat. I'd like to know which species this is before picturing anything.
+1 ink_cap: If it is learned, do they ever pick up other noises, like a squeaky gate by the roost?
+1 krait_k: The first week thing fits what people see in some songbirds, where early listening matters a lot even before the young one can produce anything that sounds like a proper call.
+1 sundew_s: One valley so far, though.

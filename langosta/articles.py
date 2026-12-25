@@ -49,21 +49,32 @@ class Articles:
         self.clock = clock
         self.ask_archive_from = 0  # it turns away who asks often, and longer when they go on
 
-    def get(self, url):
-        """The reader view of `url`, or {"error": why there is none}, at times with its "image" all the same."""
+    def get(self, url, is_opened=False):
+        """The reader view of `url`, or {"error": why there is none}, at times with its "image" all the same.
+
+        What an older version of the app read is read again once the reader opens it, and stays when that brings less.
+        """
         known = self.known(url)
-        if known is not None:
+        if known is not None and not (is_opened and self.is_outdated(url)):
             return known
-        article = self._read(url)
-        self.store.save_article(url, article)
+        at = None
+        article = self._read(url, with_copies=known is None or _worth(known) < 2)
+        if known is not None and _worth(article) < _worth(known):
+            article, at = known, self.store.article(url)[0]
+        self.store.save_article(url, article, at)
         return article
+
+    def is_outdated(self, url):
+        """Whether an older version of the app read the kept answer for `url`."""
+        saved = self.store.article(url)
+        return saved is not None and not saved[2]
 
     def known(self, url):
         """The kept answer for `url` while it still counts, else None."""
         saved = self.store.article(url)
         if saved is None:
             return None
-        at, article = saved
+        at, article, _ = saved
         keep = KEEP
         if article.get("network"):
             keep = RETRY_NETWORK
@@ -73,7 +84,7 @@ class Articles:
             keep = RETRY_REFUSED
         return article if self.clock() - at < keep else None
 
-    def _read(self, url):
+    def _read(self, url, with_copies=True):
         if _is_on(url, X):
             return x_post(url)
         if _is_on(url, NOT_ARTICLES):
@@ -97,7 +108,7 @@ class Articles:
             failure = {"error": "your network may block this site" if blocked else "the site did not answer", "network": True}
         except Exception as error:
             failure = {"error": f"the page could not be read ({error.__class__.__name__})"}
-        copy, archive_answered = self._copy(url)
+        copy, archive_answered = self._copy(url) if with_copies else (None, True)
         if not archive_answered:
             failure["no_archive"] = True
             if start:
@@ -121,6 +132,11 @@ class Articles:
             return archived, answered
         whole = removepaywall_copy(url) if self.use_removepaywall else None
         return whole or (start_of(archived) if archived else None), answered
+
+
+def _worth(article):
+    """How much an answer shows: nothing, the start or the whole text."""
+    return 0 if "error" in article else 1 if article.get("start_only") else 2
 
 
 def _is_on(url, sites):

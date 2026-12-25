@@ -1,0 +1,58 @@
+186 platform_hopper: The heating: off and July.
+  26 cab_view_carl: every old sleeper ever built
+    5 platform_hopper: some manage August
+      1 bogie_nights: August is a luxury trim level
+  2 one_bag_only: I slept on top of the duvet
+    1 vestibule_vic: did you bring the fan
+      1 one_bag_only: a fan would have needed a second bag
+        1 vestibule_vic: purist
+1 ticket_stub_tia: One pair of socks for six nights though. Did anybody say anything to you about it at all?
+50 couchette_c: Hooks! Thank you! Somebody finally said it.
+  3 hook_truther: join us
+12 sidings_sue: which one would you take your mum on
+24 one_bag_only_fan: the coffee knock before your own stop
+  7 cab_view_carl: that one thing fixes half the night
+  1 points_and_frogs: One train I know of knocks for everybody at five thirty sharp, whether you leave at six or at nine. I still think about it.
+5 railgauge: Old cars ride softer. Heavier frames, longer bogie centres.
+5 wagon_wilma: Which was the worst one?
+4 switch_stand: hooks and a dry floor
+2 bogie_nights: one pair?
+2 buffer_stop_ben: Did the oldest one have compartments or open berths
+  1 one_bag_only: compartments, four berths, very brown
+2 tea_urn: lovely write up
+  1 one_bag_only: thank you, the socks did most of it
+1 sleeper_agent: Now do the six that lost money, I want to read that one even more.
+1 late_running_lou: how late were they, on average, across the six
+  1 one_bag_only: two on time, one very not
+2 siding_siesta: Lights down at eleven by themselves is correct. Anyone who needs to read has a little lamp.
+1 footnote_fern: same socks, brave
+1 tea_urn: the ship thing is exactly right
+1 hook_truther: One hook. One. Where does the second coat go
+1 cab_view_carl: rolls like a ship through switches, yes
+1 ticket_stub_tia: did you sleep at all on night one
+1 wagon_wilma: What did it cost you for all six, roughly, if you don't mind saying?
+1 sidings_sue: ok now I want to do this
+1 vestibule_vic: Couchette or single cabin? Makes a big difference to the review.
+  1 railgauge: couchette, I'd guess, with that budget of socks
+1 points_and_frogs: book early
+1 buffer_stop_ben: Coffee quality ranking please, this is the only metric I trust on a train.
+  1 late_running_lou: agreed, rank the coffee
+2 siding_siesta: saving this for spring
+  1 ticket_stub_tia: me too, saved
+1 switch_stand: what about noise from the doors
+  1 platform_hopper: the doors bang
+    1 bogie_nights: every time
+  1 sleeper_agent: ask for a berth away from the end of the car and most of that goes away
+    1 switch_stand: oh good tip, nobody tells you that, I've been by the end door twice
+1 couchette_c: slippers, always
+1 tea_urn: Did anyone else's compartment smell faintly of oranges, or was that only mine
+  1 siding_siesta: Mine smelled of feet and oranges, which I'm told is the classic mix on that line.
+    1 sidings_sue: lol
+1 buffer_stop_ben: which line was the ship one
+1 footnote_fern: the arrive before the first meeting part matters most to me
+1 hook_truther: hooks
+1 cab_view_carl: I did four of these as a driver's mate years ago. Night runs are beautiful.
+  1 wagon_wilma: jealous
+1 points_and_frogs: the old heaters have one valve, seized, set in 1990 by a man now retired
+-1 buffer_stop_ben: nobody asked about socks
+1 one_bag_only: you'd be surprised how many did

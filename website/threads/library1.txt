@@ -1,0 +1,88 @@
+735 overdue_otter: Nine drills and a canoe. That is the best library I've heard of.
+  329 map_drawer_mim: The carpet shampoo machine having a waiting list until March is what gets me.
+    100 spine_label_sid: Everyone's got one bad carpet.
+  31 tea_urn_tom: Who's borrowing a canoe in a town of 900?
+    5 overdue_otter: A canoe rota. I want to see the spreadsheet.
+      1 tea_urn_tom: imagine taking it back three weeks late, still dripping, with one paddle and a long story about a heron that you have clearly rehearsed on the walk over.
+492 shelf_life_sue: From eleven books a week to 74 is the bit people will skip past for the drills. The tools got people through the door and the books came along.
+  244 quiet_corner_q: That's the whole trick of a library. It was never about one kind of object. It's the place where you borrow what you don't need to own, and the person behind the desk knows what you're trying to do.
+    72 map_drawer_mim: That last part. She heard "a book on fixing a roof" and understood there was a roof. A catalogue would have given him a book and stopped there.
+      39 quiet_corner_q: And then a ladder. You can't fix a roof with a chapter. I did a stint at a small branch and most of the job was that: working out what the question behind the question was. Someone asks for a book on allotments, what they have is a new allotment and no idea where to start, and they want to be told it'll be all right. You find the book, sure, and you also mention the woman who comes in on Thursdays who has grown leeks for half a century.
+        35 map_drawer_mim: The leek woman is infrastructure. Nobody will ever fund her by name, and if the building closes she's just someone with leeks and nobody to tell, and the new allotment person fails quietly in the first year and assumes it's them. That's the cost that never shows up in the loans per week figure that councils like to hold up when they want to shut something.
+        14 spine_label_sid: Or the man who knows which form. Every branch has a man who knows which form.
+          2 overdue_otter: we had a button man
+      1 tea_urn_tom: the leek woman for mayor, I say, or at least a small plaque somewhere
+    7 shelf_life_sue: Yes, and a desk with a person at it.
+  9 borrowed_ladder: Our town needs this.
+  1 deposit_dot: Who sharpens things, though? Chisels, I mean. Lent tools come back blunt, and somebody has to sit down with them.
+  2 bylaw_barry: Is this insured? Lending power tools to the public sounds like a claim waiting to happen.
+    13 quiet_corner_q: People usually sign something. Plenty manage it.
+    1 bylaw_barry: A signature doesn't stop a finger coming off, is all I'm saying. I'd want to know who checks the drills between loans, whether the cords are looked at, and whether the librarian is now expected to be a safety officer on a librarian's pay. The article doesn't say, and it's the dull thing that ends schemes like this.
+  -30 ratepayer_rex: Libraries are for books. If people want a drill they can buy a drill, and the council can stop paying to heat a shed with a card catalogue. This is just a hardware shop with a subsidy, and whatever shop used to sell drills there is the one losing out. Nobody ever asks about them.
+    30 shelf_life_sue: The article doesn't mention any shop, and a town of 900 may not have had one for years.
+      -9 ratepayer_rex: Then someone could open one, if there's demand. There's your answer. Nine drills going out a week is a business. When it's free, of course there's a queue, you'd queue for free sandwiches too. Charge what it costs and see how long your waiting list is.
+        19 borrowed_ladder: Nine loans a week is not a business. It wouldn't cover rent.
+          7 deposit_dot: Rent's paid, lights are on. One drill costs a shelf.
+            6 ratepayer_rex: Already paid for by me, personally, every quarter.
+            9 spine_label_sid: and by the other 899. Seems they voted to keep it
+    8 quiet_corner_q: There's a fair version of your point, so I'll answer that one. If a town has a working hardware shop with a hire counter, the library shouldn't undercut it with public money, and I'd say so at the meeting. What happens in practice in very small places is that the shop went long ago, the nearest hire place is a drive, and it rents by the day at a price that only makes sense for a builder. So the job doesn't get done, or it gets done badly off a chair. Lending a ladder there isn't taking anyone's trade, because there's no trade to take.
+      -8 ratepayer_rex: A lot of "in practice" for someone who hasn't seen the town either. And if it's such a good idea let it run on donations. Plenty of people in this thread are thrilled. Put your hands in your own pockets and leave the rates alone, it's ten years they've signed up to, not a trial.
+        7 overdue_otter: Ten years is a long time to sign up to, that's a fair thing to ask about. But they had two years of numbers first, and going from closing to 74 loans in a week is about as good a trial as a village gets.
+          -3 ratepayer_rex: One week. They quoted one week. Ask what August looked like.
+            2 shelf_life_sue: fair to ask, I'd read the August figures
+207 attic_hoard_al: A tile cutter is the most borrowable object there is.
+  42 borrowed_ladder: And then your children inherit it and it's still got the old grout on.
+147 drip_tray_dee: "People who came for the ladder stayed for the heating, and left with a novel." I love whoever wrote that.
+56 hold_slip_hana: Nine drills. Donated by nine people who used them once, surely.
+88 jigsaw_jo: Ours lends a sewing machine.
+  43 hem_and_haw: Jealous. Does it come with someone who can thread it?
+  10 jigsaw_jo: A volunteer on Saturdays. She sighs, then threads it.
+    5 hem_and_haw: That sigh is worth the trip.
+      3 jigsaw_jo: She does a second one if you've used the wrong needle.
+28 atlas_on_top: There's a waiting list for the shampoo machine in my head now and I'm on it.
+29 spine_label_sid: what's the loan period on a canoe
+29 deposit_dot: Hope they charge for sand in the canoe.
+15 quiet_corner_q: Librarians will do anything except let a building close.
+10 tea_urn_tom: This is the nicest thing on this sub all week.
+9 map_drawer_mim: borrow a drill, return a novel, keep the ladder till somebody notices and asks nicely about it
+12 bylaw_barry: Good outcome, and I still want to know who checks the drills. Both.
+6 atlas_on_top: My town closed its library and sold the building for flats. Wish somebody had put a ladder by the door. Might not have helped, but still.
+13 drip_tray_dee: If you're reading this and yours is under threat, go and borrow something, anything, this week. Councils count loans. It's the one number they look at, and it's the easiest thing in the world to change if thirty people decide to. Take out a cookbook. Take out two.
+  5 hold_slip_hana: took out four after reading that
+  5 jigsaw_jo: Ours counts visits too, so go and sit.
+    3 hem_and_haw: I'll sit. I'm very good at it.
+1 attic_hoard_al: does a canoe count as one loan
+  2 overdue_otter: one canoe, one loan, those are the rules
+    1 bylaw_barry: and the paddles? Do the paddles count separately, or do they go out as part of the canoe like the chuck key goes with a drill, because this affects the figures.
+      1 tea_urn_tom: separate
+2 borrowed_ladder: There's something here for bigger towns too. We have a tool shed behind a community centre that nobody uses because it opens two hours a week and you have to know it exists. A shelf by the door of a place people already go is a different thing entirely.
+  2 deposit_dot: Opening hours are the whole game. Weekend pickup, Monday return, or nobody who works can use it.
+    1 hold_slip_hana: That would be the dream. Ours shuts at five on the dot and all of Sunday.
+1 atlas_on_top: A shame the books only get mentioned after the drills, though. Seventy four books a week is lovely on its own.
+99 roofline_ron: Did the roof man fix it? I need to know.
+  41 map_drawer_mim: He stayed for the heating. The roof is still leaking. He's on his ninth novel.
+    14 roofline_ron: A happy ending then, apart from the carpets, which I assume are now soaked and explain the queue for the machine.
+  -12 ratepayer_rex: He should've hired a roofer and left the public shelf out of it.
+    15 spine_label_sid: With what roofer? The nearest one's probably booked till spring, same as mine.
+      -8 ratepayer_rex: Then wait till spring like the rest of us.
+        2 roofline_ron: under a leak? bold
+          -1 ratepayer_rex: Bucket. Costs nothing and nobody else pays for it, which seems to be a new idea round here.
+            3 tea_urn_tom: Good news, the library may be lending buckets. I'll put you down for one, you'll only need to sign a form and sit through a short run through on emptying it.
+6 quiet_corner_q: For anyone thinking of starting one: begin smaller than this. One shelf, a handful of things that neighbours already offer to lend, a notebook for who has what, and a rule that things come back clean. Don't buy anything in the first year. See what people ask for. The asking is the data.
+  10 borrowed_ladder: and don't accept the fourth bread maker, everyone's got one to get rid of and they will find you, at night, on the step
+    1 map_drawer_mim: or the first one, honestly
+  9 bylaw_barry: I'd add: write down the condition of each tool going out. A photo does it. It saves every argument.
+    -8 ratepayer_rex: Forms, photos, run throughs, a rota for a canoe. And someone paid to do all of it. You're building a department. In two years it'll have a manager, a logo and a van, and the books will be in a skip to make room for the pressure washers.
+      9 shelf_life_sue: Books are going out seven times as much.
+        -3 ratepayer_rex: Because they're in for drills. Take the drills away.
+          4 shelf_life_sue: Nothing in a library stands on its own. That's why we pay together. Seventy odd loans and a warm room sounds like something to me.
+      7 quiet_corner_q: No van yet. I'd back a van, though. Older people out on the farms can't get in, and a box of books and a long ladder once a fortnight would be a real service. But I accept that's how you get from a shelf to a department, and someone has to watch the sums, so it may as well be you, Rex. You clearly read the minutes. Every one of these schemes needs one person at the meeting asking what it costs, because the enthusiasts, me included, will not.
+        3 ratepayer_rex: I do read the minutes. Nobody else does. Page four last year, heating, up by a fifth, and not a word about it from any of the people clapping now. I'm not against the ladder. I'm against nobody counting.
+3 overdue_otter: Most agreement I've seen here.
+1 hem_and_haw: ladder man and roof man should meet
+1 atlas_on_top: Does a tool library count as recycling? Feels like it should.
+  1 jigsaw_jo: Better than recycling, nothing gets melted.
+    1 attic_hoard_al: my tile cutter wants to volunteer for this
+      1 drip_tray_dee: Take it in! Clean off the grout first.
+        1 attic_hoard_al: the grout is structural at this point, honestly
+        -1 ratepayer_rex: And who pays to dispose of it when it breaks? Exactly. Nobody thinks.

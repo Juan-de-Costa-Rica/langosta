@@ -117,7 +117,9 @@ class App:
     def _article_state(self, post):
         """"ok", why the article cannot be shown, or "" when nobody has tried yet."""
         known = self.articles.known(post["link"]) if post["kind"] == "article" else None
-        return "" if known is None else known.get("error", "ok")
+        if known is None or "error" in known and self.articles.is_outdated(post["link"]):
+            return ""
+        return known.get("error", "ok")
 
     def comments_data(self, pid):
         """A post of the same story, for the page of another. It does not count as read."""
@@ -135,7 +137,7 @@ class App:
 
     def article_data(self, pid):
         link = self.library.link_of(pid)
-        return self.articles.get(link) if link else None
+        return self.articles.get(link, is_opened=True) if link else None
 
     # Read aloud
 

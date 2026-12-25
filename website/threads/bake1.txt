@@ -1,0 +1,100 @@
+535 margin_of_bran: Sales down, profit up. Love it.
+  123 bake_poster: Six and nineteen percent.
+  24 crust_and_ledger: rare good headline
+104 unit_econ_ed: 28 of every 100 is brutal. On bread? Who was that ever going to work for?
+  23 bake_poster: The article says more than flour, oven and baker combined.
+  76 croissant_theory: The apps work for fat margins and high prices. A loaf has nowhere to hide anything.
+    50 unit_econ_ed: So why did they sign up?
+      68 croissant_theory: Fear, mostly. Everyone else was on there.
+  67 gross_margin_gus: and that's before the discounts
+    46 flour_on_phone: oh the discounts. "boost your visibility"
+      41 gross_margin_gus: Pay us to show the shop that is already paying us.
+        123 oven_clock: chef's kiss
+        41 tidy_books: To be fair to them, the visibility is real. Some of those orders were people who had never walked past a shop. The trouble is nobody measures how many were new and how many were your own regulars tapping a screen because it was there.
+          48 gross_margin_gus: And the second group is pure loss.
+    1 flour_on_phone: yep
+607 two_wheel_rye: "A kitchen for people who weren't there."
+184 quarterly_quince: Nineteen percent of what, though?
+  132 tidy_books: A rounding error that paid for itself. I'd take it.
+    204 gross_margin_gus: One of the family posted the full table elsewhere. From memory, left over went from 7 to 12 per 100 of sales. Not a rounding error.
+      162 quarterly_quince: If that's right, on 94 of sales instead of 100 it's about 11.3 against 7. That's far more than nineteen percent up. One of those numbers is measuring something different.
+        78 gross_margin_gus: Could be the table's per year and the article's headline is after something else. Or my memory. Check it before quoting me.
+          130 quarterly_quince: Checking. Will report.
+      43 crust_and_ledger: Either way the direction is the same, and it's the direction I care about.
+139 bicycle_baguette: Delivery by bicycle within two kilometres is the sensible bit. Bread doesn't travel well and the neighbours are the customers anyway. Nobody needs a loaf from across town.
+423 station_side: That station shop is my worry. A third of its business gone and it closes. Those staff didn't get a nineteen percent raise, did they.
+  49 crust_and_ledger: The article doesn't say what happens to them. I'd hope they move to the other thirteen, since that's a lot of shops to absorb a few people. But you're right that "profit up" can be true while one street loses its bakery and someone loses a job, and the headline only has room for one of those.
+223 message_by_eight: My baker has done that with a paper list for thirty years. We reinvented the list.
+  1 oven_clock: with worse handwriting before
+    1 message_by_eight: much worse
+209 proof_overnight: The ordering cutoff is the underrated part. If you know by eight what's wanted, you bake that much. Waste on bread is the silent killer, and app orders arriving at odd hours can't be planned for.
+323 ex_shift_lead: I managed a food counter on three of these apps and what the fee doesn't capture is the mess. A tablet for each one, each with its own noise. Orders landing in the middle of the morning rush, jumping the queue of people standing right there. A rider waiting by the door looking at me while a regular waits for a coffee. When an order was wrong or late in traffic, the refund came out of us, and arguing it took longer than the order was worth. Then the reviews, which we couldn't answer properly. I'd add all that to the 28. We never costed it, and I think if we had, someone would have pulled the plug a year earlier.
+  68 flour_on_phone: the tablet noise. i still hear it
+  58 quiet_till: Refunds out of the shop's pocket for a rider's delay is the part people don't believe until it happens to them.
+    97 ex_shift_lead: Once got charged for a "missing" bag that was on the customer's own doorstep, in their own photo. Took two weeks and three messages to get back a sum smaller than the time I spent. After that I stopped arguing anything under a certain amount, which I suspect is the design.
+      78 quiet_till: Of course it's the design.
+      1 oven_clock: ouch
+  25 gross_margin_gus: This is why I distrust any analysis that stops at the commission line. The commission is the visible part. Queue disruption, refunds, extra packaging, someone's attention split in four, that all lands in "people" and "other" and looks like you're just a bit inefficient. Then you blame the staff.
+    112 ex_shift_lead: We did blame the staff. We had a meeting about speed. The speed was fine. There were simply two queues, one you could see and one inside a tablet, and only one set of hands.
+      -2 devils_crumb: Or, hear me out, your counter was just badly run by people who couldn't cope with two queues.
+138 devils_crumb: Fourteen shops with a loyal local crowd can do this. A single new shop with no crowd can't. Please don't read this as advice. Survivorship all the way down.
+  1 sourdough_sid: a fair warning
+  21 croissant_theory: It's true for the new shop. But the new shop also can't survive on losing money per order, it just takes longer to notice.
+    24 devils_crumb: Some orders that only cover ingredients are worth it, for a while, for the name.
+      22 tidy_books: "For a while" with a date on it, sure. The problem is nobody writes the date down.
+77 rye_and_reason: Did they raise prices too?
+317 the_numbers_nan: Bookkeeper for a few small food places. The pattern here is one I've seen and been unable to talk people out of. The app sales get reported as sales, the fee gets reported as a cost in a lump, and nobody ever puts the two side by side per order. So the owner sees turnover up and feels good. When you do split it, the usual finding is that the app orders are smaller, include more of the cheap items that lose on delivery, and cluster at your busiest hour. / You do not need software for this. Take one ordinary week, mark each sale as counter or app, subtract ingredients and fee from each pile, and look at what each pile leaves.
+  74 sourdough_sid: Doing this next week. Scared of what's in there.
+    51 the_numbers_nan: Good. Scared people check their sums. Pick a normal week, not a holiday one.
+      42 sourdough_sid: What if the app pile is negative?
+        97 the_numbers_nan: Then you've learned something worth a lot.
+        82 devils_crumb: Or raise app prices first. That tests whether they value delivery.
+          61 the_numbers_nan: Reasonable, if the contract allows it.
+            79 devils_crumb: Fair, I'd completely forgotten that clause exists. It's a nasty one, and it's usually on page nine where nobody looks, under a heading about something else entirely, so yes, read yours.
+        39 message_by_eight: Or keep two big items on there.
+          92 the_numbers_nan: That can work. Cakes and boxes carry a fee much better than a single loaf.
+          50 sourdough_sid: cakes it is
+  45 flour_on_phone: Printing this comment and leaving it on my boss's chair.
+  51 quiet_till: The busiest hour point is the one I never thought about. Those orders aren't extra if they push out a walk-in.
+    25 the_numbers_nan: Right. A lost walk-in never shows up anywhere.
+      1 quiet_till: that's grim
+    20 proof_overnight: We turn the thing off between seven and nine for exactly that. Some apps allow a pause.
+      23 quiet_till: Didn't know you could.
+  44 unit_econ_ed: How do you count the baker's time on each order?
+    20 rye_and_reason: I'd not bother for a first pass.
+      1 unit_econ_ed: Why not, though? Time is money.
+        26 rye_and_reason: Because it's the same bread whichever door it leaves by. The difference is the fee, the packaging and the handling.
+          21 unit_econ_ed: Handling is time, though.
+            23 the_numbers_nan: It is. If someone spends real minutes per app order, count them. In a bakery it's usually bagging, checking and handing over, so three or four minutes. It adds up faster than people expect.
+        24 proof_overnight: With a cutoff the night before, the handling nearly vanishes, because you bag in one go while it's quiet.
+          26 unit_econ_ed: So the message system is cheaper twice.
+            24 proof_overnight: Three times if you count less waste.
+22 crust_and_ledger: Wonder what they spent the extra on. I hope it was something nice for the people who start at three, and not only the roof, though I expect it was mostly the roof, it usually is the roof with these old shop buildings.
+  22 two_wheel_rye: A very calm accountant, probably.
+  20 oven_clock: Or one new mixer and a week off. In my experience a bakery with spare money buys a mixer before it buys anything a human being would enjoy, and then talks about the mixer at dinner.
+26 sourdough_sid: Elder daughter does the books. Respect to elder daughters.
+  26 does_the_books: elder daughter here. thank you
+21 message_by_eight: Three other chains asked for the numbers. I like that they just send them.
+  39 bicycle_baguette: Costs them nothing and hurts the apps.
+    42 quarterly_quince: It costs them a little if a rival down the road copies the whole thing and does it better, but I suppose bread is local enough that two chains with a message list each are not really fighting over the same two kilometres. I'd send them too.
+22 devils_crumb: Still want to see year two.
+  1 croissant_theory: Same, honestly. The first year of quitting anything has a glow. Customers make an effort because it's news. The question is whether they still message before eight on a wet Tuesday next winter.
+    1 sourdough_sid: they will if the bread's good
+      25 croissant_theory: Optimist.
+152 oven_clock: A bag with your name on it at six in the morning is better service than anything an app ever did for me. Never once did an app remember I like the dark ones.
+124 devils_crumb: Unpopular: plenty of people can't walk to a bakery at six. Delivery mattered to them.
+  59 station_side: That's a real point. My neighbour can't manage the stairs well and the app was how she got fresh anything. The article says only two of the shops deliver, within two kilometres. So if you're outside that, or near one of the other twelve, you're relying on someone to fetch it for you. A family could solve a lot of that with one rider and a list of people who need it, which is a smaller problem than serving everybody, and I'd like to think they've thought about it. The article doesn't say either way.
+    147 bicycle_baguette: A standing order and one round at seven would cover it. Milk used to work like that.
+      48 station_side: Exactly. Fixed round, known people, no tablet.
+47 quiet_till: The family sending numbers to anyone who asks is the most bakery thing possible. Come in, sit down, have a roll, here are our accounts.
+78 flour_on_phone: now do coffee
+20 crust_and_ledger: The telling detail for me is that the station shop was mostly app orders. So the one shop that looked busiest was the one with the weakest business of its own. I'd guess plenty of owners have a "station shop" and think it's their star, because the tablet never stops and there's always a rider at the door, and it's only when you take the tablet away that you find out whether anyone in the street ever came in. A bit sad, and very useful to know before you sign the next lease.
+  1 two_wheel_rye: Good point about the lease.
+  -2 devils_crumb: Or the station shop was fine and they've thrown away a third of a good location out of principle. Commuters are not going to message the night before.
+-5 app_apologist: This whole thread is cheering a company for making itself harder to buy from. Sales are down. That's customers who wanted your bread and didn't get it. You can dress it up as a loyalty story but a business that serves fewer people is a smaller business, and smaller businesses have less room when flour goes up or an oven dies. Enjoy the nineteen percent while it lasts.
+  101 gross_margin_gus: Sales you lose money on aren't room.
+    122 app_apologist: Only if every one of them lost money. You don't know that. A marginal order that covers its ingredients and fee still helps pay the rent, because the oven's on anyway. Accountants who spread fixed costs over every order and then call it unprofitable are how good revenue gets thrown out.
+      51 the_numbers_nan: The marginal argument is fair in general, and I use it. It fails when the oven is already full at that hour, or when the order replaces one at the counter.
+      24 gross_margin_gus: More money at the end. That's the test.
+        -6 app_apologist: ok, year two then.
+    -2 app_apologist: Also 28 is negotiable for a chain that size. Did they even try?

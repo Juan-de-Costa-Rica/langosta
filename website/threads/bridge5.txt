@@ -1,0 +1,87 @@
+8 bridge_poster: Source.
+528 load_path: The part that gets me is using the tide as the jack. Water in the barges, pump it out as the sea rises, and four corners go up together within nine millimeters. The hydraulic jacks only had to do the fine work. That is very calm, very old fashioned thinking.
+  378 gauge_reader: Nine millimeters between corners on 310 tons is the number I'd frame. Somebody was on those pumps reading levels every minute for hours, at night, on a floating platform, and never let one corner run ahead. Twisting that deck would have undone years of work.
+    60 barge_hand: There was one of us at each corner with a radio and one in the middle calling it. You said your number and nothing else. No chat. I have never been so quiet for so long.
+    22 torque_note: what was the calling interval between each number on the radio
+  19 spare_washer: Also the rule on page one, if there is wind, go home, and they actually went home twice. In my experience the third time somebody senior says it'll be fine. Credit to whoever held the line. Wind on a suspended deck with nothing to brace against is how you get a pendulum, and then you are no longer lifting anything, you are hoping.
+  9 strain_gauge: were the 90 tons per barge enough margin for the tide range that night?
+    17 slack_water: Spring tide would have helped and also hurt. More range but more current under the barges.
+      10 load_path: They worked at the turn for the lowering, at least. The article says slack water for the pumps going back the other way, which is when you want the barges not wandering.
+        19 slack_water: Right, and it came down eight minutes before the plan's deadline, which on a tidal job is no margin to sneer at. The first ferry was ten minutes after that. If the bearings had stuck they'd have had a deck hanging in the channel at daylight with a boat full of people waiting and the water falling.
+203 torque_note: 31 millimeters of arch opening against 33 predicted, by hand, on a 1911 structure with a century of unknowns in it. That is a very good afternoon's sum.
+  33 strain_gauge: She sat down on a coil of rope. I'd have lain down flat on the barge and asked to be left there till spring.
+    19 lockwire_lil: the most honest reaction to a correct calculation I've ever read. You spend two years being sure in meetings, and then the thing actually does it and your legs find out you weren't sure at all.
+  6 slide_fit: two mm could just be temperature. it was a night in june, but steel that size changes by more than that between supper and dawn, so I'd call it dead on and go to bed happy
+73 lockwire_lil: Worn to the shape of a spoon. A bearing doing its job for over a hundred years until it becomes a different shape altogether. I want to see the one in the library next to the drawings: what was drawn, and what a century did to it, side by side on one table.
+  18 gauge_reader: And the arch could still move on it, more or less. Barely, probably, but the drawings assumed it would roll freely, so every load for years went somewhere nobody had planned for, into the plates around it. That may be your cracked one right there.
+    9 spare_washer: not much barely about it
+    5 slide_fit: Bronze on steel with grit and salt, no grease anyone can reach without doing what these people did, and the whole weight of the deck rocking it with every cart, bus and tide. A spoon is about what I'd expect. The surprise is that the arch could still move at all, and that the plate above it had not simply worn a hole and dropped.
+  6 bolt_circle: Do we know what the new ones are? I'd guess elastomeric pads but on a heritage job maybe bronze again.
+    6 load_path: Guessing bronze with proper grease ways this time, or something self lubricating. Pads would change how the arch behaves, and you'd have to redo the analysis. Not something to do lightly.
+  9 torque_note: Whatever they are, 44 people changed eight of them in six hours with the deck in the air over their heads, each bearing seat presumably cleaned and packed to suit. That's forty five minutes each if done in sequence, so they must have run gangs in parallel. I'd love the method statement. I suspect half of the 300 pages is that six hours, with a go or no go point every hour and a plan for putting the old ones back.
+46 slack_water: go home if there's wind. perfect.
+  11 bolt_circle: Every lift plan should start that way. Most start with a page of names and phone numbers, then a page about who is allowed to say stop, and the answer should be anybody at all, but in practice it isn't.
+93 spare_washer: Nobody cheered. Good. You don't cheer at eleven centimeters.
+  22 barge_hand: We cheered at 7:52. Quietly. Then we had to untie everything, which took till nearly ten, with the ferry blowing its horn at us for doing it
+    9 spare_washer: that's the right time to do it
+  8 strain_gauge: and the rest is tidying
+80 bolt_circle: Would you reuse the jacking points for the next time?
+  5 load_path: I'd hope they detailed permanent ones under the new paint. Next time is maybe eighty years off and whoever does it will not have your notes unless the library does its job, so a plate on the steel saying lift here would be a kind thing to leave. They found the 1911 drawings by luck.
+47 gauge_reader: Page one should be in every site office on a board by the door, in big letters, with no page two.
+20 slide_fit: What do you call the gauge number the foreman was waiting for, stress or displacement? The article just says "a number".
+  21 lockwire_lil: Probably displacement at one corner. You can read it with your eyes and argue with it less than a stress figure.
+  19 strain_gauge: strain on the hangers, I'd bet
+13 deck_dweller: how long did planning take
+  14 torque_note: years, I'd imagine
+  16 barge_hand: the night crew trained on it for most of a winter with half the water
+    24 deck_dweller: wow
+39 bolt_circle: Do the barges get used again? Feels like a waste to scrap anything that has lifted a bridge.
+  22 barge_hand: They're ordinary work barges. One's carrying gravel up the coast this week.
+    11 bolt_circle: the humblest possible second act
+10 slack_water: You could not do that lift with cranes, not out there and not with the arch in the way.
+  5 load_path: a floating crane under the arch would be a sight
+  10 spare_washer: And the jacks stood on the barges, so no temporary piles. Less to remove.
+12 lockwire_lil: 1911 to now with the same eight bearings. Respect to whoever cast them.
+  6 gauge_reader: unnamed foundry, probably, and a man who checked each one by hitting it
+9 slide_fit: I have a question about the hangers. Did they detension them or leave them?
+  7 spare_washer: left on, I'd think, the deck hung from the barges
+15 strain_gauge: Worth noting that the arch moving when unloaded is not scary. Everything moves. It's only scary when it moves by a different amount than you said it would.
+6 deck_dweller: opened by 31 mm, what does opened mean
+  5 torque_note: the ends spread apart a little
+    6 deck_dweller: ah. like a bow being let go
+      6 slack_water: yes, a very small, very heavy bow, which is why the ties and the springing points had to be watched all night by someone with nothing else to do
+5 barge_hand: Ask me anything, though I will mostly say it was cold, the tea was bad and the man at corner three hummed the whole way up. Nothing else to report, honestly, which is what you want from a lift. I've been on jobs that made a better story and I did not enjoy a minute of them. The best nights are the ones where you go home, sleep, and can't think of anything to tell anyone at breakfast except the humming, which I still hear.
+  6 gauge_reader: corner three!
+5 bolt_circle: Who decides it's still enough? Flags on the ferry is a nice test but I assume there was an anemometer somewhere too, and a figure in the plan that nobody was allowed to argue with.
+  5 lockwire_lil: There'd be a limit written down, and the flags are for morale. You watch the flags because you can see them from the barge, and the man with the wind readout is in a cabin. When the flags stir, everyone looks at the cabin.
+    6 barge_hand: exactly like that, yes
+6 load_path: Great write up, by the way. Rare to see the actual numbers in one of these, and rarer to see the night it didn't happen mentioned at all. Most press reports would have you believe they turned up and it went up.
+  7 strain_gauge: two nights, didn't
+    5 torque_note: it counts
+6 spare_washer: the library should get the method statement too
+  3 gauge_reader: seconded, and the gauge logs, all of them, including the boring ones from the nights they went home, since the boring ones tell you what the structure does when nothing is happening.
+    2 slide_fit: In eighty years a student will read them, find that one sensor drifted all evening, write a whole paper on it, and discover it was a gull sitting on the box. That is how my own thesis went, more or less, except it was a cow leaning on the post and it took me until May.
+      3 bolt_circle: oh no
+3 deck_dweller: As someone who knows nothing, the 90 tons of water confused me. Is it that the barge gets lighter so it floats higher?
+  2 slack_water: Yes. Pump out 90 tons and it wants to sit higher, and since it's holding the deck it pushes up with that extra lift, with the tide helping at the same time.
+    6 deck_dweller: brilliant, thank you
+    3 barge_hand: and you pump it back to come down
+      2 lockwire_lil: simple
+        3 spare_washer: Simple to say. Terrifying at 2am.
+3 strain_gauge: I'd want two pumps per barge at least, plus a spare
+  3 barge_hand: three
+    2 bolt_circle: of course it was three, the man at corner three again
+3 torque_note: One thing I'd like to know is what the stop rule was after the lift had started. Go home for wind is easy before you begin. With the deck up and a breeze coming, do you carry on with the bearings or put it straight back down? Somebody must have written that line.
+  3 load_path: put it down, I'd guess
+    3 slide_fit: I'd guess the same, unless a bearing was already out, and then it gets interesting, which is why you change them in pairs or however they did it, so you always have something to sit on.
+      2 gauge_reader: gang work, four at a time probably
+3 deck_dweller: what a job
+2 deck_dweller: thanks, all of you
+  3 barge_hand: it was a good one
+3 bolt_circle: Get some sleep, all of you, you sound like you were there.
+  2 spare_washer: some of us were
+    3 load_path: and the rest wish we had been
+3 lockwire_lil: page one, everybody, on your way out
+  3 slack_water: if there is wind
+    3 torque_note: go home
+2 strain_gauge: night all

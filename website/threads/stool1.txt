@@ -1,0 +1,49 @@
+144 shaving_heap: That's a proper stool.
+  158 three_legs_good: Thank you! It has all of its legs and most of my fingers helped.
+    70 bevel_bert: most of them?
+      25 three_legs_good: All ten survived. One has opinions about chisels now.
+106 glue_line_gail: Old gate oak with one chisel is doing it on hard mode. Did you hit any nails?
+  39 three_legs_good: Two. The chisel found the second one for me.
+57 quartersawn_q: Wobbles only on floors that are flat is the best defect report I've read. Make one leg the long one on purpose and call it a feature.
+  22 three_legs_good: I have been calling it a floor problem. My family disagrees with me.
+    18 quartersawn_q: Your family owns flat floors. Unforgivable.
+29 dovetail_dee: Which one chisel? Width?
+  29 three_legs_good: An 18 mm bench chisel that was my grandfather's. I sharpened it on the underside of a mug until a neighbour saw and lent me a stone.
+    13 dovetail_dee: The mug trick is real. The stone is better.
+  47 sawhorse_sol: One thing I'd change: chamfer the bottom edge of each leg. Oak splinters along the grain when you drag it.
+    19 three_legs_good: Oh good idea. I can do that with the one chisel.
+15 knot_counter: How are the legs joined?
+  12 three_legs_good: Round-ish tenons into square-ish holes, with wedges.
+10 pith_and_vinegar: Three legs or four? Your name suggests an answer.
+  6 three_legs_good: Four. The name was a plan that changed.
+    6 pith_and_vinegar: Three legs never wobble, on any floor, flat or otherwise.
+      6 three_legs_good: That's why it was the plan. Then I had four good bits of gate and got greedy.
+8 rasp_rita: Check the end of the wedges. If the slot runs with the grain of the seat you can split it later. It should cross the grain. I can't tell from your description, so look before you sit on it with a guest.
+  4 three_legs_good: Checked. Across. Pure luck, I didn't know that.
+6 bench_dog_bo: Four weekends is quick. My first took a season and is now kindling, which it was always working towards.
+  2 three_legs_good: Mine nearly was, on weekend two.
+4 mallet_and_mug: Finish it with oil, not varnish. Oak that's been outside has seen enough.
+  4 three_legs_good: Linseed? I have half a tin of something.
+    4 mallet_and_mug: Linseed's fine. Hang the rags outside to dry.
+4 plane_jane: Lovely colour from that gate. Don't sand it all away.
+  2 three_legs_good: I stopped when the grey came off.
+4 shaving_heap: For the wobble, stand it on the flattest thing you have, slide a pencil on a block round all four feet, and cut to the line. Ten minutes.
+  2 three_legs_good: Trying this Saturday. Thank you.
+7 spalted_sam: keep the wobble
+  4 three_legs_good: The people have spoken, twice.
+18 kerf_and_turf: That's better than my first and I had a whole workshop.
+10 offcut_oli: Old gate wood is the best wood.
+24 glue_line_gail: Beware of tannin. Iron in oak goes black if it gets wet.
+  2 sawhorse_sol: the two nail holes will show it
+4 bevel_bert: Very nice.
+4 rasp_rita: Good proportions too.
+4 knot_counter: Seat looks comfy, is it dished at all or flat?
+4 dovetail_dee: Make a second one now.
+  4 pith_and_vinegar: Then a third.
+    2 quartersawn_q: you'll need more gate, though, obviously
+2 offcut_oli: I'd leave the tool marks, they tell people you made it yourself.
+2 plane_jane: And date it underneath, future you cares.
+  2 bench_dog_bo: seconded, date it
+2 kerf_and_turf: One chisel. Respect to you.
+2 mallet_and_mug: Now go and sit down.
+2 spalted_sam: photo of the gate next time

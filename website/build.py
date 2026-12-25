@@ -7,6 +7,7 @@ the repo: its files stay in /trailer/ on the web host.
 """
 import base64
 import functools
+import io
 import json
 import os
 import re
@@ -15,15 +16,17 @@ import subprocess
 import sys
 import tempfile
 import threading
+import urllib.error
 import urllib.request
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from unittest import mock
 
-from langosta import articles
+from langosta import articles, stills
 from langosta.app import App
 from langosta.config import Config
 from langosta.pages import STATIC
+from langosta.redlib import Redlib
 from langosta.server import make_server
 from langosta.web_client import Page
 from tests.fake_redlib import FakeRedlib
@@ -38,7 +41,8 @@ CARDS = {"GitHub Sponsors": "", "Ko-fi": ""}  # pages that take a card; one show
 COFFEE = {"Bitcoin": "", "Ethereum": "0x55DE05974F8590ee9F4d013E1b63FcC68661136E"}  # receiving addresses; the section shows once one is filled in
 GUIDES = {"guide/": "guide.html", "guide/redlib/": "guide-redlib.html"}  # address: source file
 PICTURE_HOST = "https://pictures.example"  # articles need a full address for their picture
-OWN_PATH = re.compile(r"""(?<=["'`(])/(?=(?:posts|assets|settings|subs|session|img|preview|list\.json)\b)|(?<=href: ")/(?=")""")
+OWN_PATH = re.compile(r"""(?<=["'`(])/(?=(?:posts|assets|settings|subs|session|img|preview|still|list\.json)\b)|(?<=href: ")/(?=")""")
+GIF_ADDRESSES = {r"/^\/(img|preview)\/": r"/^\/demo\/(img|preview)\/", '"/demo/still" + pathname': '"/demo/still" + pathname.slice(5)'}  # in gif.js
 STORY = "/demo/posts/bridge1/"
 PAGE_PICTURES = (("list", "/demo/?picture", "1240,1000"), ("post", f"{STORY}?picture", "1240,800"), ("phone", "/demo/?picture", "390,800"),
                  ("story", f"{STORY}?picture=comments", "960,800"), ("story-phone", f"{STORY}?picture=comments", "420,960"))
@@ -66,15 +70,28 @@ window.onload = () => {
 
 def web_page(url, timeout=20):
     """The made-up article at `url`, as a news site would send it."""
+    if url not in posts.ARTICLES:
+        raise urllib.error.URLError("no copy of a made-up page")
     site, title, picture, paragraphs = posts.ARTICLES[url]
-    prose = "".join(f"<p>{paragraph}</p>" for paragraph in paragraphs)
-    return Page(f'<title>{title}</title><meta property="og:site_name" content="{site}">'
-                f'<meta property="og:image" content="{PICTURE_HOST}/img/{picture}.svg"><article>{prose}</article>', url)
+    head = f'<title>{title}</title><meta property="og:site_name" content="{site}">'
+    if picture:
+        head += f'<meta property="og:image" content="{PICTURE_HOST}/img/{picture}.svg">'
+    if url in posts.STARTS:
+        return Page(f'{head}<meta property="og:description" content="{paragraphs[0]}">', url)
+    prose = "".join(paragraph if paragraph.startswith("<") else f"<p>{paragraph}</p>" for paragraph in paragraphs)
+    return Page(f"{head}<article>{prose}</article>", url)
 
 
 def in_demo(text):
     """`text` with every address of the app moved under /demo/."""
     return OWN_PATH.sub("/demo/", text.replace(PICTURE_HOST, ""))
+
+
+def _replace(text, change):
+    old, new = change
+    if old not in text:
+        raise ValueError(f"the app's script no longer has {old}")
+    return text.replace(old, new)
 
 
 def save(path, content):
@@ -86,11 +103,13 @@ def save_demo(out):
     fake = FakeRedlib(posts.posts(), posts.popular())
     fake.elsewhere = posts.elsewhere()
     fake.start()
-    with tempfile.TemporaryDirectory() as folder, mock.patch.object(articles, "get_public", web_page):
+    no_video = mock.patch.object(Redlib, "_add_light_gifs", lambda *args: None)  # a folder of files has one answer for an address, whatever its query
+    with tempfile.TemporaryDirectory() as folder, mock.patch.object(articles, "get_public", web_page), no_video:
         app = App(Config(redlib_url=fake.url, data_dir=folder, session_file=f"{folder}/session.txt"))
         app.redlib.pause = 0
-        for sub, topic in posts.MORE_SUBS.items():
-            app.store.change_settings(lambda settings: settings.with_sub(sub, topic))
+        for topic, subs in posts.MORE_SUBS.items():
+            for sub in subs:
+                app.store.change_settings(lambda settings: settings.with_sub(sub, topic))
         app.refresher.refresh()
         server = make_server(app, ("127.0.0.1", 0))
         threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -113,13 +132,20 @@ def save_demo(out):
         told = [other for post in shown for other in app.feed.story_of(post["id"])]
         for post in {post["id"]: post for post in shown + told}.values():
             save_page(f"/posts/{post['id']}")
-            for part in ("comments", *(["article"] if post.get("link") else []), *(["media"] if post.get("image") else [])):
+            for part in ("comments", *(["article"] if post.get("link") else []), *(["media"] if post.get("image") or post.get("video") else [])):
                 save(out / f"posts/{post['id']}/{part}.json", get(f"/posts/{post['id']}/{part}.json"))
         server.shutdown()
         fake.stop()
     for file in (file for file in STATIC.rglob("*") if file.is_file()):
         ours = file.suffix in (".js", ".css") and "vendor" not in file.parts
         save(out / assets.strip("/") / file.relative_to(STATIC), in_demo(file.read_text()) if ours else file.read_bytes())
+    script = next(out.glob("assets/*/js/gif.js"))
+    script.write_text(functools.reduce(_replace, GIF_ADDRESSES.items(), script.read_text()))
+    for file in (HERE / "gifs").glob("*.gif"):
+        still = stills.first_picture(io.BytesIO(file.read_bytes()).read)
+        for folder in ("img", "preview/pre"):
+            save(out / folder / file.name, file.read_bytes())
+            save(out / "still" / folder / file.name, still)
     for name, draw in pictures.ALL.items():
         save(out / f"img/{name}.svg", draw())
         save(out / f"preview/pre/{name}.svg", draw())  # the small one of the list

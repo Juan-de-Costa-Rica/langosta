@@ -17,7 +17,7 @@ from collections import Counter
 from pathlib import Path
 from unittest import mock
 
-from langosta import articles, pages, posts, reddit_session, redlib, web_client
+from langosta import articles, pages, posts, reddit_session, redlib, store, web_client
 from langosta.app import App
 from langosta.config import Config
 from langosta.server import make_server
@@ -478,6 +478,43 @@ class Articles(AppTest):
         self.web.clear()
         self.assertEqual(json.loads(self.call("/posts/bridge1/article.json")[2]), first)
         self.assertEqual(self.page("/posts/bridge1")["article_state"], "ok")
+
+    def test_after_an_update_an_article_is_read_again_once_it_is_opened(self):
+        def opened():
+            return json.loads(self.call("/posts/bridge1/article.json")[2])
+        self.web[self.url] = ARTICLE
+        with mock.patch.object(store, "__version__", "0.9"):
+            self.app.articles.get(self.url)
+        self.web[self.url] = ARTICLE.replace("The bridge", "The new bridge")
+        self.assertEqual(self.app.articles.get(self.url)["title"], "The bridge", "a refresh reads nothing again")
+        self.assertEqual(self.page("/posts/bridge1")["article_state"], "ok")
+        self.assertEqual(opened()["title"], "The new bridge")
+
+        an_hour_ago = time.time() - 3600
+        self.app.store.save_article(self.url, opened(), an_hour_ago)
+        with mock.patch.object(store, "__version__", "2.0"), mock.patch.object(articles, "wayback_copy") as archive:
+            self.web[self.url] = self.error(403)
+            self.assertEqual(opened()["title"], "The new bridge", "the old copy stays")
+            archive.assert_not_called()
+            self.web[self.url] = ARTICLE
+            self.assertEqual(opened()["title"], "The new bridge", "and is not asked for at every visit")
+        self.assertEqual(self.app.store.article(self.url)[0], an_hour_ago, "nor kept for longer")
+
+    def test_after_an_update_a_start_from_the_archive_is_looked_for_again(self):
+        self.web[self.url] = '<title>The bridge</title><meta name="description" content="Every pier of the harbor and its ferries, on one map.">'
+        self.web[articles.WAYBACK + self.url] = f"<article>{PROSE}<p>This article appeared in the harbor section of the printed paper on Monday.</p></article>"
+        with mock.patch.object(store, "__version__", "0.9"):
+            before = self.app.articles.get(self.url)
+        self.assertIn("archived", before)
+        self.assertEqual(self.app.articles.get(self.url, is_opened=True), before)
+
+    def test_after_an_update_a_failed_article_gets_another_try(self):
+        self.web[self.url] = self.error(403)
+        with mock.patch.object(store, "__version__", "0.9"):
+            self.app.articles.get(self.url)
+        self.web[self.url] = ARTICLE
+        self.assertEqual(self.page("/posts/bridge1")["article_state"], "")
+        self.assertEqual(json.loads(self.call("/posts/bridge1/article.json")[2])["title"], "The bridge")
 
     def test_the_list_shows_small_pictures_and_a_gallery_opens_in_place(self):
         self.fake.posts.append(Post("boats1", "space", "Boats", 5000, gallery=("/img/a.jpg", "/img/b.jpg")))

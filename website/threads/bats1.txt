@@ -1,0 +1,200 @@
+55 nightshift_bio: I record frogs for a living, and the transplant result is what sold me.
+  47 curious_ox: Why that part? The forty roosts seems like the bigger deal to me.
+    5 nightshift_bio: Because forty roosts only shows they differ. Moving pups shows that the difference is learned and not inherited.
+  53 accent_coach: So there are bats with a small town accent. I grew up in one of those places and you can hear exactly which side of the hill someone is from.
+    13 kestrelhour: Same here. My cousins live nine miles off and say "bath" completely differently.
+      17 marl_pit: nine miles is basically abroad
+      8 kestrelhour: it is where I'm from
+      5 tarn_and_fell: In my village you can tell the two primary schools apart by how they say the word for bread. I am not joking.
+  12 methodical: Forty roosts is a good sample, but all from one valley. I'd like to see it repeated somewhere flat, or somewhere with much bigger colonies, before I believe it's a general thing and not a quirk of that valley.
+  17 pipette_pat: Valleys are also the worst case for this. Ridges cut down how much roosts hear each other, so of course they drift apart. Do the same on an open plain and I'd bet the lines blur a lot. The interesting test would be a place where the colonies are mixing all night at the same feeding spots and still keep separate calls anyway. That would tell you the dialect is being held on purpose.
+    31 methodical: Exactly. Feeding overlap is the thing to measure. Do the two roosts two kilometers apart share a river?
+      14 sallow: Two kilometers is nothing to a bat. They would certainly overlap.
+        18 methodical: Then it's even more interesting that the difference holds. I'd want the numbers on how often neighbours meet, though.
+359 hornbeam: The part about older animals keeping their accent is me, forty years after moving. I have tried. My children imitate me at dinner and the dog has started to leave the room when I say "water". The accent is not going anywhere.
+  157 lichenlover: My dad moved countries at twenty and still counts in the old language. Some things set early.
+    47 comfrey: Counting is the last thing to go. Also swearing at the car.
+    23 elderflower: I swear at the car in two languages
+  40 foxglove_f: So there is a window. Pups moved in the first week learn the new calls, adults don't. I'd love to know where the line is. Week three? Month two? If they moved some at every age you could draw the curve and see whether it closes sharply or just fades out, like it seems to with songbirds.
+    73 sedgewick: Songbirds have both kinds, some close early and some stay open for life.
+      80 foxglove_f: Then that's the question for bats. A species that lives this long might not shut the door completely. Moving juveniles a few weeks old would be the obvious next study.
+        82 stonechat_s: Ethics boards love that one.
+          5 foxglove_f: it was a thought, not a grant
+8 plover_egg: Please explain like I'm a tired person on a bus: are these calls the ones they hunt with, or the chatting ones?
+  9 nestwatch: The article just says "calls". The hunting clicks are tuned to the job, so I'd guess the differences are mostly in social calls, but that's me guessing. A rise or fall at the very end is the kind of thing you could change without breaking the echo.
+    14 larynx_lab: I'd guess the same. It would be a strange trade to make your sonar worse to show which house you're from.
+      16 sonogram: Some species do adjust their echolocation calls to each other, for instance to avoid jamming when many fly close together. So it isn't impossible that the roost signature sits in the hunting calls too. The nice way to check is to record lone bats on their way out, away from the colony, and see if the rise or fall is still there. If it is, it travels with the animal. If it only shows up at home, it is more like a greeting than an accent.
+        7 larynx_lab: Good test. A greeting and an accent are two different claims, you're right.
+2 wrenbox: bat slang
+3 halfmoon_crane: Do they understand each other though?
+256 dunnock_d: Can a bat from the rise roost and one from the fall roost still talk, or is it gibberish?
+  213 nettlesoup: probably just sounds posh
+  117 otterslide: Humans manage with much bigger differences. I assume they get the gist and think the other one sounds funny.
+    37 quernstone: That is the kind of thing you can actually test. Play one roost's calls at another and watch who turns their head. If they react the same to strangers and neighbours, the dialect isn't carrying much. If they go quiet or move away, it is.
+      37 moorcock: Playback studies with bats are fiddly because the speaker has to reproduce very high frequencies. Ordinary speakers can't do it at all.
+        19 quernstone: True, but the gear exists. Fiddly isn't impossible.
+5 yew_hedge: The slowed down part is lovely. You can't hear any of it, and then ten times slower it turns into something that sounds like a question.
+686 pondskater: I want the audio. Someone please post the rise and the fall side by side.
+  222 tinder_box: Ten times slower is a neat trick. A sound that lasts a few thousandths of a second becomes long enough that your ear can pick out its shape, and the pitch drops into the range we can hear. Most of the "bat songs" you've ever heard online were made this way, so don't picture them singing like that in real life. It's closer to a very fast squeak.
+    120 vetch_row: Thank you, I had genuinely imagined them sounding like that. A slow mournful whistle in a cave. Turns out it's a mouse on a trampoline. My whole childhood picture of a cave at night has to be redone, and I am not happy about it. I was also sure whales were actually that slow. Please don't tell me.
+      122 tinder_box: The whales really are that slow. You can keep those.
+        141 vetch_row: oh good. I needed one thing
+      62 corvid_clerk: Some baleen whale calls are so low that they have to be sped up for us to hear them. So it goes the other way too. Somewhere there is a recording of a whale played fast that sounds like a perfectly ordinary bird, and it upset me more than it should have.
+        86 vetch_row: I said I didn't want to know any more.
+          41 corvid_clerk: Sorry. One last one and I'll stop. Some songbirds have dialects that shift over the years, so a recording from a few decades back can get a much weaker reaction from birds today. They treat it like somebody using old slang. I'd love to know if bat roosts drift like that too.
+            63 gorsebush: keep going actually
+            68 corvid_clerk: you asked for it
+            28 ringo_vole: Three summers would show some drift.
+            26 wrenbox: Or one very long one.
+355 lapwing_l: bat hipsters
+  219 ashgrove_: I wonder if the pups get mocked for it.
+  32 copse: The moved ones are bilingual for a day.
+    51 hazelnutter: Or they never had the old one to begin with. First week is very early. It's less like moving a kid to a new school and more like a baby who was born there.
+      11 copse: Fair, I was picturing a tiny confused bat with a suitcase.
+137 millrace: Who records forty roosts? That's an insane amount of nights.
+  51 teasel: Someone with very patient friends and a car. I've done two roosts and I was exhausted.
+    34 millrace: Two sounds like plenty, to be honest. What did you find?
+      24 teasel: Mostly that batteries die at dusk and never at noon.
+        41 reedbunting: The universal law of fieldwork.
+          24 dabchick: It applies to weddings too.
+            35 harrier_h: and tractors
+        5 bittern_b: bring spares
+231 nightshift_bio: From the frog side, the hard part isn't the recording, it's labelling. You come home with hundreds of hours and then someone has to sit and mark every call, by ear or with software that you then have to check by ear.
+  61 burdock_: Software is much better at this than it used to be, though you still spot-check it or you end up publishing a paper about a squeaky gate.
+510 grebe_club: What I find fun is the dawn problem. Thousands of bats coming home in a few minutes and each one has to find the right door. A neighbourhood accent would help.
+  179 sorrel: Except forty roosts in one valley, do they really mistake their houses?
+    149 grebe_club: In the dark, in a crowd, coming from kilometres off? I get lost in my own car park.
+      122 yaffle: same, every single time
+    8 linnet: The article says it's still open. Could be homing, could be nothing at all, just drift.
+      17 sorrel: Nothing at all is my money.
+        20 rowanberry: Drift with no purpose is very common. Accents in people mostly started like that.
+          51 redshank: And then people decide the accent means something and keep it on purpose.
+601 shrewd_shrew: "Learned from neighbours, not just parents" is the headline I'd pick. Much stronger than the dialect angle.
+  242 smew: the pups agree
+  142 goosander: Peer pressure starts in week one. Great.
+    93 wheatear: Teenagers were always going to sound like their friends.
+      30 purple_sandpiper: My daughter came home from nursery saying a word the way her teacher says it and will not be corrected by either of us.
+        11 orchard_owl: They choose their own role models at three.
+192 twite: Can someone who actually works on bats say whether this is surprising? I had a vague idea some species were already known to learn calls.
+  309 larynx_lab: Not a shock. There is earlier work on vocal learning in a handful of bat species, mostly on captive animals. What's nice here is that it's wild roosts, over several years, with a moving experiment on top.
+    74 twite: That's a useful answer, thanks. So it's more confirmation than revelation.
+      35 larynx_lab: Mostly, yes. Confirmation in wild animals is worth a lot, though. Captive colonies do odd things because there are so few individuals and no real neighbours.
+    163 snipe_hunter: This is why I read the comments.
+      14 sanderling: seconded, very useful
+29 mayfly_may: How did they know which pup ended up where? Do you ring them? Paint them? I refuse to believe they just remembered faces.
+  68 knotgrass: Usually little bands or tags.
+    69 nestwatch: Small forearm bands, or tiny microchips under the skin.
+  -1 dr_no_grant: Or they didn't, and half of this is wishful labelling. I've seen enough bat studies with tiny samples of moved animals to be careful. How many pups actually made it to adulthood?
+186 dr_no_grant: Fine, but the article doesn't give the number of moved pups, and that's the whole claim.
+  13 methodical: That's fair. If it's six pups, the result is a nice story. If it's sixty, it's a finding. I'd want to see the paper before arguing either way, and whether the people doing the call analysis knew which pup came from where.
+    30 dr_no_grant: Blind scoring. Thank you. Nobody ever mentions it.
+      33 pipette_pat: You can largely avoid the blinding problem by letting a classifier do the sorting, as long as it was trained on calls that didn't come from the moved animals. Then nobody's hopes get into it.
+        11 dr_no_grant: A classifier can learn the microphone instead of the roost. Different site, different echo, and it gets 95 percent for the wrong reason.
+          43 pipette_pat: Which is why you move the microphones around. It's a solvable problem.
+            5 moth_snack: Solvable on paper, anyway.
+            2 scoter: nerd fight
+            50 sedgewick: A friendly one. I'd watch a whole series of two people arguing about where the microphone goes.
+30 fernseed: peer review soon
+92 peatbog: bat paperwork intensifies
+49 rook_and_reed: I have a loft with about thirty bats. Should I be recording them?
+  16 nestwatch: Please don't go up there and bother them, and check the rules, they're protected in many places.
+    4 rook_and_reed: wasn't going to
+  2 halfmoon_crane: Recording from the garden at dusk disturbs nobody and you can hear them on a cheap detector.
+    216 turnstone: Detectors are great fun.
+      18 rook_and_reed: Ordered one. My family already thinks I've lost it because I named the big one Wobble. They can't tell them apart.
+        3 stoatly: Neither can you. That's six different bats called Wobble.
+          201 rook_and_reed: He has a very distinctive wobble.
+            326 brambling: He's from out of town.
+            57 rook_and_reed: That explains a lot. He arrives late, he goes back out, and he lands on the wrong beam first every single time without fail.
+            63 brambling: Poor thing has the wrong accent and nobody will tell him where the good beam is. Week one was so long ago.
+            109 greenshank: I would die for Wobble.
+        106 firecrest: Update us when the detector arrives. This is now my favourite thread.
+38 hollow_oak: One thing I wonder about is whether the dialect changes when two roosts merge, say after a building gets knocked down. That happens more than you'd think with bats that live in roofs. You'd get a natural experiment without anyone moving a single pup, and you could follow which way of calling wins.
+  28 zeiss_and_shine: Or they invent a third one, the way kids do when two groups are thrown together.
+    28 mossy_slide: oh that would be wonderful
+  81 warbler_w: It has been seen in some birds. Two populations meet and you get a mixed song in the middle for a few years.
+    18 quillfeather: And then the middle one takes over and the grandparents complain that nobody sings properly anymore.
+      15 lamprey_lou: In thirty years a bat will be on a forum saying the young ones don't finish their calls right. Some things are universal.
+        9 gullwatch: every single species
+85 merlin_m: Cute, but what's the use?
+  146 godwit: Basic research rarely comes with a use printed on it. Knowing that some mammals learn their sounds from the group gives you another animal to study how that learning works, and there aren't many to choose from. That matters for understanding speech.
+    28 merlin_m: Speech is a stretch, isn't it? They're squeaking a little higher or lower at the end.
+      17 godwit: A stretch if you say bats talk. Not if you say the machinery for copying a sound is rare and worth looking at wherever it turns up. We are one of very few mammals that do it.
+  32 coral_cross: I'd add that it matters for conservation in a small way. If you move a colony because of building work, you're moving a little culture, and the animals may not fit in wherever they end up. Worth knowing before you do it.
+    8 kittiwake: tiny culture, huge deal
+11 fulmar: Is "dialect" the right word? Seems loaded for a rise or a fall.
+  2 guillemot_g: Biologists use it for birds all the time. It just means a local way of doing the call that is shared.
+    3 fulmar: Sure, but the public reads "dialect" and pictures grammar and little bat words. "Regional signature" would be duller and more honest, and nobody would click it, which I suppose answers my own question. Still bugs me.
+      58 puffin_pete: It bugs me less than "bats talk to each other like humans", which is what another site will say by Friday.
+        22 razorbill: My bet is "scientists crack bat language", with a stock photo of a fruit bat from the wrong continent and a quote from someone who studies dogs.
+14 ternstile: I spent two years on a fruit bat project before moving on to something with daylight hours, so a few thoughts for anyone wondering how this looks from the inside. Moving pups is nerve-wracking. The mother has to be found, the foster group has to take the newcomer in, and you check for weeks that it is feeding. A lot of attempts simply don't happen because the timing is wrong or the weather turns. So even a modest number of successfully moved animals is a great deal of work. The other thing is that bats recognise individuals very well, so when I hear "each roost has its own way of calling", I wonder how much is roost and how much is a few loud families. Averaging over many callers helps, but it never fully goes away.
+  12 methodical: The loud families point is good. If one large family makes up a third of a roost, the roost average is partly a family average, and the pups they adopt would still pick it up. You'd get the same result as a real group dialect. Does the difference remain if you sample one bat per family? I doubt anyone knows the families without genetics, so that means wing punches and a lab.
+    2 ternstile: Yes, and that's a fourth summer.
+      154 cormorant_c: and a fifth grant
+    10 shag_rock: Still, the adopted pups having the new call means it travels without blood. Loud family or not.
+      52 ternstile: Agreed, that part stands. The argument is only about what exactly they're copying: a roost habit or a few dominant voices.
+        56 eider_down: Humans copy dominant voices too.
+          52 mallard_m: Have you heard any office after a new boss?
+            9 gadwall: Within a month of our manager starting, the whole floor said "going forward" before every sentence. Nobody decided it. I caught myself saying it to my cat.
+            7 teal_appeal: We had a "circle back" outbreak like that. It only ended when the man left, and even then one person in accounts carried it for another two years like an old bat in a new roost. We just let her have it.
+            19 wigeon_w: The adults keep the old accent, the pups take the new. Accounts department confirmed as fully grown.
+            30 shoveler: Poor accounts. They're the only ones who read the article past the first paragraph, I bet.
+8 pochard: Back to the bats: what happens to a pup moved in week one if the new mother calls differently? Is it confused at first, or does it simply not have anything to unlearn yet?
+  6 nestwatch: Probably nothing to unlearn. Week one is very early.
+  22 sonogram: There's some evidence pups hear a lot before they can produce much, a bit like a human baby listening for months before the first word. So the first week move mostly changes what goes into the ears during the long quiet stage, and by the time they are babbling, the new roost is the only model they have had for a while.
+    17 pochard: Bats babble? Please tell me this is true, I need it to be true today.
+      6 sonogram: Some do, really. Pups in at least a few species produce long strings of mixed adult-like syllables, repeated and jumbled, over weeks. People compare it to infant babbling because it has a similar rhythm and seems to be practice. I wouldn't push the comparison too far, but the sound of a young bat rehearsing, slowed down, is extremely charming.
+        14 pochard: This is the best sentence anyone has written to me all month. I am going to go and find a recording and then make everyone at home listen to it over dinner, whether they like it or not.
+        8 oystercatch: My toddler does the same thing at 5 a.m. I did not find it charming until now. Still don't, actually.
+          7 avocet_a: slow it down ten times
+            7 oystercatch: Then it lasts until noon, no thanks.
+          7 sandmartin: Parents of the valley, we salute you.
+8 sandpiper_sam: What I like about this study is how ordinary the method is. Put a microphone by a roost, go back the next summer, go back again, write it all down. No brain scans, no genetics, no giant machine. A clever question about which animals a pup listens to, and then the patience to move a few of them gently and wait a season to see what comes out. It is the sort of work that gets no money for years and then everyone shares it for one day.
+  7 phalarope: One day is better than none.
+    11 stint_s: Then back to arguing about whether cats think we're big cats.
+      23 knot_tier: They think we're bad cats.
+52 ruff_and_tumble: I'm a speech therapist and I want to push back a little on the thread's "it's just like human accents" mood. With people, adults can shift their accent quite a lot if they are surrounded and motivated, and plenty do, sometimes without noticing. If the older bats kept theirs completely, that sounds more rigid than most of us are. It may be a real difference in how plastic the adults are.
+  47 foxglove_f: Good point. I'd want to know how long the moved adults were followed. A year is different from a month.
+    34 ruff_and_tumble: Yes, and whether they were motivated, for want of a better word. A bat that does fine with its old calls has no reason to change.
+      80 quernstone: There's work on some species where adults do slowly shift toward the group, over months. So "kept their accent" might only mean kept it for as long as anyone was listening. Three summers sounds long, but for an adult moved in the second one that leaves a single season of recording afterwards, if I read the design right. Which I may not.
+        55 foxglove_f: You're reading a design from four paragraphs, so go gently.
+          33 quernstone: guilty. I'll wait for the paper
+            5 godwit: we all will
+  10 scaup: The article says animals that moved kept their accent. It does not say completely, so there's some room.
+    1 garganey: Nuance in my comment section? Unheard of.
+      3 pintail: Pleased to report the fighting has resumed further up, though.
+29 eiderdoc: As someone with a hearing aid: the idea that there's a whole conversation above everyone's heads that none of you can hear either is very comforting to me.
+  51 garganey: Welcome to the club, all humans.
+    15 bufflehead: There's a lot going on up there on a summer night. Moths are listening for the bats and dodging, some click back to jam them. It's a whole war in complete silence, from where we sit.
+      34 eiderdoc: Now that I did not know. Moths that jam sonar. I came for accents and I'm leaving with arms races, and I'm going to tell my grandson about the moths first.
+        2 merganser: Tiger moths are the famous ones for it. They make clicks with a little organ on the side of the body, and in experiments bats that were about to catch them often miss. Some of it works as a warning that the moth tastes bad, and some seems to scramble the echo. Which one dominates depends on the moth, and people spent years sorting that out with high speed cameras in dark flight rooms. It's one of my favourite bits of biology and it has nothing to do with this post, sorry.
+          5 smew: Don't apologise, this is what the thread is for. Now I want to know whether bats in moth heavy valleys call differently, and whether that would be taught to pups along with everything else.
+            6 merganser: Unknown, as far as I know.
+            5 wheatear: If hunting tricks were passed on through calls, that's a much bigger story than a rise or a fall. I'd guess no, and that they learn hunting by following mum. But I've been wrong about bats before, mostly about where they go in winter.
+            2 siskin: where do they
+            5 wheatear: Caves, cellars, hollow trees, and apparently once the folds of my patio umbrella.
+            4 dunlin: rude guest
+            6 bunting_b: It was there first, ask it.
+14 lark_ascending: saving this
+13 redpoll: I read this to my class of eight year olds today, at least the pups part.
+  8 serin: And? Did they buy it? Eight year olds are a tough crowd for anything without a video.
+    8 redpoll: Better than expected. One asked if a bat moved to our school would sound like us, and we spent twenty minutes on it. Then another wanted to know if the moved pups missed their old friends, and that was harder. I said they were very small and probably made new ones. A boy at the back said he moved in first grade and still misses a kid called, well, his friend. So we talked about that instead of bats until the bell. Then they all wanted to do squeaks in two different dialects on the way out. My colleague next door was not pleased.
+      9 serin: That is a lovely lesson and you should tell your colleague it was science. Both roosts, the rise and the fall, correctly reproduced at full volume in a corridor. The head teacher cannot argue with fieldwork. Though maybe slow them down ten times next time, for the sake of the walls. I moved a lot as a child and I'd have liked a teacher who let that conversation happen.
+        7 redpoll: Thank you, that's kind. The boy asked if we can record the class next to the one downstairs and compare. I said yes before thinking about the permissions, so that's my weekend.
+          5 whimbrel: Do the downstairs class first, they're the control.
+          37 ortolan: Tell us which one ends with a rise.
+            3 nightjar_n: Kids already end every sentence with a rise anyway? It all sounds like a question? You might need a better feature to measure than that. Maybe how they say "miss".
+            2 chiffchaff: nice catch, honestly
+3 hobby_h: I love that a study about rodents with wings has turned into a lesson about moving house. This is a good corner of the internet today.
+  3 quail_q: Not rodents! Their own order entirely. Sorry, it's a reflex.
+    2 hobby_h: You're right and I've been told this before. My aunt keeps a list of animals that are not what people think and reads it at birthdays. Bats are near the top, along with pandas being bears after all. I'll add myself to the list of people who never learn. Sorry, aunt.
+      2 quail_q: Your aunt sounds like my kind of party.
+2 sparrowhawk: For anyone wanting to hear bats without buying anything: stand near a pond on a warm evening, just after sunset. Some people, mostly young ones, can hear the low social squeaks of certain species as tiny chirps. You won't get the dialect, you won't get the hunting calls, but you'll know they are there, and that's nice on its own.
+  6 kestrel_kay: I could hear them at twelve and I can't now. Nobody warned me that was the last summer. If you have children, take them out this year and ask what they can hear that you can't.
+    9 sparrowhawk: That is oddly sad and very good advice. My father used to ask me "are they out?" every evening and I thought he was testing me. It turns out he just couldn't hear them anymore and didn't want to say.
+      3 osprey_o: well now I'm emotional over bats
+        2 goshawk_g: Same. I'm going to call my dad.
+          2 buzzard_b: Ask him if they're out.
+            2 kite_string: in winter? mostly not
+            3 buzzard_b: then he can say so
+            2 peregrine_p: Come back in spring with the recorder and tell us what he hears.

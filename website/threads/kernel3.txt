@@ -1,0 +1,51 @@
+201 pager_pete: Rolled it to four old admin laptops yesterday as guinea pigs. Three went quiet at once, the fourth was already fine before. No complaints overnight, no thermal warnings in the logs. Fleet of about sixty to go, mostly the same generation.
+  214 rackside_rae: Before you push to sixty, pull idle and load temperatures off a sample for a week, not an afternoon. Not because I doubt the patch, but because a fleet that age has machines with dead fans that nobody noticed, since everything was loud all the time. Once the good ones go quiet, a dead one is just quiet too, and it'll sit there throttling until the user says it's "slow". Ask me how I know.
+    144 pager_pete: That's a good catch. I'll add a fan speed check to the monitoring, zero RPM under load raises a ticket.
+    22 uptime_una: Do your machines report fan speed reliably? About half of ours return garbage or a constant number, so I'd fall back to watching for thermal throttle events in the logs instead.
+    -4 ticket_tina: Or just let users report it. They're very good at telling us when things are slow. It's the one monitoring system that never goes down and never stops paging.
+      42 uptime_una: They report slow about three weeks after it starts, usually on a Friday.
+      7 rackside_rae: Do both. Throttle events are cheap to collect and you almost certainly have a log shipper already. One query, sort by count, and anything with hundreds in a day goes on the desk. We did exactly this after a batch of dusty machines in a print room, where the paper fluff clogs everything within a year. The query took ten minutes to write, and it found two dead fans, one heatsink hanging off a single screw, and a laptop someone had been using inside a drawer to keep it tidy. None of those users had opened a ticket. The drawer one said she thought they were all like that. Since then it runs weekly and it's probably the most useful cheap check we have, far more than the fancy health dashboard we paid for.
+  100 cable_carl: The drawer. Of course the drawer.
+    1 oncall_ozzy: We had one under a plant pot. The saucer leaked into the vents for a month. It still boots, out of spite, and the user wants it back because "it knows me".
+      28 ticket_tina: We had one where someone had put a felt sleeve on it to protect it and then ran it inside the sleeve for two years. It was extremely protected. It was also 94 degrees.
+        -6 oncall_ozzy: At that point the fan is just circulating hot felt. I'd have kept the sleeve and filed it under heating. A surprising number of our users are cold, and finance in particular have opinions about the radiators.
+          26 cable_carl: Finance have opinions about everything with a cost attached to it, which is why my case for new laptops dies every spring. The patch is actually a problem for me: the old ones are quiet now, and "it's loud" was the last argument I had left that anyone upstairs could hear from their own desk without reading a report.
+            -2 patch_window: Make the argument on battery and on age instead, both of which are true. Ten minutes more on a worn cell is still a short battery. Firmware on a machine that old stopped getting fixes years ago, and that's a security conversation finance can't wave off so easily. Also collect the ticket count per model, then the cost of an hour of lost work, and put it next to the price of a refurbished replacement. Numbers per seat, one page, no adjectives. I've had far more success with "these twelve machines cost us this much last year" than with any amount of complaining about noise, however justified. Keep one of the loud ones unpatched in a drawer for the meeting if you must, but I didn't say that and you didn't hear it from me.
+  44 quorum_quinn: For anyone asking how to tell which machines are affected: read the first byte of the table. It's in the patch thread. I wouldn't bother scripting it, just update a sample and listen.
+  67 bashful_bob: We script everything. A tiny check that records idle fan speed before the update and after is worth it, then you have a list of who benefited and you can show management a number for once.
+    31 staged_stu: Staged rollout, the usual way. Ten machines, wait a week, then a fifth, wait, then the rest. It's a change to thermal control. Low risk, but the failure you'd get from it is hardware cooking, so I don't want to discover it on all of them at once.
+      24 quorum_quinn: Agreed on the stages, though note what the failure mode actually is here. If a machine sets the flag wrongly, the table gets reversed and you'd see a fan that's quiet when hot. That's detectable within minutes of load, not weeks. Put a stress run in the post-update check on the first batch, watch the fan respond, and you've covered the scary case before anyone sits down at the machine. The week of waiting is for the boring stuff, like something unrelated in the same kernel update breaking the docking stations, which historically is what actually ruins my week. Nobody has ever called me because a fan was slightly wrong. They call because the second monitor is gone.
+        6 staged_stu: The docks. Every single time. I've started testing docks before anything else, including whether the machine boots, which I realise is the wrong order but it matches the ticket volume.
+        1 dock_doris: We gave up and labelled the good docks with green tape.
+    73 ssh_shira: Our servers aren't affected, in case anyone was about to worry. This is the fan table on a family of laptops, and server fans are normally run by the management controller on the board, which doesn't read this at all. If yours are screaming it's something else. Check for a lid left off, a failed fan pushing the others to full, or an inlet sensor reading nonsense after a firmware update. I mention it because someone on my team asked this morning whether the patch would quiet the rack, and I had to take a moment before answering.
+      17 bashful_bob: Asked in all seriousness? Brave.
+      1 ssh_shira: Completely. To be fair, he's new and it was a very reasonable question from someone who has only ever heard the word "fan". I took him into the server room and let him hear it with the door open, then with it shut, and explained why it has a door.
+        7 rackside_rae: That's a good way to do it. Better than what my first lead did, which was to hand me a label maker and point at a wall of unmarked cables. I still have opinions about that wall.
+      -8 ticket_tina: no way
+41 pager_pete: Back with an update since people asked. Week's sample is not in yet, obviously, but one of the sixty was a surprise. It went quiet, then throttled hard under load, and the fan turned out to have been stuck for who knows how long. It was masked because the fan speed reading was the same constant value as before. So uptime_una was right, don't trust the RPM number.
+  1 uptime_una: told you
+    -3 ozzy_two: did you check dust
+-3 release_ren: For those on distro kernels: check the changelog for the thermal fan table fix rather than the version number. Backports don't always bump what you expect, and I've seen two different builds with the same version string.
+-8 cron_kate: Our vendor kernel is years behind. Is there any chance of this landing there, or do I have to beg?
+  26 release_ren: Beg politely.
+-6 noisy_nate: Honestly who cares, they're old laptops. Bin them and stop fiddling with kernels to save a hundred quid of hardware.
+  26 ticket_tina: Budget cares. Also the bin.
+  -18 cron_kate: That's how you end up with a cupboard full of machines that work fine and a budget with nothing in it. Some of us don't get to choose.
+    74 noisy_nate: Some of us choose badly, then.
+      -2 cron_kate: charming, thanks
+        7 patch_window: Ignore that. Open a ticket with the vendor, link the patch thread, and say which models.
+          11 cable_carl: Vendors move faster when you give them the model list and the exact change. A diff this small is easy to say yes to.
+            -4 noisy_nate: They won't say yes. Nobody backports for hardware out of support. You'll get a polite note in a month telling you to upgrade and a survey asking how happy you are with the note.
+    29 cron_kate: I'll send it anyway.
+      13 quorum_quinn: Worth it, costs ten minutes.
+        1 bashful_bob: And if they refuse, you can build a patched module yourself, though then you own it forever.
+          27 rackside_rae: Forever is the operative word. Every kernel update from then on, someone has to rebuild it, and that someone is you, at nine on a patch night, having forgotten how.
+            -2 oncall_ozzy: Document it in the runbook, future you says thanks.
+          -1 noisy_nate: Future you has left.
+      14 release_ren: Set it to build automatically on update and test that once.
+  -11 noisy_nate: All this work so a fan is quieter. Some of you have never had a real outage and it shows.
+    7 ssh_shira: Quiet laptops mean fewer tickets, which is also uptime.
+      1 pager_pete: it is
+        -3 noisy_nate: whatever
+6 dock_doris: Rolled it out to reception. They thought it was broken.
+1 nightshift_admin: Small report from a school: we have around forty machines in this age range, donated, mixed condition, and I did the lot over a free afternoon because nobody was using them anyway. Thirty one went quiet or close to it. Five didn't change and four of those had visibly blocked fins, which I cleaned with a soft brush and they then went quiet too, so really the fix plus a brush did thirty five. One has a bearing that sounds like gravel. Three wouldn't update for reasons entirely their own and I'll deal with them on a day when I have more patience. The teachers' main comment was that they can now hear the children, and they were not universally pleased about it. I'll take it.

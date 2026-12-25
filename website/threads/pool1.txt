@@ -1,0 +1,79 @@
+397 deep_end_dee: Finally a use for server heat that isn't blowing it out of a roof. A pool is perfect: it wants low grade warmth all year, never too hot, and never turns it down.
+  80 loop_lena: A pool is also a huge thermal battery. If the servers go quiet overnight nothing dramatic happens for hours, which is why this works where heating an office wouldn't. You can ride out a dip in load without anyone noticing, at least until the evening swim.
+  51 chlorine_chris: Seventy percent is better than I'd have guessed.
+    86 boiler_bern: It depends what counts as "need". Pool water only, or showers too? Showers are a big chunk, and they want hotter water than oil at this kind of temperature can give.
+      33 lane_four: Article says the pool is at 28 and hasn't burned gas for that since March. Sounds like showers are still on the boiler, or at least they're careful not to say otherwise.
+        67 boiler_bern: March to now is the warm half of the year, though. Ask me in February. Outdoor or indoor pool changes everything.
+          81 flume_fiona: The cold mornings line suggests they know. The old boiler still helps.
+47 capacity_cal: Washing machine sized units, how many of them?
+  106 lane_four: Doesn't say. I'd love a kilowatt figure, any kilowatt figure.
+    63 capacity_cal: Without it, 70 percent is just a nice round number.
+      69 pipefitter_pim: You can roughly work it backwards if you know the pool size. Without that, you can't.
+        22 capacity_cal: So give me a normal town pool, say 25 metres, indoors. What would it need?
+          16 pipefitter_pim: Tens of kilowatts, continuously, mostly to replace losses.
+            25 evap_eddie: Losses being mostly evaporation, which surprises people every time. An indoor pool with no cover spends a huge share of its heat just making the air humid, then the ventilation has to throw that humid air out and warm fresh air. Put a cover on overnight and your heating demand drops noticeably, which in this setup means the servers can cover a bigger share. If the article's 70 percent is without a cover, that's the cheapest upgrade left on the table.
+            4 lido_lee: We fought for a cover at our pool for two years. Committee said it was ugly. It's a blue sheet at night. Nobody is there to see it. Bills dropped as soon as it went on, and the same committee then took credit at the annual meeting with a slide. I didn't get a slide, but I did get the warmer water, so I've made my peace with it and only bring it up at every meeting.
+            1 evap_eddie: Bring it up. Someone needs to have been right.
+            13 lido_lee: Thank you. I'm writing that down.
+4 rackrat_ria: The oil is the interesting part to me. Immersion in oil means no server fans, much less noise, and the heat comes off at a usefully higher temperature than air. The catch is maintenance: swapping a board means hauling it out dripping, and everyone who's done it has a story about their trousers. It's fine once you have trays and a place to let things drain.
+  1 slippy_sol: trousers were never the same
+  21 lido_lee: Is the oil near the pool water at all? Swimmers will ask.
+    1 pipefitter_pim: No. Heat exchanger, two separate loops.
+      4 worried_wren: And if the exchanger leaks?
+        38 pipefitter_pim: Good question and a fair thing to ask a town for. Usually you'd have an intermediate water loop between the oil and the pool, so a leak in either plate exchanger ends up in that loop and not in the pool, and a pressure sensor on it tells you. Pool water is also very corrosive with the chlorine, so the exchanger on that side wants to be titanium or a suitable stainless, or you get exactly the leak you're worried about after a few years. Done properly it's a solved problem, but it's a solved problem that needs someone to look at the pressure gauge now and then.
+          18 worried_wren: Titanium, pressure sensor. Feeling a lot better.
+          14 slippy_sol: Still want to know who reads the gauge at night. Mine says it's me.
+150 townhall_tess: The deal is worth looking at: company pays for computers and electricity, town provides a dry room and takes the oil. Town gets heat free, company gets cooling for free.
+  56 catch_clause: what's the catch
+    50 townhall_tess: Who decides how much work the machines do.
+      20 catch_clause: exactly.
+    43 townhall_tess: That's the degree lost by evening.
+      48 deep_end_dee: Which is presumably why the boiler stays. Belt and braces, and it's already there.
+        35 flume_fiona: Never remove the boiler. Ever.
+          1 boiler_bern: Thank you, someone sensible.
+  -6 sour_sid: So a public pool is now a data centre's radiator. Great.
+    38 capacity_cal: A radiator that was going to be heated anyway, with gas.
+      -3 sour_sid: Until the company leaves and takes the radiator.
+        21 boiler_bern: hence boiler
+35 swim_dad_dom: My kids would notice a degree. They notice half a degree, loudly, at the edge, before getting in, and then stay in for two hours.
+  23 lane_four: "The swimmers notice before the company does" is my favourite line in the article. Masters swimmers are the most accurate thermometers ever built. We'd know by lunch.
+31 slow_lane_sue: Early crowd here, I'd know by the changing room. A degree down means everyone hangs about on the side chatting and nobody does lengths.
+28 heat_pump_hal: Curious how this compares with a heat pump pulling from outdoor air. A heat pump gives you several units of heat per unit of electricity, but it's paid for by the town, whereas here the electricity is someone else's bill and the heat is a by product. On the town's books free beats efficient.
+  27 capacity_cal: On the planet's books the question is whether the computing would have happened anyway. If it would have, then catching the heat is pure gain. If they've added servers because there's a pool to dump into, it's a fancy electric heater with extra steps, and an electric heater is the worst way to heat a pool. I'd assume the videos and weather maps were getting computed somewhere regardless, so this is probably the good case. But that's an assumption and the article doesn't show it.
+    23 rackrat_ria: It's the good case nearly always. Nobody buys expensive machines to make warm water. The computing is where the money is, the heat is the problem they pay to get rid of. Moving it to a pool cuts the cooling bill and the town's gas, so both ledgers shrink.
+23 weather_wil: Also I like that the machines make weather maps. Forecasting the cold mornings it has to cover for.
+  14 map_marge: The pool knows a frost is coming because it's computing it.
+    21 deep_end_dee: That's the version I'd put in the brochure. It's probably not how the scheduling works, though. Jobs go wherever there's room, and the cellar has no idea it's cold outside. It would be quite something if somebody wired the two together: push more work to the pool sites on cold days and less when it's warm.
+      22 rackrat_ria: Some schedulers can already do that for price.
+        12 deep_end_dee: Adding water temperature is just one more number then.
+          1 heat_pump_hal: And one more angry swimmer in the scheduler's logs.
+1 summer_sid: What happens in a heatwave, though? The pool can only take so much before it gets soupy, and outdoor temperatures can push it up on their own. Either the machines throttle, or the company moves the work elsewhere, or there has to be a second place to dump heat, like a dry cooler in the yard. The article says nothing, and summer is when you'd find out. I'd guess a small fan unit outside, which you'd only run a few weeks a year, and a polite arrangement about load. A pool at 32 is not a pleasant pool, and no one trains hard in a warm bath, though the little ones would be delighted.
+  5 pipefitter_pim: Dry cooler, almost certainly. Nobody signs a contract without a way to dump heat.
+    5 townhall_tess: Ours signed worse.
+      4 lido_lee: Tell us. We have time, it's a pool thread.
+        5 townhall_tess: A heating contract that assumed the sports hall was open seven days. It's open five. We paid for the other two for a decade before anyone read it.
+          1 catch_clause: Ten years of heating an empty hall on weekends. That's not a contract, that's a gift with paperwork. Whoever negotiated it should buy everyone at the pool a towel. Is it still running? Please tell me there was a clause to get out and that somebody found it.
+            5 townhall_tess: There wasn't. It ran to the end, then the new one was read line by line, out loud, by a councillor with a ruler, which took three meetings and most of a packet of biscuits. Since then nothing in that town gets signed without somebody asking "and what happens on weekends". It has become a sort of prayer. I can't argue with it, it's saved us twice already on things that had nothing to do with heating.
+            4 flume_fiona: The ruler is doing a lot of work and I want one for my own contracts, along with someone patient to hold it.
+1 budget_bea: Seventy percent saved on gas at a municipal pool is the difference between open and closed in a lot of small towns. That's the headline for me.
+  13 lane_four: Yes. Our pool nearly closed two winters ago over the gas bill. Would've taken this instantly.
+    4 evap_eddie: The thing to ask before signing is who pays when the company leaves or stops needing the capacity. A contract of a few years with notice and a plan for the pipes is fine. A verbal enthusiasm is not. Keep the boiler serviced and the gas connected, and treat the free heat as a very welcome bonus.
+1 boiler_bern: boiler, boiler, boiler.
+  5 slow_lane_sue: He's been saying it all thread.
+-1 grumpy_gordon: Seventy percent of nothing, if you ask me. They've swapped one bill for a dependency on a private company's computers and given them a free room for the privilege. In five years the machines will be obsolete, the company will want a bigger deal or a new town, and the pool will be back on gas with a hole in the cellar. Nice story for the papers.
+  -6 capacity_cal: A free dry cellar is about the cheapest thing a town has to give away, though.
+    1 grumpy_gordon: Nothing a town gives away stays cheap. Someone will need that room for a youth club.
+      1 townhall_tess: Then put a youth club in the upstairs of the pool building, where it's lovely and warm, and leave the servers in the damp where no one else wants to go. Everyone's happy, except possibly grumpy_gordon, who I suspect was always going to find something.
+        -5 grumpy_gordon: I'm right to find something. Somebody has to.
+21 pool_poster: Poster here. The article is all I know, I don't work there.
+  -4 rackrat_ria: thanks, figured as much. Seemed like a good find.
+  -2 sour_sid: A good find with no numbers. Typical press release with a swimsuit on.
+    5 pool_poster: fair, I looked and couldn't find more.
+      -6 sour_sid: Then we're all guessing. Fine. My guess is the thing works for two winters, the company gets bought, and the new owners want money for heat that used to be free.
+        4 worried_wren: That's a very specific prediction.
+          -14 sour_sid: I've watched it happen with free broadband. Different pipes, same story, and the same meeting.
+            5 budget_bea: Then write the free part into the contract with a term and a penalty, the same way you would for anything a public body depends on. If the price can change, it isn't free, it's an introductory offer. And a town that signs without that has only itself to blame. Still, I'd rather have two free winters than none, with the boiler sitting quietly downstairs for the day it ends. Two winters of gas saved is a new filter system, or a cover, or lessons for the kids who can't pay.
+            4 lido_lee: A cover. Say it louder for the committee. They're listening from behind their slide, and I will keep going until I've heard it repeated back in their own words at a public meeting.
+            -4 sour_sid: whatever.
+1 townhall_tess: Weekends. Read the bit about weekends before anything else, honestly.
+-2 grumpy_gordon: And the bit about who drains the oil when they pack up, because you can bet it isn't them. A cellar full of warm oil and nobody's name on the clean up is the sort of thing that sits in a building for twenty years until the next council finds it, then pays a specialist to take it out, then complains about the last council, who have all moved to the coast. I've seen an abandoned tank before. It smelled of 1970 and cost a fortune. Put the removal in writing with a deposit, or don't have the thing. And the dry room better stay dry, because if it floods, someone is going to want a very large cheque.

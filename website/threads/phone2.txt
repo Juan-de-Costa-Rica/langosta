@@ -1,0 +1,79 @@
+247 sideload_sam: Ten years of parts is nice. Is it ten years of updates too, though?
+  31 pixel_peddler: One of the write ups says the maker promises updates for as long as parts, so yes, on paper. And drawings published if they stop early.
+    8 sideload_sam: I'd want to know if the bootloader unlocks. Then when they lose interest somebody else can carry on. A published drawing doesn't patch anything, and a repairable phone with no way to put newer software on it just ages gracefully in a drawer.
+    1 adb_otter: Paper is doing a lot of work there. I've had "guaranteed updates" turn into one security patch a year and a shrug. I'll believe year six when I see year six, and not one day before.
+203 rom_hopper: Can you still get custom ROMs on it, anyone know?
+  35 phone_poster: Neither article says anything.
+  2 kernel_kiwi: depends on the chip
+    1 rom_hopper: Which they don't mention. Typical. Screws counted, chip not named.
+176 crumb_tray: Changed a battery in six minutes. Incredible.
+  19 toast_protocol: we used to do it in six seconds, you popped the back off with a thumbnail and there it was, the whole battery, waving at you
+    1 crumb_tray: And it flew across the room.
+71 notch_hater: Thicker by a coin is completely fine by me. I put a case on it that adds five coins anyway, so who exactly was asking for thin?
+38 apk_badger: does it have a headphone jack
+  4 pixel_peddler: not mentioned anywhere
+  2 lag_spike: assume no and be pleasantly surprised
+24 kernel_kiwi: Camera that comes out by hand is interesting. Means a cracked lens is a five minute job.
+  5 lens_lint: Cracked lens cover is usually its own piece of glass. I'd want to know if that's replaceable too or if you buy the whole module for one scratch.
+    2 kernel_kiwi: good point
+  1 apk_badger: still beats sending it away
+6 widget_witch: screws!!
+5 wakelock_wally: Five beginners all managed it. My brother would be the sixth and set something on fire. There's no fire to set, but he'd manage, he's got a talent and a very sincere face afterwards.
+8 lag_spike: How much is the thing itself? Parts prices are lovely but.
+  2 crumb_tray: Couldn't find it in either article. Battery's 29 apparently.
+10 toast_protocol: Battery at 29 is less than I paid a kiosk last year to do mine badly. They left the back lifting on one corner.
+5 adb_otter: finally
+4 lens_lint: Is it sealed at all?
+9 pocket_dial: Every few years one of these appears, everyone cheers, then buys the shiny one.
+  3 notch_hater: I did buy the last shiny one. Guilty.
+    2 widget_witch: we all did
+    1 lag_spike: speak for yourself, mine's cracked
+    1 pocket_dial: At least you're honest about it.
+4 apk_badger: screen at 84 is decent
+4 sideload_sam: The charging socket at 11 is the one that sells it to me, honestly.
+2 kernel_kiwi: Will it run a banking app
+  2 rom_hopper: With the stock system I'd expect so. Unlocked, good luck.
+2 adb_otter: nice
+1 crumb_tray: cool
+1 widget_witch: bring back thumbs
+1 toast_protocol: I will believe it when I hold the screwdriver.
+2 pixel_peddler: Repair shop near me said they'd happily stock parts for it. They said people would still come in because they don't trust their own hands.
+  3 notch_hater: That's me. I own a screwdriver and no confidence whatsoever in what happens next.
+    1 lens_lint: You and me both, friend.
+1 lag_spike: ok
+1 apk_badger: lol
+1 wakelock_wally: Saving this for when mine dies.
+  1 pocket_dial: mine is dying now
+    1 adb_otter: Back it up tonight then, before you do anything else.
+1 rom_hopper: Is the software mostly clean or full of junk? Nobody's said and it matters to me about as much as the screws do. I don't want to repair my way into ten years of adverts.
+  1 kernel_kiwi: Good question. Neither write up touches it, the test is all about opening it, which fair enough, that's the hook, but I'd like a part two.
+    1 crumb_tray: Part two: we lived with it for a month and lost screws five through eight.
+      1 widget_witch: they send spares, don't panic
+        1 toast_protocol: Twelve screws for eight holes. Somebody there has dropped one on a rug before and it shows.
+1 sideload_sam: The spare screws are the best design decision here.
+1 pocket_dial: Would my old case fit? No, obviously not. Ignore me, long day, I was thinking about socks.
+  1 lens_lint: Coin thicker, so no old cases, I'd guess, even if the other sizes matched.
+1 notch_hater: I hope it sells enough that they're still around.
+  1 wakelock_wally: That's the real question for me. A ten year promise is only as long as the company. Buy one and you're helping it last, which is a funny position to be in as a customer.
+    1 lag_spike: parts availability is the whole game
+      1 adb_otter: And parts that aren't priced to make you give up.
+        1 apk_badger: they seem fair
+          1 pixel_peddler: so far
+          1 kernel_kiwi: Watch the screen price in three years is all I'll say.
+            1 rom_hopper: it'll go up
+            1 toast_protocol: or they'll run out of them
+  1 crumb_tray: Cheerful lot today.
+    1 widget_witch: I'm cheerful! Screws!
+      1 pocket_dial: ok screws
+1 sideload_sam: If somebody gets an unlocked build running on it, I'm in the same day, no hesitation.
+  1 lens_lint: Keep us posted on that one.
+1 lag_spike: Following. My current phone is four years old.
+  1 wakelock_wally: Mine's six and it has opinions about mornings, mostly that it would rather not.
+    1 notch_hater: Six is heroic, well done.
+    1 adb_otter: it's just tired
+  1 pocket_dial: Mine shuts down at thirty percent if it gets a bit cold, so I now carry it in my armpit like an egg whenever I wait for the bus.
+    1 sideload_sam: That is a battery on its way out.
+      1 lens_lint: Which you could now swap yourself, see.
+        1 crumb_tray: You could, if you had one of these and not the one in your armpit, which is glued.
+          1 widget_witch: armpit phone, no thank you
+      1 lag_spike: stay warm

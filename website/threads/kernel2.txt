@@ -1,0 +1,42 @@
+41 decibel_dee: Three of five down to room noise is a better result than I expected. I assumed "quieter" meant you'd still hear it but hate it less.
+  -1 kernel_poster: Same. I had to check the meter was switched on. Half a meter, quiet room, 21 decibels, and nothing to hear.
+95 lapfire: wow
+  27 fanless_fred: What were the five idling at before, again? 38 to 44?
+    5 thinkbeige: Yes. That's proper noise.
+82 sleepy_hinge: 44 at idle is a small hairdryer.
+  26 keycap_kim: The one that dropped to 27, any idea why?
+    12 pixel_pat: dust, probably
+  9 thermal_tess: The oldest one is the funniest. Fan full of cat. Not a driver problem, a cat problem, and no patch on any list is going to fix that for you.
+    4 whisker_w: the cat disagrees
+    3 kernel_poster: Not my cat, I should say.
+      -1 purr_loader: sure, not your cat
+        6 kernel_poster: Truly. But I have met this problem. The hair felts into a little mat behind the fins, so the fan can run all day and no air gets through. Take the cover off, lift the fan, pull the mat out in one piece and enjoy the horror. Twenty minutes and it is a different laptop.
+          1 bezel_bo: Compressed air with the fan held still, or you can spin it into a generator.
+30 quietlibrary: Good to see load tests. My first worry with any "quieter" update is that they simply told the fan to stop caring. Within two degrees under load, with the fans coming on when they should, is about as clean an answer as you could ask for, so I'll stop worrying now.
+6 battery_bea: Ten minutes of battery for free.
+  8 solder_sid: On a ten year old cell that's a big share of what it has left. Mine manages fifty minutes on a good day, so I'd take ten and call it a holiday. Running a fan flat out at idle was never free.
+4 nine_year_nan: Mine is nine. Before the update it sounded like a small kettle and now I can hear the clock in the hall. I didn't know it ticked that loud.
+4 hex_and_hum: The 21 dB floor is very low for a home room. Was it night?
+  8 decibel_dee: A meter near its floor reads weirdly.
+    6 hex_and_hum: Yes, that's my concern. "Could not be told from the room" is the honest way to say it, though. They didn't claim the laptops make 21 decibels, only that they can't be separated from it. I'd rather have that than a made up 14.
+  7 minimum_marge: Agreed. And for anyone comparing numbers at home, distance matters enormously. A phone app held against the vent will give you something wild and different every time, so measure at half a meter like they did, same surface, same room, or it means nothing.
+  13 lapfire: Phone apps are bad but fine for before and after, if you don't move anything.
+    -2 sleepy_hinge: Some phones filter out steady noise by design, though. They're built to hear voices and throw away hum. A fan is exactly the kind of sound they're trained to delete, so before and after can both look quiet.
+      20 lapfire: Huh. That explains my before reading, which was "library" while my flatmate was shouting over it.
+        -7 thinkbeige: Use a proper meter if you can borrow one. Somebody at your library of things might have one. Failing that, record both on the same recorder with automatic gain switched off and look at the levels side by side. It's crude, but it is at least the same crude both times, and you'll hear it straight away.
+          10 lapfire: Automatic gain was the culprit. Every recording came out the same volume because the recorder was politely helping. Switched it off, recorded again: now the before is obviously louder. No numbers, but my ears and the little green bars finally agree with each other, which is all I wanted. The cat left the room for the after one, so I count that as a result too. Also I have learned more about my recorder today than in three years of owning it, and most of it was that it lies. My flatmate says it was obvious from the start. My flatmate did not offer to hold the laptop, or to sit still for two minutes without talking.
+            2 pixel_pat: send flatmate to another room
+            2 lapfire: He's been sent. He went and made toast, which is also on the recording. So the current results are: laptop before, loud; laptop after, quiet; toaster, unchanged; flatmate, unchanged; cat, returned. I'll submit it for peer review to the hallway, where the clock is still ticking far louder than anybody ever agreed to.
+            2 bezel_bo: Put the toaster in the appendix.
+            3 thermal_tess: Science has been done today.
+3 solder_sid: Has anyone with one of these done the update and seen no change at all, apart from a blocked fan? I've got a family machine about eight years old that sounds exactly the same as last week, and I did reboot twice. I also opened it and there's no hair, barely any dust, fan spins freely by hand. So I'm wondering if ours just lists the steps the normal way round and was loud for some other reason.
+  2 quietlibrary: Then yes, probably a different cause.
+  3 thermal_tess: Check what's running at idle. A stuck indexing job will do it.
+  2 nine_year_nan: Or the thermal paste has turned to chalk after eight years.
+    2 solder_sid: Paste is next on the list. Never done it before though.
+      2 keycap_kim: Watch a video first.
+      2 bezel_bo: Easy job, the hard part is the screws. Lay them out in order on a sheet of paper.
+1 fanless_fred: And when you take the heatsink off, look at how the old paste spread. If it's cracked and dry you found your problem. If it looks fine, put new paste on anyway since you're there, then look at the fan bearing, because a bad one hums even when the machine is cold and no patch changes that.
+  2 solder_sid: Will do. If I come back with leftover screws you'll all pretend they were spares and we never speak of it. My family thinks this laptop is irreplaceable because of one folder of holiday photos that is, apparently, not backed up anywhere at all. That's the next job.
+-1 grumbleboard: Five laptops in one room is not a measurement, it's an anecdote with a decibel meter. No mention of which models, no repeat runs, no ambient temperature, and a half meter figure that means nothing without knowing which side faced the meter. The patch may well be fine. But this is how every "up to 17 dB quieter" claim gets born, and in a week somebody will be quoting it as a fact for machines that were never affected, then complaining the update did nothing for them. I'd wait for a few hundred reports before getting excited. Sorry to be the one.
+  2 decibel_dee: Fair on the repeat runs. But it's a huge difference on three of five, which is hard to get by accident, and they were honest about the one that didn't move.

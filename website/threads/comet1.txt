@@ -1,0 +1,176 @@
+987 comet_poster: Since people keep asking: look west about an hour after sunset, two hands held at arm's length above the horizon. It looks like a star someone has breathed on. Give your eyes ten minutes away from any light, including your phone, before you decide you can't see it. Binoculars show the tail, longer than the full moon is wide.
+  252 dark_adapted: The ten minutes matters so much. I went out, saw nothing, grumbled, checked my phone, saw nothing again. Then I put the phone in the house and waited properly and there it was.
+    146 porch_light_off: Same. Also tell your neighbor about their security light. Mine came on every time the cat moved and I had to start over.
+      29 moonless_mike: the cat is now grounded
+      3 porch_light_off: the cat has not accepted this
+    22 averted_vision: Try not looking straight at it. The middle of your eye is bad at faint things, so look a little to one side and it brightens in the corner of your view. It feels like cheating and it works on galaxies too. Then when you look back it shrinks again, which made my partner accuse me of making the whole thing up. We took turns looking slightly wrong at it for twenty minutes, and by the end they could see the start of the tail and stopped accusing me. They still think looking beside a thing to see it is a suspicious way to live.
+      11 rod_and_cone: that's your rods doing the work. the center is all cones, which are good for reading and no good at dusk
+    31 noodle_astronomer: how dark is dark? I'm on the edge of a town
+      24 dark_adapted: Edge of town is fine behind a building.
+      45 averted_vision: If you can see faint stars, you're fine.
+      26 moonless_mike: From a town it's a fuzzy star with no tail to the eye. Still worth it. In binoculars it looked like a torch beam in a bit of steam, and my kid said it looked like it was going somewhere, which it is. She wanted to know if it could see us.
+      6 noodle_astronomer: going out tonight then, wish me luck, I'm wearing two jumpers and no phone
+    3 rod_and_cone: red torch only if you need one
+  45 two_hands_up: whose hands? mine are tiny, I have to buy children's gloves
+    8 dark_adapted: tiny hands come with tiny arms, it works out
+      8 two_hands_up: huh. science
+  73 cloudbound_carl: cloudy here all week. of course
+    28 comet_poster: You have two or three weeks by the article's guess, so don't give up on the first run of cloud. Even a gap just above the west for a quarter hour is enough if you're already outside and adapted. Keep a coat by the door and check every evening. I've seen it through a hole in the overcast not much bigger than itself.
+    7 cloudbound_carl: the coat is by the door. the sky is not cooperating
+      2 moonless_mike: Drive an hour inland if you can, the coast haze is usually what kills it, and it often clears once you're over the first rise.
+  233 sixty_mm_sue: Seventy year old with cheap binoculars reporting. I saw a comet as a girl from my father's shoulders and assumed that was my one. I found this one on the second night, after an argument with a chimney. Stood in the kitchen after feeling very pleased and a little sad. He would have been insufferable about it.
+    60 averted_vision: This is lovely. Go out again if you can, the tail is worth a second look when you know where to find it, and you'll spot it in half the time.
+      9 sixty_mm_sue: I went again. Took a chair this time.
+        7 averted_vision: the chair is the single best astronomy accessory
+    2 porch_light_off: insufferable dads are the best part of astronomy
+    3 dark_adapted: an app will show it, search comet
+  24 gazebo_gary: will it be visible from the southern half of the world too or only north
+    5 comet_poster: The article only says low in the west. Check a sky chart.
+    4 two_hands_up: an app will show it, type the word comet and point
+      6 cloudbound_carl: then put the app away for ten minutes
+  19 flask_of_cocoa: Took the children. The youngest fell asleep before we found it, the middle one shrugged and asked about cocoa, and the eldest has been out every night since with a notebook.
+    17 sixty_mm_sue: One is plenty. That eldest will remember it at my age and tell someone that the cocoa was terrible and the sky was the best thing they had ever seen, and they'll be wrong about the cocoa because I'm sure you make it well. Lend them the binoculars and let them find it on their own, don't point, however much you want to. Finding it yourself is what sticks. If they keep the notebook, make them write the time and whether the neighbors' lights were on. In a few weeks they'll have watched something change, and most grown ups never have. And send the bad nights to the people collecting the observations, they asked for them.
+      14 flask_of_cocoa: The notebook says "tail a bit longer than yesterday (maybe I was just colder)". I think we have a scientist.
+      8 rod_and_cone: "maybe I was just colder" is better error analysis than half of what gets published. Seriously, how cold you are and how long you've been out changes what you think you see. Most people never write that down, and then someone later has to guess why one estimate is off.
+    4 comet_poster: Please tell the eldest to keep going. A notebook kept by a child who was actually cold at the time is worth a lot, and if they ever want to send an entry in with the others I will put it on the list with their first name and nothing else, or a made up one.
+      2 flask_of_cocoa: Told. Very proud and slightly unbearable now. They have ruled lines in the notebook, made a column headed "cloud", and informed their sibling that shrugging at astronomical events is something a person only gets to do once. The sibling shrugged at that too, then asked to borrow the pencil, so I am not giving up.
+  9 noodle_astronomer: mine shrugged too. he says the cat saw it and was unimpressed
+  38 moonless_mike: Check the moon before you pick a night. A bright moon will wash the tail right out.
+    21 dark_adapted: This week is fine until late in the evening, when it comes up. Next week it will be up already at sunset and much worse, so if you have a clear night before the weekend, take it, even if it's a school night and you're tired.
+      5 gazebo_gary: so go tonight
+        7 moonless_mike: Go now anyway. The article says it could fade in two or three weeks, so there may not be a better night later.
+  12 eleven_millennia: 11,400 years ago someone looked up at this and had absolutely no idea what it was. No article, no forecast, just a fuzzy thing that hadn't been there last month. I'd have been terrified.
+  2 comet_poster: I'd have been terrified and then told everyone I'd predicted it
+    11 two_hands_up: so go now
+    2 flask_of_cocoa: my middle child's approach
+  20 porch_light_off: "has not been scheduled" made me laugh
+    32 eleven_millennia: It's a long period orbit, the planets nudge it every pass, and nobody can say when or if it comes by again.
+      10 porch_light_off: ok that's less funny now
+      3 gazebo_gary: well put the coat on then, and go and look at it properly, because staring at a screen feeling small about it is the one way to miss it twice, and you can feel small outside just as well
+  7 rod_and_cone: A tripod under the binoculars is worth more than better binoculars. Or lean on a fence.
+  6 cloudbound_carl: Update from the cloud zone. A gap appeared at exactly the right height for about ninety seconds. I was in the bath. I have since looked at a perfectly uniform grey sky for an hour, in a towel then dressed, out of pure spite. My household is not supportive. I will be out tomorrow.
+  9 averted_vision: If you're using binoculars, focus them on a bright star or a distant lamp first. A fuzzy comet through unfocused binoculars looks exactly like a fuzzy comet through focused ones, except you lose the tail, and you'll never know why.
+  5 sixty_mm_sue: good tip, mine were set for birds
+  2 gazebo_gary: can my phone take a photo of it
+    3 two_hands_up: handheld you get black
+    2 astro_attic: Phone people: set it on something solid, night mode, delay timer so your finger doesn't shake it. You will get a smudge. It will be your smudge and you'll be unreasonably attached to it. Do a few and pick the one where the roofline looks sharp, because if the roof is sharp the smudge is honest and not just your hand. No zoom, it only makes the smudge bigger and grainier. I have nine years of smudges and I regret none.
+      4 moonless_mike: your smudge, lol
+      2 noodle_astronomer: Got mine. It's a smudge. I love it. Sent it to my whole family, who have replied with question marks.
+        1 gazebo_gary: send it to me, I promise to say something nice about it before I ask what I'm looking at, and I'll frame it if you like
+  1 flask_of_cocoa: Is it going to hit us, asks the middle one, suddenly interested.
+    1 eleven_millennia: No. Nowhere near. It's going about its own business, and all that reaches us is the light off it. Tell the middle child it's safe, and if it were coming this way there'd be more about it than one column.
+    1 dark_adapted: tell them it's far, far further than the moon, and it'll still be a long way off when it leaves, so they can get back to the cocoa
+      1 porch_light_off: she is disappointed, I bet
+105 astro_attic: Anyone else notice the color? Faint green around the head in my binoculars, or am I inventing it?
+  36 rod_and_cone: Possible. Some comets glow green from gas around the head, but eyes are bad at color in low light, so half the reports are wishful.
+    21 astro_attic: my camera agrees, so I'm claiming it
+    3 rod_and_cone: cameras don't count, they never get cold
+230 orbit_nerd: The "piece of crust broke off" explanation is plausible but I'd hold it loosely. A sudden brightening can be fresh ice exposed, or the nucleus starting to split. The first gives you a flare that settles over weeks. The second can go either way: brighter for a bit, then it simply disperses. Watch whether the head stays compact or gets long and diffuse over the next few nights. That's the thing to look at, and an ordinary observer can see it.
+  137 sixty_mm_sue: So if it goes long and thin, say goodbye?
+    19 orbit_nerd: Probably, yes. A head that stretches and loses its bright centre usually means the nucleus is coming apart. It can still be pretty for a few nights while it does.
+    77 orbit_nerd_jr: or something else nobody predicted, which by now I would almost expect from it
+      7 orbit_nerd: also very possible. it has surprised us twice already
+  10 eleven_millennia: ten thousand years of commute, then this
+  36 lightcurve_lee: People are collecting brightness estimates, by the way. Over four hundred so far, and they show a jump on December 9 of about six times in under a day.
+    68 astro_attic: under a day?? dud to star
+      14 lightcurve_lee: near enough, yes
+    2 orbit_nerd: that's a break up signature or a big outburst
+    5 cloudbound_carl: it was cloud that week, naturally
+  4 moonless_mike: how on earth do you estimate brightness by eye, I can barely tell it's there at all
+    16 gazebo_gary: you compare it with stars, I think, with them blurred
+102 comet_hipster: Unpopular opinion maybe, but "visible without a telescope" oversells it every single time. People go out expecting a painting of a comet with a huge tail across half the sky, find a dim smudge, and decide astronomy is a scam. Tell them it's a smudge. A very old, very far, rather wonderful smudge, but a smudge.
+  53 comet_poster: That's fair. I did write "breathed on star".
+    27 comet_hipster: The column was honest. It's the headlines that get copied from it that aren't, and the long exposure photos on top of them. My aunt is expecting something like a firework. I'm the one who'll be standing next to her in the cold when she asks where it is.
+      7 sixty_mm_sue: Stand her with her back to the lights, give her the binoculars and say nothing about what it should look like. You may be surprised.
+        4 comet_hipster: She'll say "is that it" in the voice she uses for restaurant portions, and then she'll say her feet are cold, and then she'll ask how much longer, and then on the way home she will tell me the one she saw as a girl was far bigger.
+    3 flask_of_cocoa: take cocoa. a lot of cocoa. a flask each, so that nobody has to hand one over in the dark with cold fingers
+      9 comet_hipster: That is the first useful advice anyone has given me about this aunt. Cocoa, a chair, and no promises. If she still says "is that it" at least she'll say it warm, and I can tell her the thing last came round before there was such a word as cocoa, or any of the words she's using to complain.
+  36 astro_attic: smudge enthusiasts unite
+    2 comet_hipster: smudge warnings for all. I support it
+  1 two_hands_up: warned: it's a smudge
+31 nightshift_nina_k: Saw it from the hospital car park on my break.
+  28 dark_adapted: Car parks are usually hopeless for this. Were the lamps off or were you lucky?
+    10 nightshift_nina_k: Stood behind the laundry vents where it's black. Smells of clean sheets. Recommended.
+      3 dark_adapted: a new dark sky site
+    13 porch_light_off: how long is your break, it takes ten minutes for the eyes
+      5 nightshift_nina_k: Twenty. So I spent half of it standing by a vent in the dark with my eyes shut, and a porter came out and asked if I was alright. I said I was waiting to see a comet. He considered this, turned his own phone off, and stood next to me with his eyes shut too. Then there were three of us. The third one didn't even know what we were waiting for, they just assumed it was a sensible thing to do at work and joined in.
+    4 comet_poster: this is the best report yet
+      10 nightshift_nina_k: thank you. tonight I'm bringing a chair and the porter is bringing biscuits
+  1 gazebo_gary: that porter is a hero and I hope the biscuits are good ones, the kind with chocolate on one side, because anyone who joins a stranger in the dark with their eyes shut has earned them
+33 two_hands_up: still cannot find it
+  10 comet_poster: keep at it, a little left of where you think
+36 lightcurve_lee: If you do see it, send your estimate in, even a rough one, and send the nights you didn't see it too. A missing night is data.
+  40 cloudbound_carl: I have so much data then. Seven evenings of pure, unbroken not seeing it. I could chart it.
+    24 lightcurve_lee: Note cloud on those, or it looks faint.
+  4 noodle_astronomer: what else do they want besides the number? I don't want to send something useless
+    7 lightcurve_lee: Time, where you were roughly, what you looked with, and how dark the sky was. A sentence on the moon helps. No need to be fancy.
+39 eleven_millennia: I like thinking it's the same ice someone saw last time.
+  16 orbit_nerd: Some isn't. It sheds all the way round, hence the tail.
+    5 eleven_millennia: so it's a smaller comet going home than the one that arrived. I feel that after a family visit. You come in bright, everyone stares, you lose a piece of crust, and you leave slightly less than you were, promising vaguely to come back.
+7 rod_and_cone: Moon rises later tonight, good window.
+  2 moonless_mike: confirmed, clear till ten here
+8 averted_vision: My trick: find it in binoculars first, note which rooftop it's above, then lower them and look. Far easier than hunting with bare eyes across the whole west.
+8 astro_attic: I'm getting up on the shed roof for the horizon.
+  7 porch_light_off: Please don't fall off a shed for a comet. Use a chair on the ground.
+    1 astro_attic: ...fine. chair it is
+4 flask_of_cocoa: cocoa report: finished
+  1 gazebo_gary: the real tragedy
+    4 flask_of_cocoa: the eldest has noted the time it ran out
+4 cloudbound_carl: CLEAR SKY. Running.
+4 cloudbound_carl: I saw it. I saw the whole stupid beautiful smudge and the start of a tail, over the neighbor's aerial, for a good quarter of an hour. I said several things out loud. I am taking back everything about the sky. I stayed until the aerial swallowed it, and then went in and wrote down the time like the flask child, and "cloud: none", which I have been waiting to write for eight days. My household came out to see what the shouting was, and they saw it too, and have gone very quiet and supportive.
+4 sixty_mm_sue: oh WELL done
+  1 cloudbound_carl: thank you, great chair tip
+4 orbit_nerd: Head still looked compact from here tonight, for what it's worth. No stretching yet. I'll check again tomorrow and stop being gloomy if it holds.
+36 eleven_millennia: Small thought for anyone who missed it and feels bad: you still live in a year when it happened, and you know where to look if you want to try tonight.
+  18 dark_adapted: and two or three weeks is a lot of evenings
+    4 two_hands_up: found it!!
+      3 noodle_astronomer: hooray for two hands up, the person, and for the method, and for anyone who has spent tonight holding their arms out in a garden looking like they're measuring a very large fish, which by my count is most of this thread and at least two of my neighbors.
+19 comet_poster: Lovely thread. I'll post again if it does anything strange, in either direction. If it fades next week, at least a few of us stood in car parks and on doorsteps for it.
+  14 nightshift_nina_k: The porter says please do, and he has told the whole night shift, so there may be a queue at the laundry vents.
+    12 comet_poster: a queue at the vents is the finest thing my post has ever done
+  2 lightcurve_lee: send in the whole queue's estimates
+6 comet_hipster: Took the aunt. She said "is that it", then stayed out forty minutes and asked for the binoculars back twice.
+  3 sixty_mm_sue: told you, didn't we
+3 gazebo_gary: Binoculars sold out at the shop near me. There were two men in the aisle looking at the empty shelf with real grief, and one of them had brought his own lens cloth, which he folded and put back in his pocket very slowly. The assistant suggested an opera glass, which is a thing I did not know a shop could still have. It was gold coloured, on a little stick. He bought it. I watched him leave holding it like a lollipop, looking determined, and I hope with all my heart that he gets a clear evening, because a man who will stand in a field with a gold opera glass deserves to see something older than his whole town, and the tail if possible.
+  1 porch_light_off: an opera glass would work, a bit
+  3 averted_vision: any old pair will do
+    4 rod_and_cone: check the attic, everyone's dad had a pair
+      2 astro_attic: my attic had two, one with no lenses
+      2 flask_of_cocoa: the child has claimed the good pair permanently and is now rationing viewing time to the rest of us by a kitchen timer, very strictly
+        2 moonless_mike: as is only right
+        1 flask_of_cocoa: I get four minutes, down from five after a remark
+2 eleven_millennia: See it, then go and tell someone who hasn't yet, preferably someone with a coat.
+  4 cloudbound_carl: Told the man at the bus stop, very proudly. He has seen it four times already, explained where the tail points and why, and then showed me a photo on his phone, which was mostly his own thumb and the back of a delivery van. I have never been so outranked.
+3 two_hands_up: A question before bed. My flatmate says going up a hill helps because you're closer to it. I tried to explain with a lamp and an orange and now neither of us is sure about the orange, or which of us is the earth, or why the lamp is on the floor. Can someone settle this gently? The flatmate is proud and has a long memory.
+  1 orbit_nerd: Closer, no. A hill helps with houses and haze, not with distance.
+  1 rod_and_cone: the hill helps with houses and haze, never with distance, so keep the orange
+    1 gazebo_gary: eat it
+  1 dark_adapted: Higher up gets you lower horizons and less haze, so your flatmate wins by accident.
+    1 noodle_astronomer: the flatmate will be unbearable about this for weeks
+1 porch_light_off: night all, mine is finally off
+  1 astro_attic: Small plea: leave your porch light off.
+2 comet_poster: Clear skies, everyone. Keep a coat by the door and go when you get your gap. I have been writing this column a long time and I rarely get to say that something is really there, above your own roof, for free. Go and see it, take somebody, and tell me what you saw, even if all you saw was the neighbor's aerial and a patch of grey.
+  1 cloudbound_carl: yes please, one gap
+  1 nightshift_nina_k: break's over, it was still there
+1 lightcurve_lee: If anyone's still awake, note what it set behind and at what time. Helps compare.
+  1 flask_of_cocoa: a garage. the child says write that it is ugly
+  4 sixty_mm_sue: chimney. we meet again
+  2 moonless_mike: a church roof, very dignified
+  2 two_hands_up: my own hands, again
+  2 eleven_millennia: mine went behind a hill
+    1 gazebo_gary: the hill does not care who is looking
+1 roof_of_tiles: Just found this thread and it's late here. Is it still worth going out tonight, or have I missed the best of it completely? I have no binoculars, a coat with a broken zip and a balcony facing roughly the right way. Tell me honestly.
+  1 comet_poster: still worth it, go now
+  1 dark_adapted: go
+  1 rod_and_cone: left of the sunset, a bit up
+  1 averted_vision: look slightly to one side of it, it helps more than you'd think
+    1 roof_of_tiles: back. saw something fuzzy
+      1 comet_poster: that's it!
+        1 roof_of_tiles: it really does look breathed on
+        1 sixty_mm_sue: it never gets any less nice, however many you've seen
+        1 astro_attic: Another smudge convert. We'll send you the membership card, which is a smudge.
+1 flask_of_cocoa: cocoa is restocked for tomorrow, for the record
+1 lightcurve_lee: and the estimates please, whoever saw it, however rough, including the ones where you're mostly sure it was the comet. Put the time, what you looked with, how long you'd been outside, and whether there was a lamp post involved. Bad ones count. A gap in the record can't be filled afterwards, and a rough number with an honest note beside it can always be sorted out later by someone patient.
+1 cloudbound_carl: forecast says cloud from tomorrow. of course it does. I regret nothing, I have my night, it was a very good one and I have written it on the fridge in marker
+  1 porch_light_off: lovely
+1 orbit_nerd: Still compact at my last look, so there's a fair chance of more good evenings. No promises, it has embarrassed me twice already and I'd rather not go for three.

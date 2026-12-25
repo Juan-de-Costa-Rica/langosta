@@ -1,0 +1,199 @@
+845 coldspare: Photo backup. Nothing else comes close in our house.
+  273 patchpanel: The calendar, same as you. One screen in the kitchen and nobody asks me who drives on Thursday.
+    236 cronjob_carl: The day ours was down for an hour I learned how many questions it answers.
+      29 patchpanel: Every one of them came to me. Where is swimming, what time is the dentist, is it bin week. I had become the backup copy of my own server, and a bad one.
+      63 saucer_sim: Uptime is a family matter. We added a paper printout on Sundays, stuck on the fridge, so an outage costs nobody anything. My partner says it's the best feature I've shipped, and it runs on a magnet. The kids now read the fridge and ignore the screen, which I'm choosing not to take personally.
+        21 cronjob_carl: Printing the calendar each week is the least sexy and smartest thing in this thread.
+      7 fridge_magnet: We did a whiteboard for two years before any of this. It was fine until someone leaned on it and wiped a fortnight of orthodontist appointments with their jacket. That's what sent me to the server, and also what sends me back to the whiteboard every time the server has an update.
+      7 patchpanel: Back up the whiteboard. Take a photo of it on Sundays.
+    24 lamp_and_ladder: Does your family actually add things, or are you the only one typing? Mine just tell me verbally and expect it to appear.
+      35 patchpanel: They add them now, but only since I put it on their phones.
+        11 lamp_and_ladder: I'll try that. Current method is my daughter shouting "Saturday!" from another room with no further detail.
+      10 quietbox: Ours started working the day "it's not on the calendar" became an acceptable reason to say no to a lift. Within a week everyone was entering events with times, places and who needs picking up. Self interest is the only adoption strategy.
+        1 dns_dora: That is ruthless and I love it. I tried being nice and explaining the benefits, and for a year I was the sole user of a very elaborate family calendar that knew only about my own haircuts. I'm stealing your rule tonight and will announce it at dinner.
+  30 shed_server: The DNS blocker. I didn't think much of it until a friend's house showed me what the internet looks like without it, adverts everywhere, things jumping about. I'd forgotten. It's the one thing nobody asks about and everyone would complain about within ten minutes, so I call it the most loved and least credited box I own. It's a tiny board the size of a deck of cards, behind the router, and it has not been rebooted since spring.
+    4 nightly_rsync: This. Ours went down during a video call week and my partner asked why the internet had "got so loud". I hadn't told her it existed. She had been enjoying it for two years as a property of our house, like the water pressure. After that evening she asked me, very seriously, whether it had a spare.
+      37 shed_server: Does it have a spare? Because mine doesn't and you've made me nervous. The day it dies the whole house goes offline, since everything points at it for names, and I'll be at work, and someone will ring me to say the television is broken and ask what I've done now.
+        4 nightly_rsync: Run a second one on anything, an old board, a spare laptop, and give the router both addresses. Ten minutes of work. Without it you're one corrupted card away from a very long phone call with someone who wants to watch their programme.
+        2 sandwich_stack: And don't run both off the same power strip.
+        2 nightly_rsync: Ask me how I know. Actually don't, it was the cat and it was one foot.
+        2 router_ron: A second one saved us last month when the first died quietly.
+940 flashcard_f: Why do they always die quietly? Mine never gives warning.
+  346 router_ron: Cheap memory cards. They get written to all day and just give up.
+    183 card_sharp: Boot it from a small solid state drive instead, or set the logs to live in memory and flush rarely. I went through three cards in a year before I did that, and each failure was on a weekend, naturally. Since moving the logs the same card has lasted ages, which I've now jinxed by saying.
+      26 flashcard_f: Logs in memory, noted. Thank you, this is the useful kind.
+      27 wifi_wanda: I turned mine off for a day to test something and lost access to the whole network because my router only knew about it. Now I have a written card taped inside the cupboard with the fallback settings. Old fashioned, works.
+        34 quietbox: Cards in cupboards are underrated. Mine says "unplug, count ten, plug".
+  22 cellar_fan: Password manager, for me. If it went, I'd be locked out of my own life.
+    11 keyring_kai: Same, and I'm terrified of it. How do you back yours up?
+      1 cellar_fan: Encrypted export to two places, one of them offline.
+  88 tin_drummer: Music server with my dad's records.
+    39 lamplight_l: Mine too. He digitised them with the crackle left in.
+      15 tin_drummer: Did you ever try cleaning it up? I almost did, then stopped.
+        2 lamplight_l: No. The crackle is how I know it's his.
+        5 vinyl_vera: Oh, that one got me. Keep two copies, please.
+        1 tin_drummer: Three now, after a scare where one drive started clicking.
+      1 lamplight_l: I burned one onto a disc and gave it to my sister for her birthday, labelled in his handwriting, traced from an old envelope. She cried in a way that was mostly good. The server is nice, but the disc is the thing I'd save first.
+  20 nas_nina: Photos, by miles. Fifteen years of them, sorted by nobody, seen by nobody.
+    11 card_sharp: seen by nobody yet
+      3 nas_nina: Fair. I set up a frame in the hall that picks a random one every ten minutes, and suddenly they're seen. My teenagers stop to argue about who that toddler is. It's the best thing the server does now.
+        9 frame_fred: random photo frame, instantly copying
+        2 nas_nina: Filter out the screenshots and the pictures of receipts first. I didn't, and for a week our hall proudly displayed a parking ticket and a photo of a boiler label every few minutes.
+        4 boiler_bo: that label is art
+        4 parking_pat: A parking ticket in the hall is a bold look, to be fair. Very modern. Very brave.
+  5 sync_sally: The thing I'd miss is file sync. Nothing exciting. I save on the laptop and it's on the phone before I've got up from the chair, and I've stopped emailing things to myself, which I did for years and am slightly ashamed of.
+    6 email_myself: Some of us are not ashamed. My inbox is my filing system and it has never once failed me. I search for "tax" and there it all is, forty messages from me to me, each with a subject line that is just the word tax and a different number.
+      2 sync_sally: Please get help. Or a folder.
+        1 email_myself: Folders are how you lose things.
+        1 sync_sally: That's not wrong, actually.
+220 fern_and_fuse: Honestly the answer for us is backups, even though nobody "uses" them. They're boring right up until the evening they are the only thing on earth you care about. Test a restore this weekend.
+  126 bitrot_bert: I did, after reading a comment like this one a while ago. The folder had been empty since March. A job was running every night, reporting success, and copying nothing, because a drive had been renamed after an update and the script happily backed up an empty mount point. The logs said "done" in green every night for seven months. I only found out because I went to restore a single recipe my mother had typed up, and there was nothing there at all. The recipe was fine, she still had it. But I sat there for a good while thinking about what else had been in that folder's place, and then I rewrote the whole job so it fails loudly if it finds fewer than a few thousand files, and set a monthly reminder to open something random from the backup and look at it with my own eyes.
+    13 coldspare: That's the best possible time to find out.
+      5 restore_rosa: Check the size as well as the count. An empty file is still a file. I had a database dump that was a perfect zero bytes every night for a month, very punctual, very reliable, absolutely useless. Now the check compares it with last week.
+    61 bitrot_bert: Good one. Adding that tonight. Seven months taught me the hard way that green text is just a colour a script chose to print, and nothing more than that.
+      13 restore_rosa: green is a mood
+    7 script_stu: Best practice I've picked up: restore to a different machine once a year, with no notes. If you can't do it from memory, your partner certainly can't, and then the backup is only for you.
+    2 handover_h: This is something I learned looking after a relative's setup after he got ill. His system was lovely and nobody could operate it. Every password was in the manager, the manager was on the server, and the server was encrypted with a key that was, as far as we ever worked out, in his head. We lost a lot of family photos that were sitting right there on a disk on the shelf. I now keep a sealed envelope with the essentials and a plain page of instructions, written for someone who doesn't care about computers and is having the worst week of their life.
+  42 envelope_eva: Please everyone do this. It's an hour's work and it's an act of love, however grim it feels writing "if you're reading this" on a piece of paper about a hard drive.
+    8 handover_h: Yes, and update it when you change things, or it becomes a treasure map to nowhere.
+      5 card_sharp: Also write what is allowed to die. Nobody needs to keep the media server or the little dashboard running after you're gone. Tell them which box holds the photos and documents, and that the rest can be unplugged and recycled without guilt. It's a kindness, because otherwise someone will keep a humming machine going for years out of loyalty, afraid of switching off something that might matter, when all it does is graph the temperature of the hall.
+    2 dashboard_dee: you leave my graphs alone
+      1 handover_h: They can have a memorial printout. A nice graph, framed, next to the envelope.
+  1 kettle_kurt: The smart lights schedule. My elderly neighbour is convinced we never go away.
+37 moth_lamp: I'd miss the automation that turns the hall light on at night when someone gets up. Nobody knows it's automated. They just think the house is considerate. My daughter, age five, thanks the light on her way to the bathroom, and I have decided never to explain.
+  112 wall_switch: Never explain. Let her have a polite house for as long as it lasts.
+    10 quietbox: Do yours work if the server's down, though? Mine didn't.
+      1 wall_switch: Physical switch on every one. That's the rule now, non negotiable.
+  19 sensor_sid: The rule I'd add: nothing that runs the house is allowed to need me to run it. If it breaks and I'm away, a light switch is still a light switch.
+309 tired_tina: My husband's smart home is the reason I learned to say "that's lovely" without meaning it. Last winter the heating was on a schedule in an app on a server in the loft, and the loft got cold, and the server didn't like it. We sat in coats. He called it an edge case.
+  52 sensor_sid: An edge case is what engineers call a cold family. Did he fix it?
+    17 tired_tina: He put a manual thermostat back on the wall, quietly, on a weekend, and didn't mention it. I also didn't mention it. It's the most grown up thing our marriage has done. The server now only logs the temperature, which it does beautifully.
+    3 kettle_kurt: a log is a fine retirement
+  143 coats_indoors: I have to defend the lot of us a little. The heating automation saved me real money, because it stops me heating rooms nobody is in, and it's run without a fault for three winters. The trick is that it can only ever nudge the existing thermostat, never replace it. If my box dies, the house simply goes back to being a normal house, with the schedule it had before.
+    15 wall_switch: Nudge, don't replace. That should be on a mug, honestly. I'll order one and set it on the desk where I make bad decisions at midnight.
+    2 tired_tina: Get me one too. I'll leave it in the loft.
+  33 recipe_rex: Recipes. A small wiki with every family recipe and the corrections scribbled by three generations. My aunt's version of the soup is now officially "disputed", with a history page.
+    9 souptalk: A disputed soup is the best use of version control I've heard of. Do people edit each other's? Because in my family there would be an edit war by Sunday, followed by someone ringing someone else, followed by a silence lasting until a birthday, and then both versions living side by side with slightly passive aggressive titles. "Soup" and "Soup (correct)".
+    2 recipe_rex: Exactly that. There's now "Soup" and "Soup, as it was before someone added celery". The history page is the best thing we own, it shows who and when.
+    2 celery_celia: I added the celery and I stand by it. It's better with celery. The people who say otherwise have never made it on a cold day, and they have certainly never made it without their aunt hovering over the pot. The wiki records that I was right from the date of the edit.
+      37 souptalk: I don't know these people and I'm already taking a side. No celery. It goes stringy and it takes over, and your aunt was right to be suspicious of it.
+    12 book_bramble: Our version of this is a folder of scanned cards in my grandmother's handwriting, with the grease spots included. I tried typing them out, to make them searchable, and my mother refused to use the typed ones. Her reasoning was that the card tells you things the text doesn't: the one with the butter stain is the one she made most, the crossed out quantity shows where she changed her mind about sugar, and there's a note in the margin that just says "not for Harold" that nobody can explain. So the server holds the images, and the search is by a few tags I add myself. It's less clever than a database and far more loved. If the house burned down I'd grab the box of originals, then the disk, in that order, and probably my slippers last.
+      2 souptalk: Not for Harold is going to keep me up. Who is Harold? Why not him? Was it an allergy, a grudge, a diet, or something worse? Please ask an elderly relative while you still can and report back to this thread, I'm not joking. That margin note is worth more than every graph on every dashboard in this comment section, and I say that as someone with a lot of graphs. It's the kind of thing that only survives because someone kept the card instead of typing it up, so well done to your mother for being stubborn. I would have typed it up and left the note out as "irrelevant", and Harold would have vanished forever.
+        5 book_bramble: I'll ask at the next birthday.
+      8 celery_celia: Is Harold the neighbour? Every family had one neighbour who could not be trusted with a cake. Ours was called something else but the energy is the same. He came round once, ate half of a trifle that was for a christening, and was never invited to anything involving cream again.
+        13 book_bramble: Possibly. My mother says "leave it alone" about Harold, very firmly.
+        3 souptalk: That confirms it. There is a story.
+        2 frame_fred: A very good, very old story.
+  5 movie_mo: Media server, and I don't care if that's basic. My kids can watch their three films forty times each without an advert or a sudden autoplay into something loud.
+    1 basic_bex: It's not basic, it's the reason half of us started.
+    1 popcorn_pip: Mine is the same but with a long list of films nobody watches, carefully tagged, posters matched, subtitles sorted. I've spent more hours organising it than watching it, and if someone asks what's on I still say "there's nothing to watch" and reach for the thing we've already seen. My wife has pointed this out and I ignored her for the sake of the tags.
+    3 basic_bex: The tags are the hobby. The films are decoration.
+      5 popcorn_pip: She'd agree with you, and then ask when I last watched one of the thirty documentaries about canals, and I'd have to admit that I've seen about six minutes of the first one and it was very calming and then I fell asleep on the sofa with a cup of tea going cold on the arm, which I consider a successful viewing. She doesn't. We have agreed that I may keep the canals on the condition that they're never suggested for a family evening, and that if the disk fills up, the canals go first. I've moved them to a second disk so that they can't go first. She doesn't know about the second disk and I'd appreciate it if this stayed between us.
+        2 movie_mo: The secret canal disk. Your secret is safe with several hundred strangers.
+6 quietbox: My feed reader. One place, no algorithm deciding what I care about, and it remembers where I was. I'd miss that more than the media server, which surprised me.
+  19 rss_rita: Still the best thing on the internet.
+  1 parcel_pete: It's the one thing I self host that changed how I spend my evenings rather than just where my files live. Less scrolling, more finishing things.
+    80 rss_rita: Same. Once you pick what goes in, you notice when a source is rubbish, and you just remove it. Nobody ever removes anything from a feed someone else makes for them, they only scroll past it, feeling faintly bad and unable to say why.
+      37 quietbox: The removing part is the gift. I do a sweep every few months and it feels like cleaning a window, and the list just gets better. Haven't missed anything I've dropped yet.
+        5 slow_web_sam: I'd add that the reader keeps working when a site redesigns, as long as it still offers a feed, and that the more sites quietly drop their feeds the more I appreciate the ones that keep them. I send a thank you to two of them once a year. One replied, surprised, that nobody had mentioned the feed in ages and they'd been about to remove it because nothing pointed to it on their new design. They kept it. I feel I have done one good deed for civilisation and intend to coast on it for a long while. If you read something that way, tell them it matters.
+        14 rss_rita: That's genuinely lovely. I'll send one to my favourite tonight.
+        21 parcel_pete: Same, and I'd never thought to. I have a list of sources I've read for years and never once told any of them. Some of them are a single person writing about very small things, like the birds on their balcony or how they fixed a gate, and I'd be upset if they stopped. They have no way of knowing anyone is there.
+        3 slow_web_sam: Tell the balcony bird person first. That's who needs it most.
+        3 balcony_bea: I have a small blog about pigeons and nobody writes. Just saying.
+        21 slow_web_sam: Send the address, we'll all subscribe.
+        9 balcony_bea: You're very kind, but no. It's better when it's quiet.
+6 tally_tom: A tiny budget app I wrote myself. It's ugly, it's perfect, and it only understands our currency.
+  1 ledger_lou: How long did it take? I've been "about to" write one for three years and every attempt ends with me designing the categories for a whole weekend and then giving up at the import step because every bank exports the file slightly differently.
+    56 tally_tom: One evening for a first version, two years of small fixes. The import is the whole job. Skip categories until you've got data in.
+      3 ledger_lou: That's good advice. I've been doing it in the exact opposite order.
+  8 import_ida: My import broke when the bank added a column. It took me a month to notice, because totals were only slightly wrong and I assumed we were spending more.
+    1 ledger_lou: That's how a diet of takeaway gets blamed on a parsing bug.
+      9 import_ida: Honestly it was both.
+6 print_priya: Print server. Unglamorous, ancient, and the only reason our old printer is still useful to anyone. It has one job and does it, and I'm the only one who knows it exists.
+  6 toner_tod: a saint's work
+  2 lanyard_lee: Old printers are immortal and I resent them. Good on you though.
+    32 print_priya: It's from before my first job. It may outlive me, the printer and the server both.
+      21 toner_tod: Then write that printer into the envelope, so it's inherited properly, with a note that the yellow cartridge is always the one that runs out first.
+        20 handover_h: added to the envelope, under "do not attempt"
+4 scanner_sue: The scanner that drops every letter into a searchable archive is my answer. My partner was sceptical until she needed a warranty from four years ago.
+  3 receipt_ron: And it took three seconds. Unbeatable feeling.
+    3 scanner_sue: Three seconds, after a minute of her saying it wouldn't be there. Then the gloating lasted about a week, which I regret slightly, though not a lot.
+12 cable_nest: The thing I actually miss when it's down is the boring status page that shows green or red for everything. It's how I know whether to panic or go to bed. Without it every small failure turns into an hour of guessing which box it was.
+  16 pager_pam: Do you have it alert you, or do you have to go and look? Mine sends a message to my phone, which was great until the night it sent thirty one, all about the same broken thing, at four in the morning. I've since taught it to be quiet and batch things.
+    10 cable_nest: I have to go and look. I'd rather not be woken by my own hobby. If nobody in the house has noticed something is down, it can wait until breakfast, and if somebody has noticed, they will tell me long before any alert would, loudly, from the bottom of the stairs.
+      9 pager_pam: The family is the monitoring system. It's cheaper than anything you can run, has near perfect coverage for anything anyone uses, and it has a built in escalation policy which is that the complaint gets louder the longer you pretend not to hear. Its only weakness is the backups, which nobody would report if they stopped, and that's the one thing worth automating a message for.
+        4 cable_nest: Good point, backups get the only alert.
+        7 bitrot_bert: And an alert when the alert stops coming, ideally. Silence isn't success, I learned that one for seven months at some cost to my dignity.
+        5 pager_pam: That's the dead man's switch approach, and it's worth setting up even crudely. The job pings somewhere when it finishes, and if the ping doesn't arrive by a certain hour you get one quiet message. Then a broken script, a dead disk and a machine that's simply switched off all look the same to you: no ping. You don't have to predict what goes wrong, only notice that the good thing didn't happen. I'd do this before adding any graph.
+3 tinkerbell_t: Nothing. I'd miss nothing, which is slightly depressing after all this effort.
+  8 wise_wallis: That's not depressing, it means you're doing it for the fun of it.
+    3 tinkerbell_t: True. The fun part is very much the fixing.
+1 odd_sock: The thing that waters the tomatoes while we're away.
+  2 rain_gauge: Mine too. It has a rain sensor so it doesn't water in a downpour, which took three attempts and one flooded bed.
+    2 root_rot_rory: A valve that fails open is a real hazard, though. Put a float switch or a timer on the tap itself, so the worst case is a small puddle and not a swimming pool.
+      33 rain_gauge: There is now. Learned that the wet way.
+  12 odd_sock: I just ask a neighbour. She's very reliable.
+    5 root_rot_rory: A neighbour with a watering can has better error handling than anything I've ever built. She looks at the plant. Mine looks at a number and believes it completely, however silly the number is.
+14 snooze_sol: Shared shopping list. Sounds trivial until it's down and everyone buys milk separately.
+  4 milk_run: We had a week of five cartons. Nobody was sorry to have the list back, not even the one who'd complained about it being nerdy when it was set up.
+    4 nerdy_nell: The complainer always becomes the heaviest user. Mine now adds things to it mid conversation, at volume, so I'll hear.
+    2 snooze_sol: Ours adds "crisps" to it in a font size of his own.
+3 grumpy_gus: An old laptop running everything, with a cracked screen. The battery is my backup power.
+  2 one_box_owen: mine too, somehow still alive
+  3 solo_stack: I used to run six machines and a pile of containers and a shiny network diagram, and then had a baby and everything I didn't have time to fix got switched off. What survived is the old laptop: photos, calendar, the music. That is my whole answer, really. Anything that needed an evening of attention once a month didn't make it, and I haven't missed a single one of those things. The diagram is still on the wall, showing machines that are in a box in the garage, and I look at it sometimes the way people look at old holiday photos, with affection and no intention of going back. Ask yourself what you'd fix at two in the morning with a sleeping child on one arm. Keep that. Let the rest go gently.
+    1 wise_wallis: This is the best filter in the thread, and it works without a baby too. Imagine you're tired and it's broken. If you'd shrug, it was never yours to miss.
+    1 diagram_dan: I refuse to take my diagram down. It's art.
+      1 solo_stack: Keep it. Label the machines "retired" in a different colour, like a family tree. Mine has a little crosses drawn next to a few.
+  10 one_box_owen: An old laptop really is perfect. Quiet, low power, built in keyboard for when it sulks, and the battery rides out short cuts. Just watch for swelling.
+    6 battery_bel: Please check that battery. Mine lifted the trackpad.
+      3 ampere_ann: Seriously, take it out if the machine allows and put a proper small backup power unit on it instead. A lithium pack held at full charge for years in a warm cupboard is exactly the case they're bad at. A swollen one is a fire risk and it usually happens slowly enough that you stop noticing, because you only look at the machine when something breaks, which by design is never. Set yourself a date to open it up twice a year. If the case has started to bow, or the keys feel raised, stop using it that day. It's a cheap habit and the alternative is a very exciting cupboard. Also don't keep it on carpet, or next to the paper archive you're so proud of.
+        1 one_box_owen: Fine, you've scared me. Pulling the battery on the weekend, and moving the whole thing off the stack of old letters, which in retrospect was an interesting choice of stand. It's been there since we moved in and I just kept adding to the stack.
+        1 ampere_ann: Old letters. Of all the things.
+        3 grumpy_gus: Mine's on a phone book. Nobody phone books anymore.
+1 kettle_kurt: Unexpected: a bird camera on the windowsill that saves clips. My kids check it before school.
+  4 moth_lamp: We have this and I'd defend it over anything "useful". Ours points at a feeder. Most clips are nothing, a leaf moving, a shadow. Then one morning there's a small round bird looking directly into the lens with absolute contempt, and the house stops for a full minute while everyone crowds round a phone. My son has a ranking of visitors. The contemptuous one is at the top and has a name. Some weeks he doesn't come and there is real concern at breakfast, and then he comes back and there's a small celebration. I did not build the thing to create a member of the family. It happened anyway. If the server dies I'll rebuild that first, before the photos, and accept the consequences.
+    3 balcony_bea: Is he a pigeon? Please say he's a pigeon.
+      5 moth_lamp: He is not a pigeon, and I'm sorry to disappoint the pigeon blog. He's small, grey brown, about the size of a lemon, with a black cap and a very confident manner for something that weighs about what a few coins weigh. We think he's some sort of tit but no one can agree which. My son insists he's a new species. My wife insists he's the common one and that my son should be allowed to believe otherwise. I've stayed out of it, apart from buying better seeds, which I suspect is why he comes back at all. The camera cost less than a month of one of the video subscriptions we cancelled, and runs on the same old laptop as everything else.
+        2 balcony_bea: A black cap is very probably a tit. Look for white cheeks. Post a still.
+        3 sparrow_sam: Don't post a still, the son deserves a few more months of believing he's discovered something. There will be plenty of time to be corrected by the internet.
+        1 moth_lamp: That was my thinking too. The new species stays. I'll update if he gets a sibling and we have a naming crisis at breakfast.
+        1 pigeon_pia: Pigeon lovers, we lose this round. Gracefully, mostly.
+  4 dawn_chorus: Set the camera to record only on movement and keep a month, or you'll fill the disk with swaying branches in two windy days.
+    1 moth_lamp: Learned that the windy week.
+1 morning_mug: Alarm clock radio replacement. A little box that plays the morning news and then the weather as I'm getting up. If it's down I sleep through everything, so it's mission critical for exactly one person, and that person is me, and I know it.
+  1 snooze_sol: Never self host your alarm. That's how you miss work, explaining.
+    1 morning_mug: There's a plain clock beside it. I'm not mad.
+6 sleepy_sue: I'd miss the little page where everyone in the house can request a film. It stops the arguing, mostly. The queue is brutal and fair, and it has a history, so nobody can claim they never get to choose.
+  5 fairplay_f: The history is genius. Ours has a veto once a month, logged, and using it on a sibling's pick causes real diplomatic incidents.
+2 wise_wallis: Honestly, what you miss most tells you what you actually do all day. Mine is the notes. Every "where did I put that" question goes through them.
+  8 dusty_dot: My notes too. They're a mess of one word titles and half sentences, and I can still find anything in under a minute. I tried a clever system with tags and links and folders for a month, and spent the whole month deciding where things went instead of writing them down. Went back to one big pile with search.
+    9 pile_percy: The big pile is undefeated. Every system I've ever built turned into a second job, and then I quit it, and then I moved the notes back into one folder and felt an enormous relief. The only rule I keep is putting the date at the start of the name, so at least I can guess roughly when the thing happened. "Car" is useless. "2025 car, the noise" is a treasure. Past me is usually vague but he does, at least, know what year it was. If you're going to back up only one folder, back up that one, it's the only one that can't be downloaded again.
+      8 dusty_dot: "2025 car, the noise" is going to be how I name everything now. Did the noise ever get fixed? I need closure, since you brought it up in public and then stopped. And did you write down what the fix was, or only the noise? That's the classic failure, a perfect record of the symptom and nothing at all about the cure, so next time you're back to guessing.
+        1 pile_percy: Heat shield, rattling on a loose bolt. A garage fixed it in five minutes and wouldn't charge me, and yes, I wrote it down, under the same file, the day it happened.
+        1 closure_cleo: Thank you. I can sleep now. I also wrote that down, under 2025, heat shield, in case my own car ever rattles like yours did. That's what a big pile with search is for: strangers' car noises, a soup dispute, and the name of my old dentist, all in one place, none of them sorted.
+  1 gatekeep_gil: The honest answer for half of this thread is "nothing, I'd miss the tinkering". Which is fine! But let's not pretend the family cares. Mine could not name one service I run. When the calendar was down for two days they used their phones and never mentioned it. It's a hobby with a fan.
+  4 patchpanel: Then your family had a good fallback. Mine would have noticed within the hour.
+    1 gatekeep_gil: Or yours is very polite about your hobby and pretends to notice so you feel useful. That's a form of love too.
+      2 patchpanel: Possibly. I'm not going to investigate that theory too closely.
+        1 quietbox: A polite family is a perfectly good service level agreement.
+1 lurker_lil: Saving this for later.
+1 first_box: I'm about to set up my first one, on a spare mini machine. Where would you start if you could only pick one thing that people in the house would actually notice?
+  1 patchpanel: The calendar. Or the ad blocker if you want applause.
+  4 nightly_rsync: Start with backups, even if nobody applauds. It's the only one where a mistake costs something you can't get back. Then add whatever annoys your household most, because solving a real annoyance buys you goodwill for the next experiment, and for the evening when you break the wifi trying something. Keep a list of what you changed. You will thank yourself at the first failure. And don't put anything on it that the house depends on until it has run for a month without you touching it.
+    4 first_box: That's very helpful, backups it is, and then the ad blocker.
+      2 coldspare: Good order. And test the restore before you add the second thing, not someday. Someday is how you get Bert's seven months.
+        5 bitrot_bert: I consent to being the cautionary tale. It's the most useful thing I've done with that mistake, and it beats pretending it never happened. Also: write down where the backup actually goes.
+        3 first_box: Writing it down now, on paper.
+        1 envelope_eva: Put the paper in the envelope. You're already halfway to being the person in this thread who has their affairs in order, which is a surprisingly good feeling for something that began with wanting to stop adverts on the television. I started the same way. Now there's a fire proof box and a labelled drive.
+        1 first_box: From adverts to a fire proof box in one year, apparently.
+        1 slow_web_sam: That's the usual path. You begin by wanting one small thing to behave, find that it can, and then you start looking around at everything else that doesn't. Some stop at the calendar.
+        1 tally_tom: Most don't stop at the calendar.
+        1 wise_wallis: and then the soup wiki
+        1 souptalk: Somebody had better tell us about Harold first, though. I've checked back twice today.
+        1 book_bramble: Nothing yet. My mother is at a lunch and isn't answering. I've sent a message saying the internet is asking.
+        1 souptalk: Good. The internet will wait.
+1 shelf_stuart: I did this exact clear out in the spring. Wrote every service on a sticky note, turned each off for a week, and binned the note if nobody asked. Seven notes survived from twenty three. The household's list and mine overlapped on exactly three, which tells you something.
+  1 closure_cleo: Which three? Come on, you can't stop there.
+    1 shelf_stuart: Calendar, photos, ad blocker. Of course. It's always those three.
+      1 new_nick: My four extra ones were all for me: a reading list, a metrics board, a chat bot and a thing that graphs the metrics board. The household never noticed any of them, and two I didn't notice either, after a month.
+        1 quietbox: Graphing the graph is the most self hosted sentence possible.

@@ -1,0 +1,97 @@
+767 two_suitcases: My parents met on this line. It stopped when I was at school. We booked a cabin the week it came back, all four of us.
+  158 soft_landing: Please tell me somebody cried.
+    45 two_suitcases: dad. immediately.
+      5 soft_landing: good man
+    3 two_suitcases: then pretended it was the pillow dust. it was not the pillow dust
+  25 window_seat: Did they find their old compartment? Or is it all new cars now? I'd love to know if the thing that was there for them is still physically there, the little fold down table and so on.
+    8 two_suitcases: probably not the same one but same type, according to mum
+      3 window_seat: that's close enough
+        2 two_suitcases: mum says no, but kindly
+  5 slippers_at_ten: what a thing to get to do
+  1 pillow_menu: aww
+463 window_seat: Woke at a border I had only seen on maps.
+  58 short_hop: Which way were you going? I've done the mountain one twice and slept through the best part both times, which my friend who was awake has never let go.
+    11 window_seat: South, early. Snow on one side of the corridor and vineyards out of the other ten minutes later. Get up at six.
+    7 short_hop: six is rude
+  28 timetable_tom: Did the border checks wake you? That used to be the thing: a knock at three and a torch.
+    13 window_seat: not once, slept right through
+      3 timetable_tom: progress
+  3 pillow_menu: what did the coffee come with
+    1 window_seat: a tiny spoon
+      1 short_hop: of course
+      1 slippers_at_ten: essential
+101 lowland_liv: finally
+  34 buffet_car_bo: We've been saying finally since the second route came back.
+    10 lowland_liv: then finally again
+      7 buffet_car_bo: granted
+  6 pillow_menu: finally
+  2 couchette_clara: FINALLY
+148 slippers_at_ten: slippers!!
+  5 soft_landing: The platform full of slippers is completely real, I saw it in October.
+72 border_hopper: One ticket please.
+  6 short_hop: I needed three sites and a printer.
+64 pillow_menu: sold out, naturally
+  5 lowland_liv: since October apparently
+20 night_shift_nat: Three countries arguing about who gets the next one is new.
+18 couchette_clara: good.
+47 buffet_car_bo: One in five cabins is families.
+  9 couchette_clara: That's us. Kids think it's the holiday itself.
+    11 buffet_car_bo: mine refused to get off at the other end
+      9 couchette_clara: ours asked to go back the same night
+  4 night_shift_nat: And the parents? How much sleep did you get with children in a moving box? Asking before I spend the money.
+15 timetable_tom: Too short to sleep, ha.
+  9 border_hopper: Lovely complaint to have. Add an hour, take a longer route.
+    14 lowland_liv: they really should
+10 short_hop: A third travel for work. My firm still books flights.
+  8 border_hopper: show them this
+    1 night_shift_nat: they will not read it. mine reads nothing with a train on it
+      4 short_hop: true of mine too
+6 window_seat: Any day trippers in the seat car?
+  3 soft_landing: loads, the first hour is commuters
+    3 window_seat: in among the pyjamas
+      3 pillow_menu: the pyjamas are a public service
+3 night_shift_nat: Is the dining car back? Did I imagine there ever being one? My memory says soup, but I was small.
+  2 buffet_car_bo: trolley only on mine
+  2 couchette_clara: soup on one route
+    2 slippers_at_ten: bring your own anyway
+  2 lowland_liv: Cheese, bread, pickle. Feast on the bunk. Recommended by me and nobody else.
+    2 timetable_tom: recommended by me too, plus an apple
+    2 border_hopper: pickle, brave
+    2 night_shift_nat: cheese on a moving train sounds like a hazard
+      1 short_hop: in an enclosed cabin?
+        1 lowland_liv: yes
+          1 soft_landing: crime
+1 night_shift_nat: How are the toilets on the night run, honestly
+  1 couchette_clara: fine at ten, a matter of courage by seven, take your own soap and don't look at the floor with bare feet
+    1 night_shift_nat: thank you
+    1 pillow_menu: Hence the slippers.
+      1 window_seat: hence
+      1 buffet_car_bo: the slippers explain themselves
+1 timetable_tom: Is there a list of the six anywhere? The article I read only named the coast one and I'd like to plan a loop for spring without opening forty tabs.
+  1 two_suitcases: not that I found
+    2 border_hopper: someone post it when you find it
+  1 short_hop: Someone on r/trains rode all six, go look
+    2 timetable_tom: thank you!!
+1 soft_landing: my gran did this every summer
+  1 couchette_clara: She told you about it? Mine only ever mentioned the smell.
+  1 slippers_at_ten: Mine said you could hang your head out the window at night and smell which country you were in. I doubt it.
+    1 soft_landing: aww
+    1 lowland_liv: Windows don't open now. That's the one thing I'd change back, just a crack, so you can hear the joints and smell hot brakes like a proper journey.
+      1 pillow_menu: hard agree
+      1 night_shift_nat: rattle and draft, no thanks
+        1 buffet_car_bo: Earplugs in, window shut, and I'll still wake at every station anyway.
+          1 border_hopper: me too
+          1 window_seat: the stations are the best part
+            1 short_hop: at 3am?
+            1 window_seat: especially. one man with a flask, one lamp, nobody else
+            1 two_suitcases: mum says exactly that
+            1 timetable_tom: your mum is right
+1 couchette_clara: see you all on the platform
+  1 slippers_at_ten: in slippers
+    1 soft_landing: obviously
+  1 lowland_liv: bring a hook
+    1 pillow_menu: two hooks
+      1 buffet_car_bo: greedy
+1 window_seat: goodnight, lower berths
+  1 timetable_tom: night all
+1 two_suitcases: showing mum this thread tomorrow

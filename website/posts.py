@@ -1,145 +1,20 @@
-"""The made-up day that the demo shows: posts, comments and articles. No person, place or paper in it is real."""
+"""The made-up day that the demo shows: its posts and articles. No person, place or paper in it is real.
+
+The comments are in threads/, a file for each post. Each file has the shape of a real thread: as many comments, as deep, about as long.
+"""
+import random
+import re
+from pathlib import Path
+
 from tests.fake_redlib import Comment, Post
 
-
-def says(score, author, words, *replies):
-    return Comment(f"<p>{words}</p>", score, author, list(replies))
+THREADS = Path(__file__).parent / "threads"
+GIF = re.compile(r"\[gif:(\w+)\]")  # in a comment: one of the files in gifs/
 
 
 def p(*paragraphs):
     return "".join(f"<p>{words}</p>" for words in paragraphs)
 
-
-BRIDGE = [
-    says(2140, "tidewatcher", "I was nine when it closed. I walked across this morning with my own nine year old. She asked why everybody was crying.",
-         says(610, "ferry_deckhand", "We blew the horn for all of you at noon. The captain said it was a test. It was not a test."),
-         says(212, "tidewatcher", "We heard it!")),
-    says(980, "rivetcounter", "I worked on the west tower. People ask why it took nine years. Every one of the 41,000 rivets was checked by hand, and about one in six had to go. You cannot rush that and you cannot see it when it is done right.",
-         says(340, "plainspoken", "One in six is a frightening number for something I drove over twice a day."),
-         says(155, "rivetcounter", "It had a lot of spare strength. That is why it was worth saving."),
-         says(48, "lunchpail", "Thank you for your nine years.")),
-    says(530, "budget_reader", "The article skips the money. The first estimate was 38 million and the final bill was 61. Still less than the 140 for a new one.",
-         says(120, "harborline", "And the new one would have had no benches."),
-         says(-24, "asphalt_fan", "They should have built six lanes for cars and been done with it.",
-              says(410, "slowlane", "There is a six lane bridge two kilometers north. It is full, too."))),
-    says(260, "early_bird", "Go at six. You get the light under the arch and about four other people."),
-    says(88, "gullwatch", "The gulls have already claimed the second lamp from the left."),
-]
-BRIDGE_ABROAD = [
-    says(720, "far_from_home", "My grandfather painted this bridge for thirty years. When they reached one end it was time to start again at the other. He would like the new color.",
-         says(190, "colorcard", "It is the old color. They found it under eleven coats.")),
-    says(305, "mapfold", "For people who do not know the place: this was the only way to the island on foot. For nine years a walk of ten minutes was a bus ride of fifty."),
-    says(140, "quietquay", "Closed to cars for good, by the way. The town voted on it in spring."),
-]
-BRIDGE_BIKES = [
-    says(410, "spokesong", "There is a real lane, not a painted line. I measured: 2.8 meters.",
-         says(95, "tubeless", "You brought a tape measure to an opening party."),
-         says(230, "spokesong", "Everybody brings something.")),
-    says(120, "drizzle", "The boards are grooved across, so narrow tires do not catch. Somebody thought about this."),
-    says(96, "saddlebag", "Rode it twice before work. The first time for the bridge, the second time for the view."),
-    says(61, "bell_ringer", "Please use your bell and not your voice. The walkers were here first."),
-]
-BRIDGE_ENGINEERS = [
-    says(450, "load_path", "They lifted the deck in one night, at slack tide, with four jacks and no wind. The plan for that night was 300 pages long.",
-         says(130, "torque_note", "And page one said: if there is wind, go home.")),
-    says(205, "strain_gauge", "There are 60 sensors in the arch now. The last inspection was one person with a lamp."),
-    says(77, "spare_washer", "Every bolt has a number, and every number has a name next to it."),
-]
-BRIDGE_DRAWINGS = [
-    says(380, "section_cut", "Look at the joints. They kept every old plate that could still carry its load and left the new ones a shade lighter, so you can read the repair.",
-         says(74, "soft_pencil", "An honest repair. I am taking my students there in spring.")),
-    says(160, "arch_enemy", "The drawings of 1911 were in the library cellar the whole time. Always ask a librarian."),
-    says(82, "north_light", "The benches face the sea and not the city. Somebody argued for that in a meeting, and won."),
-]
-HOME = [
-    says(870, "patchpanel", "The calendar. Not because it is clever. The whole family looks at one screen in the kitchen, and nobody asks me who drives on Thursday.",
-         says(210, "cronjob", "The day ours was down for an hour I learned how many questions it answers."),
-         says(64, "patchpanel", "Exactly this. Uptime is a family matter.")),
-    says(540, "coldspare", "Backups. Boring until the evening they are the only thing you care about. Test a restore this weekend.",
-         says(180, "bitrot", "I tested mine after reading a comment like this one. It had been empty since March."),
-         says(77, "coldspare", "That is the best possible time to find out.")),
-    says(330, "lamplight", "A small music server with my father's records on it. He digitized them with the crackle left in."),
-    says(150, "one_box", "Everything runs on one old laptop with a cracked screen. The battery is the backup power supply."),
-]
-BATS = [
-    says(690, "nightshift_bio", "I do field recordings for a living, of frogs, not bats. What I like here is the control: pups moved to another roost in their first week learned the calls of the new roost. So it is learned, not inherited.",
-         says(140, "curious_ox", "How do you move a bat pup politely?"),
-         says(320, "nightshift_bio", "In a warm sock. Really.")),
-    says(280, "accent_coach", "So there are bats with a small town accent."),
-    says(95, "methodical", "Forty roosts is a good sample, but all in one valley. I would like to see it repeated somewhere flat."),
-]
-TRAINS = [
-    says(560, "upper_berth", "I take the night train for work twice a month. I leave after dinner and I am there for breakfast. No plane does that, whatever the timetable says.",
-         says(130, "lightsleeper", "Do you sleep?"),
-         says(270, "upper_berth", "After the second trip, like a stone.")),
-    says(240, "ledger_line", "The turn came from selling the seats too. The sleepers were always full. It was the half empty seat cars that lost the money."),
-    says(110, "platform9", "Six routes is a start. There were forty when my mother was young."),
-]
-TRAINS_ABROAD = [
-    says(480, "window_seat", "Woke up at a border I had only seen on maps. Coffee came with a tiny spoon and the mountains. I was late for work and I did not mind.",
-         says(150, "timetable_tom", "Late by how much?"),
-         says(260, "window_seat", "One mountain.")),
-    says(290, "two_suitcases", "My parents met on this line in 1979. It stopped in 2009. We booked the first cabin when it came back, all four of us.",
-         says(70, "soft_landing", "Please tell me somebody cried.")),
-    says(130, "short_hop", "Now let me buy one ticket for the whole trip, please. I needed three sites and a printer."),
-]
-TRAINS_RIDERS = [
-    says(210, "couchette_c", "Bring earplugs, a long cable and slippers. The slippers are the part that people laugh at on the first night and copy on the second.",
-         says(95, "bogie_nights", "Lower berth, away from the wheels, feet to the window. You're welcome.")),
-    says(120, "railgauge", "The 44 year old cars ride softer than the new ones. Heavier frame. I will miss them, but not the heating."),
-]
-PHONE_USERS = [
-    says(340, "rom_reader", "The part that nobody mentions: the software is promised for ten years too. A battery that you can swap is no use on a phone that stopped getting updates.",
-         says(120, "beta_tester", "That line alone sold me.")),
-    says(160, "pocket_lint", "It is as thick as my phone from 2016, and I remember that one fitting my pocket just fine."),
-    says(-12, "thin_is_in", "I would rather have it thin and buy a new one.",
-         says(230, "rom_reader", "They heard you. That is every other phone.")),
-]
-PHONE_KEEPERS = [
-    says(290, "darned_socks", "Ask again in year eight. That is when we find out if they still sell the charging socket.",
-         says(110, "cast_iron_ana", "They print the prices of the parts today. That is more than my dishwasher ever did.")),
-    says(140, "grandpas_drill", "Screws instead of glue. My grandfather would not understand why this is news."),
-]
-BATS_BIOLOGY = [
-    says(170, "larynx_lab", "Songbirds, whales, elephants, a few bats and us. The list of animals that learn their sounds is short, so each new case is a big deal.",
-         says(60, "undergrad_owl", "And parrots, surely?"),
-         says(80, "larynx_lab", "And parrots. They would never let me forget them.")),
-    says(75, "sonogram", "The sonograms are worth opening. You can see the rise at the end of the call, no training needed."),
-]
-BREAD = [
-    says(450, "crumb_theory", 'Two things. Heat drives the aroma molecules into the air, so more of them reach you. And the crust only just made them, in the <a href="https://en.wikipedia.org/wiki/Maillard_reaction">Maillard reaction</a>; many are gone within hours.',
-         says(90, "proofbasket", "So a warmed up old loaf smells less, even at the same temperature?"),
-         says(160, "crumb_theory", "Yes. You bring back the heat but not the molecules.")),
-    says(130, "coldnose", "Cold also dulls your nose a little. Smell the same loaf outside in winter."),
-]
-TIDES = [
-    says(380, "brasswork", 'With <a href="https://en.wikipedia.org/wiki/Tide-predicting_machine">machines of brass wheels</a>. Each wheel stood for one pull of the moon or the sun, and a wire ran over all of them and added them up. You turned a crank and out came a year of tides.',
-         says(150, "slide_rule", "A computer that you oil.")),
-    says(170, "harbor_archive", "Before that, by patience. One harbor master in our archive wrote down the water every hour for nineteen years."),
-]
-SHORT = {
-    "phone": [says(310, "loose_screw", "One screw size. That is the whole innovation, and it took the industry twenty years."),
-              says(140, "warm_solder", "I changed the battery at my kitchen table in four minutes. The video took longer to load.")],
-    "lines": [says(420, "dead_branch", "The best code review I ever had was a red bar with no green in it."),
-              says(190, "tabs_please", "We found three date libraries. One was only used by the tests of another one.", says(88, "dead_branch", "There is always a third date library."))],
-    "kernel": [says(260, "fan_curve", "My nine year old laptop is silent for the first time since I bought it. I thought it had died."),
-               says(75, "bisect", "It is one wrong line from years ago. The fix is shorter than its explanation.")],
-    "lighthouse": [says(330, "lamproom", "The green one is ours! It was meant to be white. They got the wrong glass, and then sailors learned it."),
-                   says(110, "legend_please", "Clear legend, sorted by latitude, no pie. Thank you.")],
-    "moon": [says(290, "regolith", "The bright rim on the left never sees the sun go down. The floor under it has not seen the sun in two billion years."),
-             says(85, "smallstep", "I looked at this for ten minutes and forgot my tea.")],
-    "islands": [says(180, "netmender", "Three islands, one fish, two hundred years of arguments. Good for them."),
-                says(60, "atlas_page", "The treaty fits on one page. The map is longer than the text.")],
-    "umbrella": [says(210, "dry_humor", "Bought in a dry quarter, delivered in a wet one. They planned for rain while everybody else looked out of the window."),
-                 says(70, "small_cap", "One warm winter and this looks very different. Nice company all the same.")],
-    "scenes": [says(340, "end_credits", "The one where she just puts the second cup back in the cupboard."),
-               says(150, "row_f", "Any film that trusts me to understand the last look.")],
-    "novel": [says(230, "dog_ear", "The one with the unreliable gardener. The second time you notice what he never plants."),
-              says(90, "margin_notes", "I keep my notes from the first reading in the book. I was so sure, and so wrong.")],
-    "goat": [says(1900, "gatepost", "He lets the other goats out and stays inside. He wants credit, not freedom.")],
-    "tomato": [says(640, "compost_heap", "Late tomatoes are the best ones. They have had time to think.")],
-    "rice": [says(720, "lid_on", "Leave the lid alone. That is the fourth way.")],
-}
 
 ARTICLES = {
     "https://harborpost.example/bridge-reopens": ("The Harbor Post", "Harbor bridge reopens to walkers after nine years", "bridge", (
@@ -182,32 +57,177 @@ ARTICLES = {
         "Three islands that argued over the same fish for two centuries signed a treaty of one page on Monday. They will share one count of the stock, made each spring by a boat with a crew from all three.",
         "When the count falls below a line, all three stop together. That was the hard part: until now each island stopped last.",
         "The treaty has no court. If the islands disagree, the three harbor masters meet on the smallest of them, and the treaty says that they may not leave before they agree.")),
+    "https://spanreview.example/one-night-lift": ("Span Review", "The night the deck went up", "bridge", (
+        "At 1:40 on a still night in June, 310 tons of steel rose eleven centimeters and stopped. Nobody cheered. The foreman held up one hand, somebody read a number from a gauge, and the four jacks went on.",
+        "The harbor bridge could not be repaired with its deck in place. The arch had to come free of a load that it had carried since 1911, and it had to happen between two tides, because the jacks stood on barges.",
+        "The plan for that night had 300 pages. Its first page had one line: if there is wind, go home. The crew went home twice. On the third night the flags on the ferry hung straight down.",
+        "Each barge carried one jack and 90 tons of water. As the tide rose, pumps let the water out, so that the four corners went up together. The largest difference between two corners that night was nine millimeters.",
+        "Then the arch, free for the first time in a century, moved. It opened by 31 millimeters, two less than the drawings promised. The engineer who had done that sum says that she sat down on a coil of rope and stayed there for a while.",
+        "The deck hung from the barges for six hours. In that time 44 people changed the eight bearings on which it rests. The old ones were bronze and worn to the shape of a spoon. One is now in the town library, next to the drawings.",
+        "At slack water the pumps ran the other way. The deck came down at 7:52, eight minutes before the plan said that it had to. The first ferry of the morning passed ten minutes later and blew its horn.")),
+    "https://spokeletter.example/harbor-lane": ("Spoke Letter", "The harbor bridge has a bike lane, and it is a good one", "bridge", (
+        "The harbor bridge is open again, and for the first time in its life it has a lane for bicycles: 2.8 meters wide, on the city side, with a curb between you and the walkers.",
+        "The boards are oak, cut with grooves across the direction of travel, so that a narrow tire does not catch and rain runs off to the side. We rode it wet and dry on 25 millimeter tires and felt nothing worse than a hum.",
+        "Two things to know. The ramp on the island side has a tight turn at the bottom. And the lane has no lights of its own yet: the lamps of the footpath reach about half of it.")),
+    "https://partsbin.example/price-list": ("Parts Bin", "The phone with screws now has a price list for every part", "phone", (
+        "The maker of the phone with the screwdriver in the box has put all 23 of its parts on sale, with prices. A battery costs 29, the charging socket 11, a screen 84. A set of eight screws costs one, and they send twelve.",
+        "The company says that it will sell the parts for ten years and that the software will get updates for as long. If it stops earlier, it promises to publish the drawings.",
+        "Three repair shops told us that they already have the parts on the shelf. One of them has not sold a single one yet. “People come in, look, and go home to do it themselves,” the owner said.")),
+    "https://valleyuni.example/bat-calls": ("Valley University", "Bat pups pick up the calls of the roost they grow up in", "bats", (
+        "Bat pups that move to a new roost in their first week grow up with the calls of their new neighbors, a study of forty roosts in one valley shows.",)),
+    "https://lists.quietfan.example/patch-1187": ("Quiet Fan list", "[PATCH] thermal: read the fan table the right way up", "", (
+        "On a whole family of older laptops the firmware lists its fan steps from hot to cold. We read them from cold to hot. So the fan ran at full speed at 40 degrees and slowed down as the machine got warmer, until a second check caught it.",
+        "The table says in its first byte which way it runs. This patch reads that byte.",
+        """<pre>--- a/thermal/fan_table.c
++++ b/thermal/fan_table.c
+@@ -88,7 +88,10 @@ static int read_steps(struct fan *fan)
+ 	for (i = 0; i &lt; fan->count; i++) {
+-		fan->step[i] = raw[i];
++		if (raw_header &amp; HOT_FIRST)
++			fan->step[i] = raw[fan->count - 1 - i];
++		else
++			fan->step[i] = raw[i];
+ 	}</pre>""",
+        "Tested on eleven machines between six and twelve years old. Nine of them are now silent when idle. The other two need a new fan.",
+        "Many thanks to the person who sent a recording of their laptop next to a hair dryer. The laptop was louder.")),
+    "https://benchtest.example/quiet-fans": ("Bench Test", "We measured the quiet fan update on five old laptops", "", (
+        "A kernel update promises to calm the fans of older laptops. We put it on five of them, from seven to eleven years old, and measured at half a meter in a quiet room.",
+        "Before the update the five made between 38 and 44 decibels while doing nothing. After it, three could not be told from the room at 21. One fell to 27. The oldest stayed where it was, and a look inside showed why: its fan was full of cat.",
+        "The machines are not hotter. Under full load all five ran within two degrees of what they did before, and the fans came on when they should. Battery life grew by some ten minutes.")),
+    "https://nightcolumn.example/comet": ("Night Column", "The comet that everybody wrote off can now be seen without a telescope", "comet", (
+        "In October the comet lost its tail and most of its audience. This week it is ten times brighter than the forecast, and anybody with a dark sky and ten minutes can find it with bare eyes.",
+        "Look west, about an hour after sunset, two hands above the horizon. It looks like a star that somebody has breathed on. With binoculars you see the tail, which is longer than the full moon is wide.",
+        "Nobody is certain why it came back. The likely story is that a piece of the crust broke off and showed fresh ice to the sun. If that is right, it will fade again in two or three weeks, for good this time.",
+        "It was last here 11,400 years ago. The next visit has not been scheduled.")),
+    "https://skyledger.example/comet-light-curve": ("Sky Ledger", "Comet light curve: 412 observations from 60 people", "curve", (
+        "We put together every estimate of the comet's brightness that people sent us since September: 412 of them, from 60 observers in 19 countries. The dashed line is the forecast from the summer.",
+        "The drop in the middle of October is real. Nineteen people saw it in the same two nights. So is the jump on December 9, when the comet became six times brighter in less than a day.",
+        "Please keep sending yours, bad nights too. An evening on which you did not see it is also an observation.")),
+    "https://ledgerweekly.example/bakery-apps": ("Ledger Weekly", "A bakery chain left the delivery apps, and earns more", "bakery", (
+        "Fourteen bakeries, one owner family, no more delivery apps. A year after the chain signed off, its sales are down by six percent and its profit is up by nineteen.",
+        "The apps kept 28 of every 100 spent on an order. For bread, the family says, that was more than the flour, the oven and the baker's night together.",
+        "What replaced them is a phone number and a shelf. Customers order by message before eight in the evening, pay when they come, and find a bag with their name on it from six in the morning. Two shops deliver by bicycle, within a radius of two kilometers.",
+        "Not everything went well. The shop next to the station lost a third of its business and will close in spring. “It was never a bakery,” says the elder daughter, who does the books. “It was a kitchen for people who were not there.”",
+        "Three other chains have asked for the numbers. The family sends them to everybody who asks.")),
+    "https://counterside.example/why-we-left": ("Counterside", "Why we left the delivery apps: our numbers, all of them", "", (
+        "I do the books for our fourteen bakeries. People keep asking how it went, so here is the year on one page. Copy what helps you.",
+        """<pre>per 100 of sales         with apps   without
+flour, butter, rest           24        24
+people                        41        43
+rent and ovens                16        17
+apps                          11         0
+bags, bikes, phone             1         4
+left over                      7        12</pre>""",
+        "The apps were 40 percent of our orders and none of our profit. We only saw that when we stopped mixing them with the rest.",
+        "The hard part was not the money. It was the first three weeks, when the phone was quiet and I counted the loaves that came back. I would tell anybody who tries this to have three months of rent in the bank and a very calm brother.")),
+    "https://reelarchive.example/found-in-a-piano": ("Reel Archive", "A silent film, lost for ninety years, was inside a piano", "piano", (
+        "The film lasts 41 minutes, has no title card and was used to keep a piano from rattling. An archive confirmed this week that it is “The Lamplighter's Holiday”, a comedy that nobody had seen since 1934.",
+        "A piano tuner found the five reels in the bottom of an upright that had stood in a village hall for as long as anyone remembers. They were wrapped in a tablecloth. The dry wood had kept them in better shape than most films that were stored on purpose.",
+        "Only one scene had been known, from a photo: a man on a ladder who lights his cigar at a street lamp. It turns out to be the last scene, and he falls off.",
+        "The archive has scanned four reels. The fifth is stuck together and will take until summer. The first showing will be in the village hall, with music on the same piano. It rattles again.")),
+    "https://harborpost.example/piano-film": ("The Harbor Post", "Village hall piano gives back a lost film", "piano", (
+        "For ninety years the piano in the village hall had a dull low end, and for ninety years people blamed the damp. It was a film.",
+        "“I played weddings on that thing,” said a retired teacher, 81, who heard the news at the bakery. “I always said that it sounded as if somebody was inside.”",
+        "The hall was a cinema for two winters in the thirties. The operator left in a hurry and in debt. Who put the reels into the piano, and why, nobody can say. The village has four theories and argues about them every evening.")),
+    "https://pianotuner.example/what-rattled": ("A Tuner's Notebook", "What rattled", "", (
+        "I have found coins in pianos, letters, a set of teeth, and once a very old sandwich. So when the lowest octave of the village hall upright sounded like a cupboard, I took off the bottom board and expected a hymn book.",
+        "It was a tablecloth with five flat tins in it, pushed under the strings where the bottom board meets the frame. Whoever did it knew pianos. It touched nothing that moves.",
+        "I do not know much about films, but I know what an old thing smells like when it is about to go bad, and this did not. I put the tins in the boot of my car, drove at forty the whole way, and did not smoke.",
+        "They paid me for the tuning. The low end is clear now, and I am sorry to say that the piano was better with the film in it.")),
+    "https://smalldiffs.example/ten-thousand-lines": ("Small Diffs", "We deleted ten thousand lines, and the build is four times faster", "", (
+        "We gave ourselves two weeks in which nobody was allowed to add a file. At the end 10,412 lines were gone, and the build took 3 minutes instead of 12.",
+        "The list of candidates came from a small script. It asks git for files that nobody has touched in two years and that nothing imports.",
+        """<pre>for file in $(git ls-files '*.py'); do
+    age=$(git log -1 --format=%ct -- "$file")
+    name=$(basename "$file" .py)
+    if [ "$age" -lt "$TWO_YEARS_AGO" ] &amp;&amp; ! git grep -q "import.*$name"; then
+        echo "$file"
+    fi
+done</pre>""",
+        "It was wrong nine times in 140. Seven of those the tests caught. One we found ourselves. The last one a customer found, on a Friday, and it was the export of invoices.",
+        "The biggest win was not the dead code. It was three libraries for dates, of which one was only used by the tests of another one. They pulled in 61 packages. Every build had fetched them, every day, for four years.",
+        "What we were afraid of, and did not happen: nobody missed a feature, nobody asked for a file back, and nobody was offended. The man who wrote most of it brought cake.")),
+    "https://islandtimes.example/tool-library": ("Island Times", "A town of 900 keeps its library open by lending drills", "", (
+        "Two years ago the library lent eleven books in a week and the council wanted to close it. Last week it lent 74 books, nine drills, a tile cutter and a canoe.",
+        "The librarian put a shelf of tools by the door after a neighbor asked for a book on fixing a roof and then for a ladder. People who came for the ladder stayed for the heating, and left with a novel.",
+        "The council has now voted to keep the building for ten years. The most wanted item has a waiting list until March. It is a machine that shampoos carpets.")),
+    "https://wattnotes.example/warm-pool": ("Watt Notes", "A swimming pool gets its heat from the servers in its cellar", "pool", (
+        "The machines in the cellar are the size of a washing machine and make videos, weather maps and a great deal of heat. The pool above them is at 28 degrees, and since March it has not burned any gas for that.",
+        "The deal is simple. The company pays for the computers and the electricity. The town gives it a dry room and takes the warm oil in which the servers sit. A heat exchanger does the rest.",
+        "It covers about 70 percent of what the pool needs in a year. On cold mornings the old boiler still helps. And when the servers have little to do, the swimmers notice before the company does: the pool loses a degree by the evening.")),
 }
+
+STARTS = {"https://valleyuni.example/bat-calls"}  # sites that give only the start of their article
+
+
+def thread(name):
+    """The comments in threads/NAME.txt: a line each, "score author: words", two spaces deeper for each level of reply."""
+    top, path = [], []
+    for line in (THREADS / f"{name}.txt").read_text().splitlines():
+        depth = (len(line) - len(line.lstrip())) // 2
+        score, author, words = re.fullmatch(r"\s*(-?\d+) (\S+): (.+)", line).groups()
+        body = "".join(f"<p>{part}</p>" for part in words.split(" / "))
+        comment = Comment(GIF.sub(r'<img src="/preview/pre/\1.gif">', body), int(score), author)
+        del path[depth:]
+        (path[-1].replies if path else top).append(comment)
+        path.append(comment)
+    return top
+
+
+def post(name, sub, title, comments_n, hours, link="", author="", **more):
+    chance = random.Random(name)  # the same day at each build
+    comments = thread(name)
+    _set_ages(comments, hours * 60 - 4, chance)
+    return Post(name, sub, title, comments_n, hours, link=f"https://{link}" if link else "", author=author or f"{name.rstrip('0123456789')}_poster",
+                score=round(comments_n * chance.uniform(4, 14)), comments=comments, **more)
+
+
+def _set_ages(comments, minutes, chance):
+    """Each comment is younger than what it answers, by up to `minutes`."""
+    for comment in comments:
+        age = max(1, round(minutes * chance.uniform(.3, 1)))
+        comment.age = f"{age}m ago" if age < 60 else f"{age // 60}h ago"
+        _set_ages(comment.replies, age, chance)
 
 
 def posts():
     listed = [
-        Post("bridge1", "news", "Harbor bridge reopens to walkers after nine years of repairs", 1840, 3, link="https://harborpost.example/bridge-reopens", comments=BRIDGE),
-        Post("bridge2", "worldnews", "Harbor bridge finally reopens after nine years of repairs", 960, 4, link="https://islandtimes.example/harbor-bridge", comments=BRIDGE_ABROAD),
-        Post("home1", "selfhosted", "What do you run at home that you would miss most?", 412, 2, author="shelfdweller", comments=HOME,
+        post("bridge1", "news", "Harbor bridge reopens to walkers after nine years of repairs", 1840, 3, "harborpost.example/bridge-reopens"),
+        post("bridge2", "worldnews", "Harbor bridge finally reopens after nine years of repairs", 960, 4, "islandtimes.example/harbor-bridge"),
+        post("trains1", "Economics", "Night trains earn money again on six routes", 702, 3, "railweek.example/night-trains"),
+        post("trains2", "europe", "Night trains earn money again: six routes made a profit this year", 468, 4, "continental.example/sleeper-comeback"),
+        post("trains3", "trains", "I rode the six night trains that earn money again", 154, 5, "sleepernotes.example/six-nights", author="one_bag_only"),
+        post("film1", "movies", "A silent film that was lost for ninety years turned up inside a piano", 1120, 5, "reelarchive.example/found-in-a-piano"),
+        post("comet1", "space", "The comet that everybody wrote off can now be seen without a telescope", 912, 4, "nightcolumn.example/comet"),
+        post("phone1", "gadgets", "A phone that you repair with one screwdriver", 786, 4, "benchtest.example/one-screwdriver"),
+        post("phone4", "technology", "The phone with one screwdriver in the box now has a price list for every part", 540, 6, "partsbin.example/price-list"),
+        post("home1", "selfhosted", "What do you run at home that you would miss most?", 712, 2, author="shelfdweller",
              body=p("I am cleaning up and I want to keep only what the house would notice. Mine is the calendar.", "What is yours, and who would complain first?")),
-        Post("phone1", "gadgets", "A phone that you repair with one screwdriver", 286, 4, link="https://benchtest.example/one-screwdriver", comments=SHORT["phone"]),
-        Post("lines1", "programming", "Deleting ten thousand lines made our build four times faster", 248, 5, comments=SHORT["lines"],
-             body=p("We gave ourselves two weeks in which nobody was allowed to add a file. Here is what went, and what we were afraid of for no reason.")),
-        Post("kernel1", "linux", "Kernel release brings quiet fans to older laptops", 262, 6, comments=SHORT["kernel"],
-             body=p("The fan table of a whole family of laptops was read upside down. It is right now.")),
-        Post("bats1", "science", "Bats learn the dialect of their neighbors, field recordings show", 344, 3, link="https://fieldnotes.example/bat-dialects", comments=BATS),
-        Post("bread1", "askscience", "Why does warm bread smell stronger than cold bread?", 231, 5, comments=BREAD, body=p("Same loaf, same kitchen. Is it only the heat?")),
-        Post("moon1", "space", "A slow look at the south pole of the moon", 274, 4, image="/img/moon.svg", comments=SHORT["moon"]),
-        Post("light1", "dataisbeautiful", "Every lighthouse on our coast, by the color of its light", 318, 6, image="/img/lighthouses.svg", flair="OC", comments=SHORT["lighthouse"]),
-        Post("isles1", "geopolitics", "Three small islands sign a shared fishing treaty", 226, 5, link="https://smallstates.example/fishing-treaty", comments=SHORT["islands"]),
-        Post("trains1", "Economics", "Night trains earn money again on six routes", 302, 3, link="https://railweek.example/night-trains", comments=TRAINS),
-        Post("trains2", "europe", "Night trains earn money again: six routes made a profit this year", 268, 4, link="https://continental.example/sleeper-comeback", comments=TRAINS_ABROAD),
-        Post("trains3", "trains", "I rode the six night trains that earn money again", 154, 5, link="https://sleepernotes.example/six-nights", comments=TRAINS_RIDERS),
-        Post("rain1", "stocks", "Umbrella maker beats forecasts in a dry quarter", 204, 6, comments=SHORT["umbrella"], body=p("They filled the warehouse in July. Discuss.")),
-        Post("scenes1", "movies", "The best closing scenes without a single word", 290, 5, comments=SHORT["scenes"], body=p("No speech, no voice over, no song that explains it.")),
-        Post("novel1", "books", "A novel that is better the second time", 238, 4, comments=SHORT["novel"], body=p("Which one, and what did you miss at first?")),
-        Post("tides1", "history", "How were tide tables made before electricity?", 252, 6, comments=TIDES, body=p("I found a printed one from 1890, and it is right to the minute.")),
+        post("lines1", "programming", "Deleting ten thousand lines made our build four times faster", 648, 5, "smalldiffs.example/ten-thousand-lines"),
+        post("kernel1", "linux", "Kernel release brings quiet fans to older laptops: the table was read upside down", 462, 6, "lists.quietfan.example/patch-1187"),
+        post("pool1", "technology", "A swimming pool gets its heat from the servers in its cellar", 380, 5, "wattnotes.example/warm-pool"),
+        post("bats1", "science", "Bats learn the dialect of their neighbors, field recordings show", 644, 3, "fieldnotes.example/bat-dialects"),
+        post("bread1", "askscience", "Why does warm bread smell stronger than cold bread?", 331, 5, author="crumbs_everywhere", body=p("Same loaf, same kitchen. Is it only the heat?")),
+        post("moon1", "space", "A slow look at the south pole of the moon", 274, 4, image="/img/moon.svg", author="tripod_and_tea"),
+        post("light1", "dataisbeautiful", "Every lighthouse on our coast, by the color of its light", 418, 6, image="/img/lighthouses.svg", flair="OC", author="legend_first"),
+        post("library1", "worldnews", "A town of 900 keeps its library open by lending drills", 610, 6, "islandtimes.example/tool-library"),
+        post("isles1", "geopolitics", "Three small islands sign a shared fishing treaty", 326, 5, "smallstates.example/fishing-treaty"),
+        post("bake1", "business", "A bakery chain left the delivery apps, and now earns more", 538, 4, "ledgerweekly.example/bakery-apps"),
+        post("rain1", "stocks", "Umbrella maker beats forecasts in a dry quarter", 304, 6, author="dry_quarter", body=p("They filled the warehouse in July. Discuss.")),
+        post("scenes1", "movies", "The best closing scenes without a single word", 890, 6, author="last_row_left", body=p("No speech, no voice over, no song that explains it.")),
+        post("novel1", "books", "A novel that is better the second time", 438, 4, author="rereader", body=p("Which one, and what did you miss at first?")),
+        post("tides1", "history", "How were tide tables made before electricity?", 352, 6, author="low_water", body=p("I found a printed one from 1890, and it is right to the minute.")),
+        post("stool1", "woodworking", "My first stool, made with a saw and one chisel. What would you change?", 130, 5, author="three_legs_good",
+             body=p("Oak from an old gate. It took four weekends, and it only wobbles on floors that are flat.")),
+        post("bridge5", "engineering", "How they lifted the harbor bridge deck in one night, after nine years of repairs", 640, 5, "spanreview.example/one-night-lift"),
+        post("bridge3", "bicycling", "The harbor bridge reopens, and it has a real bike lane", 530, 3, "spokeletter.example/harbor-lane"),
+        post("bats2", "biology", "Bats learn the dialect of the roost they grow up in", 126, 4, "valleyuni.example/bat-calls"),
+        post("kernel2", "laptops", "Measured: the kernel update for quiet fans on five older laptops", 88, 4, "benchtest.example/quiet-fans"),
+        post("comet2", "astronomy", "The comet that everybody wrote off: 412 observations in one light curve", 236, 5, "skyledger.example/comet-light-curve"),
+        post("comet3", "Astrophotography", "The comet that everybody wrote off, from my roof, 40 x 30 seconds", 74, 3, image="/img/comet.svg", author="cold_fingers_club"),
+        post("bake2", "smallbusiness", "Our bakery chain left the delivery apps a year ago. All of our numbers", 167, 5, "counterside.example/why-we-left", author="does_the_books"),
+        post("film2", "TrueFilm", "The silent film that was lost inside a piano, and what else we may have thrown away", 143, 6, "harborpost.example/piano-film"),
+        post("film3", "piano", "I tuned the piano with the lost silent film in it. This is what rattled", 118, 4, "pianotuner.example/what-rattled", author="tuner_of_uprights"),
     ]
     # Quiet posts in every sub, so the busy ones stand out.
     quiet = [Post(f"{post.id}q{n}", post.sub, f"Weekly corner {n} of r/{post.sub}", 20 + n, 9 + n) for post in listed for n in range(3)]
@@ -215,21 +235,24 @@ def posts():
 
 
 def popular():
-    return [Post("goat1", "aww", "The neighbor's goat has learned to open the gate", 1960, 5, image="/img/goat.svg", comments=SHORT["goat"]),
-            Post("tomato1", "gardening", "First tomatoes of a very late summer", 1410, 6, image="/img/tomatoes.svg", comments=SHORT["tomato"]),
-            Post("rice1", "cooking", "Rice, three ways, one pot", 1220, 7, comments=SHORT["rice"], body=p("Rinse, rest, steam. The pot does the rest."))]
+    return [post("goat1", "aww", "The neighbor's goat has learned to open the gate", 1960, 5, image="/img/goat.gif", author="fence_season"),
+            post("tomato1", "gardening", "First tomatoes of a very late summer", 1410, 6, image="/img/tomatoes.svg", author="south_wall"),
+            post("rice1", "cooking", "Rice, three ways, one pot", 1220, 7, author="lid_stays_on", body=p("Rinse, rest, steam. The pot does the rest."))]
 
 
 def elsewhere():
-    """Found by search, in subs the reader does not follow."""
-    return [Post("phone2", "Android", "This phone opens with one screwdriver, and all of its parts are for sale", 231, 3, link="https://benchtest.example/one-screwdriver", comments=PHONE_USERS),
-            Post("phone3", "BuyItForLife", "Finally a phone with screws instead of glue", 187, 5, link="https://benchtest.example/one-screwdriver", comments=PHONE_KEEPERS),
-            Post("bats2", "biology", "Bat pups pick up the calls of the roost they grow up in", 126, 4, link="https://fieldnotes.example/bat-dialects", comments=BATS_BIOLOGY),
-            Post("bridge3", "bicycling", "The harbor bridge is open again, and it has a real bike lane", 530, 3, link="https://harborpost.example/bridge-reopens",
-                 comments=BRIDGE_BIKES),
-            Post("bridge4", "architecture", "The harbor bridge repair, joint by joint", 410, 4, link="https://harborpost.example/bridge-reopens", comments=BRIDGE_DRAWINGS),
-            Post("bridge5", "engineering", "How they lifted the harbor bridge deck in one night", 640, 5, link="https://harborpost.example/bridge-reopens",
-                 comments=BRIDGE_ENGINEERS)]
+    """In subs that the reader does not follow. The app finds them by their link, so each links the same page as a post of posts()."""
+    return [
+        post("bridge4", "architecture", "The harbor bridge repair, joint by joint", 410, 4, "harborpost.example/bridge-reopens"),
+        post("trains4", "solotravel", "Night trains earn money again, and I can see why: my first one", 96, 6, "railweek.example/night-trains"),
+        post("phone2", "Android", "This phone opens with one screwdriver, and all of its parts are for sale", 231, 3, "benchtest.example/one-screwdriver"),
+        post("phone3", "BuyItForLife", "Finally a phone with screws instead of glue", 187, 5, "benchtest.example/one-screwdriver"),
+        post("isles2", "Fishing", "Three islands, one boat, one count: the fishing treaty from the harbor side", 58, 6, "smallstates.example/fishing-treaty"),
+        post("kernel3", "sysadmin", "Quiet fans on older laptops after the kernel update: anybody rolled it out yet?", 140, 5, "lists.quietfan.example/patch-1187"),
+        post("bake3", "Breadit", "A bakery chain left the delivery apps: is your baker still on them?", 92, 6, "ledgerweekly.example/bakery-apps"),
+        post("lines2", "ExperiencedDevs", "Two weeks of only deleting code: ten thousand lines gone, build four times faster", 211, 6, "smalldiffs.example/ten-thousand-lines")]
 
 
-MORE_SUBS = {"europe": "news", "trains": "culture"}  # followed in the demo, and the topic each is in
+MORE_SUBS = {  # followed in the demo beside the starter subs: {topic: subs}
+    "tech": ("engineering", "laptops"), "science": ("astronomy", "Astrophotography", "biology"), "news": ("europe",),
+    "money": ("business", "smallbusiness"), "culture": ("trains", "bicycling", "TrueFilm", "piano", "woodworking")}

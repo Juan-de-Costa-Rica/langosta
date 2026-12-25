@@ -1,0 +1,166 @@
+1119 popcorn_kernel_ko: Lanternfield.
+  229 last_row_left: Yes.
+    151 aisle_seat_ana: The boots.
+      26 last_row_left: Exactly.
+      64 reel_gazer: Oof.
+        27 aisle_seat_ana: Still.
+    4 dim_the_lights: Overrated.
+      4 last_row_left: Fair, but the last shot alone?
+        5 dim_the_lights: Pretty. Long.
+          3 last_row_left: Long is the point.
+  129 marmot_at_movies: Yesss.
+  67 quiet_credits: Crying.
+  22 butter_and_salt: This.
+  4 sleeve_wiper: Which one?
+    8 popcorn_kernel_ko: Original.
+  4 gaffer_tape_gus: Never seen it.
+    22 quiet_credits: Go now.
+      6 gaffer_tape_gus: Fine.
+  5 late_to_screening: The one with the boots by the door?
+  4 sofa_critic_sal: I fell asleep before the end both times, and both times people told me I'd missed the best part. I believe them.
+  2 kite_string_kev: that dog though
+  2 half_ticket: came here to say this, beaten again
+    3 popcorn_kernel_ko: by four hours
+  2 ferry_frame: Good choice.
+  2 moth_at_matinee: I only remember it being very muddy and someone's mum crying.
+788 intermission_imp: The Glass Orchard. She sets the second place at the table, looks at it, and puts it back in the cupboard. Cut.
+  80 last_row_left: The cupboard door not quite closing. Perfect.
+    3 wet_umbrella: oh no I forgot the door
+  320 row_f_regular: I watched it with my dad the year after mum died. Neither of us spoke for ages.
+    31 intermission_imp: Sorry. Hope he's alright.
+    5 row_f_regular: He is. Thank you.
+  100 velour_seat: And no music swelling under it. Just the fridge humming and then she turns the light off.
+    76 boom_mic_bo: The fridge!
+      19 velour_seat: Best sound design of the whole film, honestly, and nobody gave it an award.
+    4 dim_the_lights: A fridge isn't silence.
+      30 reel_gazer: The title says without a word, not without a fridge. I think we're safe, and the cupboard does the talking.
+  3 trailer_skipper: I thought she was just tidying until my partner explained it to me on the way home and then I had to sit on a wall.
+  3 sleeve_wiper: Wasn't there a line just before? I swear someone says "right then" at the door and after that it's quiet.
+  2 wet_umbrella: "Right then" is before the scene. It counts.
+  1 ticket_stub_tilly: The cupboard one gets named every time this comes up and every time I think, yes, correct, carry on.
+    2 cheap_seats_chaz: It's the law.
+  2 cheap_seats_chaz: Read the book first and they changed it. In the book she leaves the plate out all night and washes it in the morning, clean as it was, and dries it slowly. I liked that more. The film's way is neater, though.
+455 boom_mic_bo: Harrowgate.
+  351 gaffer_tape_gus: Lamp.
+    49 reel_gazer: THE lamp.
+      32 boom_mic_bo: Lamp.
+    12 wet_umbrella: Devastating.
+      7 half_ticket: Explain for someone who hasn't seen it?
+        7 gaffer_tape_gus: A man leaves one lamp on. The whole film.
+  32 kite_string_kev: He switches it off at the end. That's it, that's the scene, I'm not alright.
+  41 ferry_frame: Perfect.
+    69 moth_at_matinee: Disagree.
+      9 ferry_frame: Why?
+      14 moth_at_matinee: Electricity.
+  5 dim_the_lights: It's just a lamp.
+  4 boom_mic_bo: Get out.
+388 ferry_frame: Undertow.
+  214 half_ticket: Obviously.
+    58 late_to_screening: The long walk into the sea wall.
+    64 reel_gazer: Wall.
+      11 half_ticket: Wall.
+      10 sofa_critic_sal: I'm lost, is this a film?
+  82 quiet_credits: Hm.
+    32 half_ticket: Say it.
+      5 quiet_credits: Too long.
+    15 row_f_regular: It isn't too long. The first minute you're waiting for him to do something. Around minute three you give up waiting and start looking: the tide line, the lunch still in his coat pocket, the way he keeps touching it and not eating it. By the time he turns round you know him better than any speech would have managed, and that's why the turn hits so hard. Cut it to thirty seconds and it's just a man at a wall. I'll defend every second of it, including the gull, which some people want removed.
+    2 cheap_seats_chaz: The gull stays.
+  13 dim_the_lights: Snooze.
+246 aisle_seat_ana: The end of Paper Boats, where the two old men just swap hats and walk off opposite ways.
+  83 marmot_at_movies: Hats. I've never recovered.
+    94 wet_umbrella: And neither hat fits.
+      12 aisle_seat_ana: That's what gets me.
+  11 kite_string_kev: Underrated.
+    8 late_to_screening: Underrated because nobody can find it anywhere.
+79 sofa_critic_sal: Any film where the last shot is someone finally sitting down.
+  17 butter_and_salt: Relatable cinema.
+  2 trailer_skipper: There's a whole genre of films where someone takes off their shoes and that's the ending and I'm into all of them.
+    4 ticket_stub_tilly: Name three, please.
+174 gaffer_tape_gus: Kettle.
+84 velour_seat: Northbound. She gets off one stop early and waves the bus on. No idea why it works, it just does.
+  24 ferry_frame: Because you've watched her count stops the whole film. When she doesn't get to the number, you know she's decided something.
+69 half_ticket: Am I allowed to nominate a cartoon? The robot gardener one, where it waters the empty pot again and then a leaf.
+  33 sleeve_wiper: Allowed and encouraged. My kid asked why I was making that noise and I couldn't explain.
+    12 half_ticket: Mine brought me a tissue and then asked for a snack in the same breath, which was about the right amount of respect for the moment.
+145 cheap_seats_chaz: The diver one. He just doesn't come back up and the boat waits.
+  80 moth_at_matinee: He does come up. Stay through the titles.
+    13 cheap_seats_chaz: WHAT. I've believed he drowned for years.
+    2 butter_and_salt: never leave before the titles end
+39 quiet_credits: I hate when a film does the wordless ending and then drops a sad song over it. You were so close. Let it be quiet.
+12 dim_the_lights: Explosions don't talk either.
+10 trailer_skipper: The one with the piano being carried down the stairs.
+74 ticket_stub_tilly: A small one: Second Shift ends on the night cleaner reading the note left for her, and we never see it.
+  88 row_f_regular: We see her keep it, though. She folds it into her shoe, not the bin. I think that's all we're owed, and more would have ruined it.
+    15 ticket_stub_tilly: I never noticed the shoe. Going back tonight.
+    11 boom_mic_bo: I always read that as her not having pockets. Those work trousers never do.
+      6 row_f_regular: Both can be true.
+    2 reel_gazer: The shoe is such a good choice. Uncomfortable all the way home.
+  8 aisle_seat_ana: I love that one. Found it on a plane and cried next to a stranger.
+    5 sofa_critic_sal: Planes do something to you. I cried at a film about a talking van at altitude and I'd like it struck from the record, it was not a good film, the van was not well animated, and I had the chicken.
+  3 cheap_seats_chaz: Never heard of it, adding it to the list.
+8 popcorn_kernel_ko: The one where he finally plants the tree.
+5 wet_umbrella: Rain. Just rain.
+  2 late_to_screening: which film though
+14 marmot_at_movies: Goats.
+5 velour_seat: The laundrette one with the odd sock.
+  6 intermission_imp: Sock ending supremacy.
+4 gaffer_tape_gus: seconding the diver
+36 kite_string_kev: Controversial maybe, but the silent ending is getting a bit much. Half of them are a long look and a slow fade because nobody could write the last line. Some stories want a sentence.
+  24 last_row_left: Some do. I'd say the good ones earn it: the last ten minutes set up one object or habit, and then the ending only has to move it. If it's just a face and a fade, I agree with you, that's a shrug.
+    2 kite_string_kev: That's a decent test. Object moves, it counts. Face stares, it's homework. I can name a fair few acclaimed stares I'd fail under that rule, including one with a horse that went on so long I started on the washing up.
+      3 last_row_left: The horse one fails the test, I grant you, though I did love the horse. Separate question whether the horse knew it was the ending.
+  3 cheap_seats_chaz: Counterpoint, most written last lines are worse than any stare. "I guess we're home now." I'd take the horse.
+15 ferry_frame: Night Ferry, the end where the two of them don't recognise each other and then one of them does and lets it go.
+7 moth_at_matinee: My grandmother's pick was an old one where a woman closes a shop for the last time, turns the sign round, then turns it back to open and leaves it. She'd tell you the whole plot to get to that bit, about fifty minutes of telling, every single time.
+  2 butter_and_salt: Do you know the title? I want it.
+    1 moth_at_matinee: Found gran's film title in a notebook: Closing Time.
+      1 butter_and_salt: Amazing, thank you, hunting it now.
+8 late_to_screening: Lanternfield again but for the field, not the boots.
+9 sleeve_wiper: The boat being repainted and the old name showing through.
+11 quiet_credits: Bread. The one where they just break bread. I forget what it's called.
+18 intermission_imp: Honourable mention to any heist film that ends on the one who got away with nothing, just sitting in a cafe, smiling at the bill.
+4 reel_gazer: The one with the umbrella swap. You know. The long hallway, the blue coat, and then nothing is said at all.
+11 trailer_skipper: Mine's the first minute of my own nap.
+  11 boom_mic_bo: I put a film on to sleep and then accidentally watched the whole thing. Wordless endings are dangerous like that.
+  4 marmot_at_movies: Unpopular pick: the last scene in the moving van comedy. No one speaks because they're too busy holding the sofa.
+    14 sofa_critic_sal: That's a proper answer. Physical comedy gets no respect on lists like this.
+      6 marmot_at_movies: Thank you. The sofa gets stuck for a full two minutes and it's the best acting in it.
+    6 cheap_seats_chaz: Sofa should have won something.
+4 ticket_stub_tilly: Does it count if the only word is someone's name?
+  2 last_row_left: One name is allowed. I'm not a monster. Two and we're negotiating.
+2 half_ticket: the kitchen clock one
+2 wet_umbrella: saving this whole thread, thank you all
+2 gaffer_tape_gus: Boat. Any boat. Leaving.
+2 velour_seat: The old man winding all the clocks except one, and you know which and why.
+2 aisle_seat_ana: I've seen about four of these and clearly I need to stay home more, which is a sentence I never thought I would type.
+2 dim_the_lights: Still say a good line beats a good stare. My favourite ending has a man say one stupid thing to a dog and it destroys me every time, and no amount of long looks at a wall would do what that sentence does, so there, you've had my contribution, do what you like with it.
+  4 row_f_regular: A man talking to a dog is nearly wordless. The dog doesn't answer. I'll allow it on appeal, this once, for the dog.
+    12 dim_the_lights: I'll take the win.
+      3 reel_gazer: Name the dog film.
+6 kite_string_kev: Snow one.
+  8 popcorn_kernel_ko: Which snow one?
+2 cheap_seats_chaz: A whole list of endings and nobody has said the one with the lighthouse keeper's last evening. He cleans the glass as if anyone's coming back to check it. Then he gets his coat, looks at the stairs for a bit, and we cut to the lamp lit from outside, from a boat, so we know he did it one more time before he went. I was on the floor. My flatmate thought something had happened to me. It had. It was that film. I've not been able to clean a window since without going funny about it.
+  8 boom_mic_bo: The lighthouse one is so good, and I never see it mentioned. The boat shot is the thing that makes it, it's someone else seeing what he did.
+    9 cheap_seats_chaz: Yes. He never knows anyone saw. That's the whole thing.
+    11 sleeve_wiper: I'd argue the boat shot is one too many. Ending on his coat going on would be braver. But I get why they did it, people need to see the lamp, and it did make my dad get up and make tea to avoid being seen.
+      8 cheap_seats_chaz: A dad making emergency tea is the highest rating there is.
+        5 sleeve_wiper: Full pot. Biscuits. Did not sit down for some time.
+1 trailer_skipper: tea dads unite
+1 late_to_screening: Added twelve films to my list.
+  1 marmot_at_movies: Twelve? Rookie numbers. I'm at thirty.
+1 butter_and_salt: lamp
+1 wet_umbrella: great thread for once, no fighting yet
+  1 dim_the_lights: Give it time. I still have opinions about that gull and the fridge, and frankly about the sofa too, and I've got nothing on until Thursday, so whoever wants to go first can go first and I'll be right here.
+1 last_row_left: Thank you all. This was the point. I've written them down and I'll work through them.
+  1 velour_seat: report back, especially on the fridge
+  1 quiet_credits: And start with the cupboard one if you haven't, then have nothing planned after.
+1 half_ticket: boots.
+1 sofa_critic_sal: I'm going to stay awake this time.
+1 ticket_stub_tilly: The one where she just opens the window and the film ends before the air gets in. Can't remember what it's called, I've been trying all evening.
+  1 intermission_imp: Orchard?
+1 ferry_frame: Sofa.
+1 reel_gazer: Nobody tell me how the diver one ends, I'm mid film, muted this thread, unmuted it, saw it anyway. Great. Good job, me.
+  1 cheap_seats_chaz: oh no, sorry, that was us
+1 gaffer_tape_gus: Kettle.
+1 popcorn_kernel_ko: Lamp.
+1 aisle_seat_ana: Hats.
