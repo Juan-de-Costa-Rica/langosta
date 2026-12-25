@@ -140,15 +140,20 @@ def in_place(text):
     return OWN_PATH.sub(BASE + "/", text)
 
 
-def page_in_place(page):
-    """The same for a page, without a touch on the stories and comments in its data block."""
-    before, start, rest = page.partition('<script id="data" type="application/json">')
-    blob, end, after = rest.partition("</script>")
+def renamed(blob):
+    """The list's data; the app calls its best story "For you", but a paper is for everybody."""
     data = json.loads(blob)
     for post in data.get("posts", ()):
         if post.get("top_why"):
             post["top_why"] = post["top_why"].replace("For you", "Most talked about", 1)
-    return in_place(before) + start + json.dumps(data).replace("<", "\\u003c") + end + in_place(after)
+    return json.dumps(data)
+
+
+def page_in_place(page):
+    """The same for a page, without a touch on the stories and comments in its data block."""
+    before, start, rest = page.partition('<script id="data" type="application/json">')
+    blob, end, after = rest.partition("</script>")
+    return in_place(before) + start + renamed(blob).replace("<", "\\u003c") + end + in_place(after)
 
 
 def reworded(name, text):
@@ -214,7 +219,7 @@ def save_paper(out, posts, now):
             save(out / path.strip("/") / "index.html", page)
             return page
 
-        save(out / "list.json", get("/list.json"))
+        save(out / "list.json", renamed(get("/list.json")))
         assets = re.search(rf"{BASE}(/assets/\w+)/", save_page("/")).group(1)
         for post in pages:
             save_page(f"/posts/{post['id']}")
