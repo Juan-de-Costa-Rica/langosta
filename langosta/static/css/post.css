@@ -275,7 +275,7 @@ body:not(:has(.cm-list > .cm.d0:nth-of-type(4))) .fab { display: none; }
 .ar-dek { font-style: italic; font-size: calc(var(--fs-article) * 1.06); line-height: var(--lh-article); margin: var(--sp-2) 0; color: var(--muted); }
 .ar-start { font-family: var(--sans); font-size: var(--fs-meta); margin: 0 0 var(--sp-1); }
 .ar-img { width: 100%; max-height: 300px; object-fit: cover; object-position: 50% 20%; border-radius: var(--r-pic); margin: var(--sp-3) 0; cursor: zoom-in; }
-.ar-body p { font-size: calc(var(--fs-article) * 1.06); line-height: var(--lh-article); margin: 0 0 .9em; }
+.ar-body p { overflow-wrap: anywhere; font-size: calc(var(--fs-article) * 1.06); line-height: var(--lh-article); margin: 0 0 .9em; }
 .ar-body a { color: var(--accent); }
 
 /* Listen: the bar, the card's chip and the mini-player */

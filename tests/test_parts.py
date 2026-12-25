@@ -1,8 +1,10 @@
 """The parts that need no server: parsing, ranking, stories, settings, storage."""
 import contextlib
 import functools
+import gzip
 import io
 import json
+import random
 import socket
 import tempfile
 import threading
@@ -11,7 +13,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from langosta import parse, posts, ranking, reader_view, redlib, speech, stills, stories, web_client
+from langosta import page_text, parse, posts, ranking, reader_view, redlib, speech, stills, stories, web_client
 from langosta.settings import STARTER, Settings, SettingsError, Topic
 from langosta.store import Habits, Store
 
@@ -88,13 +90,58 @@ class Parsing(unittest.TestCase):
         linked = reader_view.extract(prose + prose.replace("the harbor", '<a href="/x?a=1">the harbor</a>'), "https://example.com/b/c")
         self.assertIn('href="https://example.com/x?a=1"', linked["paragraphs"][1])
 
+    def test_an_article_outside_paragraph_tags(self):
+        says = [f"Day {day}: the crew of the harbor bridge worked until the evening tide came in and the ferries stopped for the night." for day in range(1, 10)]
+        menu = "<ul>" + '<li><a href="/x">Another story about something else that happened in the old town today</a></li>' * 9 + "</ul>"
+        for name, body in (("div", "".join(f"<div>{line}</div>" for line in says)), ("br", "<br> <br>".join(says)), ("open p", "<p>" + "<p>".join(says)),
+                           ("pre", "<pre>" + "\n\n".join(says) + "</pre>"), ("form", "<form>" + "".join(f"<p>{line}</p>" for line in says) + "</form>")):
+            with self.subTest(name):
+                article = reader_view.extract(f"<title>T</title><div>{menu}</div><div class=story>{body}</div><footer>{menu}</footer>", "https://example.com/a")
+                self.assertEqual([parse.text(paragraph) for paragraph in article["paragraphs"]], says)
+
+    def test_a_link_left_open_ends_with_its_paragraph(self):
+        story = "<div>The <a href=/b>harbor bridge" + " and the long road that leads there from the town" * 5 + "<div>" + "The ferries stopped for the night at the old pier. " * 30 + "</div></div>"
+        for paragraph in page_text.densest_text(story):
+            self.assertEqual(paragraph.count("<a"), paragraph.count("</a>"))
+
+    def test_a_wall_is_no_article(self):
+        for line in ("We and our partners use cookies to store information on your device and to show you content that fits.",
+                     "Please sign in to continue reading, or make a free account to see all of our stories today."):
+            self.assertIsNone(reader_view.extract("<main>" + f"<div>{line}</div>" * 12 + "</main>", "https://example.com/a"))
+
+    def test_comments_do_not_take_the_place_of_the_article(self):
+        story = "".join(f"<div>On day {day} the crew of the harbor bridge worked until the evening tide came in and all ferries stopped.</div>" for day in range(12))
+        page = f'<body class="comments open"><div class="story">{story}</div><ol class="comments">' + "<li>I crossed that bridge as a child with my father and it was closed then too, so nothing is new.</li>" * 60 + "</ol>"
+        self.assertEqual(len(reader_view.extract(page, "https://example.com/a")["paragraphs"]), 12)
+
+    def test_a_picture_does_not_cut_a_sentence(self):
+        line = "The new harbor bridge was built over nine long years by many crews, <img src=flag.png> officials <kbd>said</kbd> to<wbr>day."
+        self.assertEqual(parse.text(page_text.densest_text(f"<div>{line}</div>")[0]), "The new harbor bridge was built over nine long years by many crews, officials said today.")
+
+    def test_the_text_a_site_gives_to_search_engines(self):
+        says = "The bridge opens on Monday. Ferries stop at noon.The mayor cuts the ribbon &amp; leaves. "
+        data = json.dumps({"@graph": [{"@type": "NewsArticle", "articleBody": says * 12}]})
+        page = f'<script type="application/ld+json">{data}</script><p>{"The start of the story, and then a paywall. " * 2}</p>'
+        article = reader_view.extract(page, "https://example.com/a")
+        self.assertEqual(article["paragraphs"][0], "The bridge opens on Monday. Ferries stop at noon. The mayor cuts the ribbon &amp; leaves.")
+        self.assertEqual(len(article["paragraphs"]), 12)
+        self.assertEqual(page_text.declared_text('<script type="application/ld+json">{"articleBody": "cut off'), [])
+        block = '<script type="application/ld+json">{"articleBody": "%s"%s}</script>'
+        self.assertEqual(page_text.declared_text(block % (says, ', "isAccessibleForFree": "False"')), [])
+        self.assertEqual(page_text.declared_text(block % ("&lt;p&gt;One.&lt;/p&gt;&lt;p&gt;Two.&lt;/p&gt;", "")), ["One.", "Two."])
+        self.assertEqual(page_text.declared_text(block % ("He met Dr. Smith on Jan. 5 in the U.S. Senate. It rained. They left. Then he slept.", "")),
+                         ["He met Dr. Smith on Jan. 5 in the U.S. Senate. It rained. They left.", "Then he slept."])
+
     def test_a_hostile_page_costs_no_time(self):
-        started = time.perf_counter()
-        for piece in ("<form ", "<!-- ", "<form>", "<p>", "<p ", "<article>", "<", "<meta ", "<title>", '<meta content="'):
+        started = time.thread_time()  # not the clock: other work on the machine must not fail this
+        for piece in ("<form ", "<!-- ", "<form>", "<p>", "<p ", "<article>", "<", "<meta ", "<title>", '<meta content="',
+                      "<div>", "<a>", "<br>", "<pre>a\n\n", "<li>" + "word " * 20, '<script type="application/ld+json">[', "</div>" + "word " * 20, "<div>" + "word " * 20 + "</div>", "<b>x"):
             reader_view.extract(piece * 100_000, "https://example.com")
         reader_view.extract("<meta " + "a" * 1_000_000 + ">", "https://example.com")
+        reader_view.extract("<script " + "application/ld+json " * 100_000, "https://example.com")
+        reader_view.extract("<div>" * 199 + ("<div>" + "word " * 14 + "</div>") * 25_000, "https://example.com")
         reader_view._without_site(" - " * 100_000, "Harbor Post")
-        self.assertLess(time.perf_counter() - started, 10)
+        self.assertLess(time.thread_time() - started, 25)
 
     def test_broken_links_are_dropped(self):
         for link in ("http://[oops/x", "javascript:alert(1)"):
@@ -281,6 +328,19 @@ class Web(unittest.TestCase):
                            (b"Content-Type: text/html", word.encode()), (b"Content-Type: text/html; charset=punycode", word.encode()), (b"Content-Type: text/html; charset=iso-8859-12", word.encode())):
             url = self.serve(b"HTTP/1.0 200 OK\r\n" + head + b"\r\n\r\n" + page)
             self.assertIn(word, web_client.get_public(url)[0])
+
+    def test_a_packed_page(self):
+        page = b"<p>The bridge opens on Monday.</p>" * 9
+        packed = gzip.compress(page)
+        for body, wanted in ((packed, page.decode()), (packed[:-9], "The bridge opens")):
+            self.assertIn(wanted, web_client.get_public(self.serve(b"HTTP/1.0 200 OK\r\n\r\n" + body))[0])
+        self.assertEqual(web_client._unpacked(b"\x1f\x8bnot gzip"), b"\x1f\x8bnot gzip")
+        self.assertEqual(len(web_client._unpacked(gzip.compress(bytes(web_client.MAX_PAGE_BYTES + 9)))), web_client.MAX_PAGE_BYTES)
+
+    def test_a_page_packed_another_way_is_no_article(self):
+        packed = random.Random(1).randbytes(200_000)
+        for codec in ("utf-8", "cp1252"):
+            self.assertIsNone(reader_view.extract(packed.decode(codec, "replace"), "https://example.com/a"))
 
 
 class Storage(unittest.TestCase):

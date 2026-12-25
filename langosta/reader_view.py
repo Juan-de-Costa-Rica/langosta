@@ -3,9 +3,13 @@ import html
 import re
 import urllib.parse
 
+from .page_text import declared_text, densest_text
 from .parse import clean, text
 
 MAX_PARAGRAPHS = 80
+UNREADABLE = re.compile(r"[\ufffd\x00-\x08\x0e-\x1f]")
+MAX_UNREADABLE = 0.05  # of the characters; more is a packed file, not a page
+ENOUGH_WORDS = 150  # with fewer, the page may keep its text somewhere else
 MIN_PARAGRAPH = 60  # characters; shorter ones are captions and buttons
 SHORT_PARAGRAPH = 160  # under this, a paragraph with furniture words is dropped
 FURNITURE = re.compile(
@@ -41,14 +45,17 @@ def _without_comments(page):
 
 def extract(page, url):
     """The reader view of `page`, or None when it holds no article."""
+    start = page[:20_000]
+    if len(UNREADABLE.findall(start)) > MAX_UNREADABLE * len(start):
+        return None
     meta = _meta_tags(page)
-    page = _without_comments(page)
+    whole = _without_comments(page)
+    page = whole
     for name in NOT_PROSE:
         page = _without(page, name)
-    scopes = [inside for _, inside, _ in _blocks(page, "article")]
-    paragraphs = max((_paragraphs(scope, url) for scope in scopes), key=lambda ps: sum(len(plain) for _, plain in ps), default=[])
-    if len(paragraphs) < 2:
-        paragraphs = _paragraphs(page, url)
+    paragraphs = _marked_paragraphs(page, url)
+    if len(paragraphs) < 2 or _words(paragraphs) < ENOUGH_WORDS:
+        paragraphs = _hidden_paragraphs(whole, url, paragraphs)
     if len(paragraphs) < 2:
         return None
     paragraphs = paragraphs[:MAX_PARAGRAPHS]
@@ -62,7 +69,29 @@ def extract(page, url):
         image=meta.get("og:image", ""),
         dek=meta.get("og:description", ""),
         paragraphs=[markup for markup, _ in paragraphs],
-        words=sum(len(plain.split()) for _, plain in paragraphs))
+        words=_words(paragraphs))
+
+
+def _words(paragraphs):
+    return sum(len(plain.split()) for _, plain in paragraphs)
+
+
+def _marked_paragraphs(page, url):
+    """Those of the longest <article>, else those of the whole page."""
+    scopes = [inside for _, inside, _ in _blocks(page, "article")]
+    paragraphs = max((_paragraphs(scope, url) for scope in scopes), key=lambda ps: sum(len(plain) for _, plain in ps), default=[])
+    return paragraphs if len(paragraphs) >= 2 else _paragraphs(page, url)
+
+
+def _hidden_paragraphs(page, url, marked):
+    """The text that _marked_paragraphs cannot see, when that is more than a teaser; else `marked`."""
+    declared = _prose(declared_text(page), url)
+    if _words(declared) >= ENOUGH_WORDS:
+        return declared
+    if len(marked) >= 2:
+        return marked  # a short article; the rest of the page is about other stories
+    densest = _prose(densest_text(page), url)
+    return densest if _words(densest) >= ENOUGH_WORDS else marked
 
 
 def _without_site(title, site):
@@ -94,9 +123,13 @@ def view(url, title, paragraphs, words, site="", byline="", image="", dek=""):
 
 
 def _paragraphs(scope, url):
-    """[(safe HTML, plain text)] of the paragraphs that read like prose."""
+    return _prose((markup for _, markup, _ in _blocks(scope, "p")), url)
+
+
+def _prose(pieces, url):
+    """[(safe HTML, plain text)] of the pieces that read like prose."""
     found = []
-    for _, markup, _ in _blocks(scope, "p"):
+    for markup in pieces:
         plain = text(markup)
         if len(plain) >= MIN_PARAGRAPH and not (len(plain) < SHORT_PARAGRAPH and FURNITURE.search(plain)):
             found.append((clean(markup, url), plain))

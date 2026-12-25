@@ -9,6 +9,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import zlib
 from contextlib import contextmanager
 
 USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64; rv:130.0) Gecko/20100101 Firefox/130.0"
@@ -120,8 +121,18 @@ def read_text(response, seconds=MAX_SECONDS):
         size += len(chunk)
         if time.monotonic() > end:
             raise TimeoutError("the page took too long")
-    page = b"".join(chunks)
+    page = _unpacked(b"".join(chunks))
     return page.decode(_codec(response, page), "replace")
+
+
+def _unpacked(page):
+    """The page without its gzip packing, which some archives send though we never ask for it."""
+    if not page.startswith(b"\x1f\x8b"):
+        return page
+    try:
+        return zlib.decompressobj(zlib.MAX_WBITS | 16).decompress(page, MAX_PAGE_BYTES)
+    except zlib.error:
+        return page
 
 
 def _codec(response, page):
