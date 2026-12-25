@@ -100,6 +100,9 @@ def _small_media(post):
         <img width="100%" height="100%" loading="lazy" alt="Thumbnail" src="{picture}?width=140&#38;height=78&#38;s=x"/></div><span>{kind}</span></a>"""
 
 
+MARK = '<meta name="apple-mobile-web-app-title" content="Redlib">'
+
+
 def listing_page(posts, compact=True):
     rows = []
     for post in posts:
@@ -246,6 +249,8 @@ class _Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         self.fake.asked.append(self.path)
         status, body, kind = self.fake.answer(self.path, self.headers.get("Cookie") or "")
+        if kind == "text/html":
+            body = MARK + body  # every page of a real Redlib carries it, errors too
         body = body.encode() if isinstance(body, str) else body
         extra = {}
         wanted = re.fullmatch(r"bytes=(\d+)-(\d*)", self.headers.get("Range") or "")

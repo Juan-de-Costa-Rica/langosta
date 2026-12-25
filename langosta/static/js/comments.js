@@ -170,7 +170,8 @@ export function commentSection(thread, { mixed = false, view = newView(), color 
     if (fresh.id) view.answers.set(fresh.id, fresh);
   }
   // A big sub's scores dwarf a small one's, so mixed subs take turns.
-  const byTop = (a, b) => (b.bot ? -1 : 0) - (a.bot ? -1 : 0) || (mixed ? a.mix - b.mix || a.si - b.si : b.score_n - a.score_n);
+  const isBest = (comment) => Number(comment.id === best?.id);
+  const byTop = (a, b) => (b.bot ? -1 : 0) - (a.bot ? -1 : 0) || isBest(b) - isBest(a) || (mixed ? a.mix - b.mix || a.si - b.si : b.score_n - a.score_n);
   const draw = () => {
     let shown = [...roots];
     const query = view.query.trim().toLowerCase();

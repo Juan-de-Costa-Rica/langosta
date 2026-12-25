@@ -37,7 +37,7 @@ services:
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
 
-  # Reads articles aloud, see README.md
+  # Reads articles aloud, see docs/guide.md
   kokoro:
     image: ghcr.io/remsky/kokoro-fastapi-cpu:v0.10.0
     profiles: [voice]

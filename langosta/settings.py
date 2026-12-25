@@ -120,10 +120,22 @@ class Settings:
         known = {t.key for t in self.topics}
         if set(data.get("was") or known) != known:
             raise SettingsError("Your topics changed in another tab. Reload the page and try again.")
+        if "drop" in data:
+            return self._without_topic(data["drop"], data.get("had") or ())
         changed = self._changed({"topics": [dataclasses.asdict(t) for t in self.topics], **data})
         if sorted(s.lower() for s in self.subs) != sorted(s.lower() for s in changed.subs):
             raise SettingsError("Your subs changed in another tab. Reload the page and try again.")
         return changed
+
+    def _without_topic(self, key, had):
+        """Without the topic `key` and its subs. `had` is the subs the reader was told would go."""
+        topic = next((t for t in self.topics if t.key == key), None)
+        if topic is None or sorted(map(str, had)) != sorted(topic.subs):
+            raise SettingsError("Your subs changed in another tab. Reload the page and try again.")
+        if len(self.topics) == 1:
+            raise SettingsError("The last topic stays.")
+        topics = tuple(t for t in self.topics if t is not topic)
+        return dataclasses.replace(self, topics=topics, off=self.off - {s.lower() for s in topic.subs})
 
     def _changed(self, data):
         return dataclasses.replace(

@@ -1,4 +1,5 @@
 """Reddit, read through a redlib server."""
+import http.client
 import re
 import threading
 import time
@@ -16,6 +17,7 @@ SHOW_ADULT = "show_nsfw=on"
 COMPACT = "layout=compact"  # listings with small pictures; the usual ones hold each picture in full size
 CARDS = "layout=card"  # these name the light video of a GIF
 PREFERENCES = f"{SHOW_ADULT}; use_hls=on"
+ASKING = "X-Langosta-Asks"  # on every request to redlib, so a Langosta that gets it knows it was asked in redlib's place
 PAGES = 3  # listing pages read per topic
 PAUSE = 2.0  # seconds between background requests, so Reddit sees a calm reader
 SUBS_PER_FEED = 50  # a longer combined feed shows little but its loudest subs
@@ -72,6 +74,11 @@ def _is_about_the_sub(error):
     return bool(CLOSED_SUB.match(str(error))) or any(words in str(error) for words, _ in UNAVAILABLE)
 
 
+def _is_redlib(page):
+    """Whether Redlib wrote `page`: its pages carry its name, and its errors a title of their own."""
+    return 'content="Redlib"' in page or "<title>Error: " in page
+
+
 class Redlib:
     def __init__(self, url, pause=PAUSE):
         self.url = url
@@ -89,6 +96,24 @@ class Redlib:
     def refuses_posts(self):
         return self.has_trouble and self._last_refused
 
+    @property
+    def _shown_url(self):
+        """The address for a message, without a password that was typed into it."""
+        return re.sub(r"//[^/]*@", "//", self.url)
+
+    def _not_redlib(self, how=""):
+        return RedlibDown(f"{self._shown_url} answered{how}, but it is not Redlib; check REDLIB_URL")
+
+    def _silent(self):
+        return RedlibDown(f"redlib did not answer at {self._shown_url}; it may still be starting")
+
+    def _posts(self, page):
+        """The posts of a listing. A page with none may come from something else at that address."""
+        posts = parse.listing(page)
+        if not posts and not _is_redlib(page):
+            raise self._not_redlib()
+        return posts
+
     def _get(self, path, timeout=30, cookie=""):
         """A redlib page. Raises Refused with redlib's own reason, or RedlibDown."""
         try:
@@ -96,11 +121,19 @@ class Redlib:
                 return read_text(response)
         except urllib.error.HTTPError as error:
             with error:
-                title = re.search(r"<title>(?:Error: )?(.*?)</title>", read_text(error), re.S)
-            raise Refused(parse.text(title.group(1)) if title else f"redlib answered {error.code}") from None
-        except OSError as error:
-            reason = getattr(error, "reason", error)
-            raise RedlibDown(f"redlib did not answer ({reason.__class__.__name__}); it may still be starting") from error
+                page = read_text(error)
+            if (error.headers.get("Server") or "").startswith("Langosta"):
+                raise RedlibDown(f"REDLIB_URL leads to Langosta itself ({self._shown_url}); use the address of the computer Redlib runs on") from None
+            if _is_redlib(page):
+                title = re.search(r"<title>(?:Error: )?(.*?)</title>", page, re.S)
+                raise Refused(parse.text(title.group(1)) if title else f"redlib answered {error.code}") from None
+            if error.code in (401, 429):  # a proxy in front of redlib, which wants to be asked less
+                raise RedditError(f"{self._shown_url} answered with error {error.code}") from None
+            if error.code < 500:  # 500 and up: perhaps a proxy, while Redlib starts
+                raise self._not_redlib(f" with error {error.code}") from None
+            raise self._silent() from None
+        except (OSError, http.client.HTTPException, ValueError) as error:
+            raise self._silent() from error
 
     def _listing(self, path, adult=False):
         """(the page, its posts), for background work: one request at a time, with a pause after each."""
@@ -108,7 +141,7 @@ class Redlib:
         with self._turn:
             try:
                 page = self._get(path, cookie=COMPACT + cookie)
-                posts = parse.listing(page)
+                posts = self._posts(page)
                 if any(post["gif"] for post in posts):
                     self._add_light_gifs(path, CARDS + cookie, posts)
                 return page, posts
@@ -127,7 +160,7 @@ class Redlib:
 
     def open(self, path, headers=None, timeout=60):
         """The open response for a redlib path; the caller closes it."""
-        return urllib.request.urlopen(request(self.url + path, headers), timeout=timeout)
+        return urllib.request.urlopen(request(self.url + path, {ASKING: "1", **(headers or {})}), timeout=timeout)
 
     def hot_posts(self, settings):
         """(the hot posts of every followed sub, the subs that could not be read).
@@ -191,7 +224,7 @@ class Redlib:
 
     def find_sub(self, name):
         """Reddit's own spelling of a sub, or "" when it has no posts to show."""
-        posts = parse.listing(self._get("/r/" + name, cookie=f"{COMPACT}; {SHOW_ADULT}"))
+        posts = self._posts(self._get("/r/" + name, cookie=f"{COMPACT}; {SHOW_ADULT}"))
         return next((p["sub"] for p in posts if p["sub"].lower() == name.lower()), name) if posts else ""
 
     def thread(self, pid, calmly=False):

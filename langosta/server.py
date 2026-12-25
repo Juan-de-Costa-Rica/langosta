@@ -75,6 +75,8 @@ class Handler(BaseHTTPRequestHandler):
         self._answer(self.POST, fallback=lambda: self.send_text(404, "There is nothing here."))
 
     def _answer(self, routes, fallback):
+        if self.headers.get(redlib.ASKING):  # or a post's address would redirect to itself for ever
+            return self.send_text(404, "REDLIB_URL points at Langosta")
         if not self._is_known_host():
             return self.send_text(403, "Langosta does not know this name. Add it to ALLOWED_HOSTS.")
         try:

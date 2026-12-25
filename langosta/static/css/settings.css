@@ -138,6 +138,10 @@
 .topic-rename { font: 700 1.1rem/1.2 var(--serif); color: var(--ink); background: var(--card); padding: 3px 8px; border: 1px solid var(--hair); border-radius: var(--r); }
 .topic-state { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .topic-places { margin-left: auto; cursor: default; display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-meta); font-weight: 500; }
+.topic-crowd, .last-topic { font-size: var(--fs-meta); }
+.topic-crowd { margin-left: auto; }
+.topic-crowd:not([hidden]) + .topic-places { margin-left: 0; }
+.topic-crowd button { font: inherit; font-weight: 500; color: var(--accent); background: none; border: 0; margin-left: 8px; padding: 4px 0; cursor: pointer; }
 
 /* Subs in two columns: name over facts, then the menu and the switch. */
 .set-subs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 36px; padding: 0 0 14px 42px; }
@@ -173,9 +177,12 @@
   .find-sub { flex-basis: 100%; }
 }
 
-/* On a phone a topic's facts get a line of their own, under its name. */
+/* On a phone a topic's facts get a line of their own, under its name, and the line about crowding comes last. */
 @media (max-width: 480px) {
-  .topic-head:has(.topic-grip) .topic-state { flex-basis: 100%; padding-left: 42px; }
+  .topic-state { flex-basis: 100%; padding-left: 18px; }
+  .topic-head:has(.topic-grip) .topic-state { padding-left: 42px; }
+  .topic-crowd { order: 1; flex-basis: 100%; }
+  .topic-crowd:not([hidden]) + .topic-places { margin-left: auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {

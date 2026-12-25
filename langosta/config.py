@@ -5,6 +5,12 @@ from dataclasses import dataclass
 UTC = ("", "UTC", "Etc/UTC", "GMT", "Etc/GMT")  # what servers are set to when nobody chose a zone
 
 
+def _address(typed):
+    """`typed` as a web address: people leave "http://" out."""
+    url = typed.strip().rstrip("/")
+    return url if not url or "://" in url else "http://" + url
+
+
 @dataclass(frozen=True)
 class Config:
     redlib_url: str = "http://redlib:8080"
@@ -20,7 +26,7 @@ class Config:
     @classmethod
     def from_env(cls, env=os.environ):
         return cls(
-            redlib_url=env.get("REDLIB_URL", cls.redlib_url).rstrip("/"),
+            redlib_url=_address(env.get("REDLIB_URL", "")) or cls.redlib_url,
             data_dir=env.get("DATA_DIR", cls.data_dir),
             port=int(env.get("PORT", cls.port)),
             name=env.get("SITE_NAME") or cls.name,

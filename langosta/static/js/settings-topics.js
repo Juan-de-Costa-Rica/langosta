@@ -8,6 +8,8 @@ import { topicGrip } from "./settings-order.js";
 import { celebrate } from "./settings-toast.js";
 import { session } from "./storage.js";
 
+const MOST_PLACES = 15;
+
 // The open topics stay open when the page is drawn anew, and over a visit elsewhere.
 const opened = new Set((session.getItem("open-topics") || "").split(" ").filter(Boolean));
 
@@ -19,7 +21,8 @@ function keepOpen(key, open) {
 
 /**
  * The search box, the add-a-sub form, a card per topic and the new-topic form. `rows` are the topics as the server takes them.
- * `save.topics` stores a new version of them, `save.places` the new number of one and `save.order` their order in `rows`; `redrawCounts` shows new counts.
+ * `save.topics` stores a new version of them, `save.drop` removes one with its subs, `save.places` stores the new number of one
+ * and `save.order` their order in `rows`; `redrawCounts` shows new counts.
  */
 export function topicsPart(rows, save, redrawCounts) {
   const order = orderLine(save.mostReadFirst);
@@ -86,6 +89,7 @@ function topicCard(topic, rows, save, redrawCounts, drawOrder) {
   let places = entry.slots ?? data.places.slots[topic.key];
   const setPlaces = (slots) => {
     entry.slots = places = slots;
+    drawCrowd();
     save.places(topic.key, slots);
   };
   const move = (name, to) => {
@@ -96,7 +100,9 @@ function topicCard(topic, rows, save, redrawCounts, drawOrder) {
     }));
   };
   const remove = () => {
-    save.topics(rows.filter((other) => other !== entry));
+    if (!subs.length) return save.topics(rows.filter((other) => other !== entry));
+    const count = `${subs.length} ${subs.length === 1 ? "sub" : "subs"}`;
+    if (confirm(`Remove ${topic.name} and its ${count}? Their posts leave your list.`)) save.drop(topic.key, subs.map((sub) => sub.sub));
   };
   const moveTo = (place) => {
     rows.splice(rows.indexOf(entry), 1);
@@ -118,6 +124,7 @@ function topicCard(topic, rows, save, redrawCounts, drawOrder) {
   const show = (open) => {
     fold.setAttribute("aria-expanded", String(open));
     body.hidden = rename.hidden = !open;
+    if (subs.length) removing.hidden = !open;
   };
   const toggle = (event) => {
     if (event.target !== fold && event.target.closest("button, input, .topic-places")) return;
@@ -134,14 +141,30 @@ function topicCard(topic, rows, save, redrawCounts, drawOrder) {
     show(searching || opened.has(topic.key));
     return found.length;
   };
+  // A topic with subs offers to go only while it is open, an empty one always.
+  const removing = topics.length === 1 ? el("span", { class: "muted last-topic" }, "The last topic stays")
+    : el("button", { class: "tool", title: subs.length ? "Remove this topic and its subs" : "Remove this empty topic", onclick: remove },
+      subs.length ? "Remove topic" : "Remove");
+  const crowd = el("span", { class: "topic-crowd muted" });
+  const drawCrowd = () => {
+    const on = subs.filter((sub) => !sub.off).length;
+    const most = Math.min(on, MOST_PLACES);
+    crowd.hidden = !places || on <= places;
+    crowd.replaceChildren(`${on} subs share ${places} ${places === 1 ? "place" : "places"}`, most > places ? el("button", { onclick: () => {
+      setPlaces(most);
+      drawState();
+    } }, `Raise to ${most}`) : "");
+  };
   const state = el("span", { class: "topic-state" });
-  const drawState = () => state.replaceChildren(
-    el("span", { class: "muted" }, `${subs.filter((sub) => !sub.off).length} of ${subs.length} on`),
-    rename, placesControl(subs, places, setPlaces));
+  const drawState = () => {
+    drawCrowd();
+    state.replaceChildren(el("span", { class: "muted" }, `${subs.filter((sub) => !sub.off).length} of ${subs.length} on`),
+      rename, subs.length ? removing : "", crowd, placesControl(subs, places, setPlaces));
+  };
   drawState();
   const element = el("section", { class: "topic set-topic", style: `--c:${topic.color}` },
     el("div", { class: "topic-head", onclick: toggle }, topics.length > 1 ? topicGrip(topic.name, moveTo) : "", fold, state,
-      subs.length ? "" : el("button", { class: "tool", title: "Remove this empty topic", onclick: remove }, "Remove")),
+      subs.length ? "" : removing),
     body);
   show(opened.has(topic.key));
   return { element, find };
@@ -150,10 +173,10 @@ function topicCard(topic, rows, save, redrawCounts, drawOrder) {
 /** A topic with no sub on holds no places, so it says why in place of the stepper. */
 function placesControl(subs, places, setPlaces) {
   const why = (text) => el("span", { class: "topic-places muted" }, text);
-  if (!subs.length) return why("No subs yet: add one, move one here, or remove the topic");
+  if (!subs.length) return why(topics.length > 1 ? "No subs yet: add one, move one here, or remove the topic" : "No subs yet: add one");
   if (subs.every((sub) => sub.off)) return why("Every sub is Off, so it holds no places");
   return el("span", { class: "topic-places" }, el("span", { class: "muted" }, "places"),
-    stepper(places, 0, 15, setPlaces));
+    stepper(places, 0, MOST_PLACES, setPlaces));
 }
 
 /** Turns the topic's name, `label`, into a field. */

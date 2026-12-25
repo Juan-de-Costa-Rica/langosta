@@ -125,7 +125,7 @@ function draw() {
   }
 
   const shown = data.read_style === "sink" ? unread : posts;
-  if (data.no_subs && !shown.length) end.before(noSubs());
+  if (data.no_subs) end.before(noSubs());
   // The server marks the leads; a read one that held a top place stays there.
   const leads = shown.filter((post) => (post.how ? data.top_ids.includes(post.id) : post.lead));
   if (leads.length) end.before(leadSection(leads));

@@ -30,6 +30,13 @@ jobs:
       - run: docker compose up -d
       - run: curl --fail --silent --show-error --retry 20 --retry-delay 1 --retry-all-errors -o /dev/null http://localhost:8080/
       - run: test "$(docker compose ps --services --status running | wc -l)" = 2
+      - name: What Reddit lets through to a data center (it may refuse, see docs/vps.md)
+        run: |
+          for _ in $(seq 12); do
+            sleep 10
+            curl --silent http://localhost:8080/list.json | python3 -c 'import json, sys; data = json.load(sys.stdin); print(len(data.get("posts") or []), "posts", data.get("session"))'
+          done | uniq
+          docker compose logs --tail 15
 
   publish:
     needs: test

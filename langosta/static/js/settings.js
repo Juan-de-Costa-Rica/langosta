@@ -35,6 +35,7 @@ function page(redrawn = false) {
     listSection(places, saving, counts[0]), readSection(places, saving), cutSection(places, saving, saveCount, counts[1]), combineSection(places, saving), lookSection(), systemSection(),
     topicsSection(rows, {
       topics: (topicRows) => save({ topics: topicRows, was: topics.map((topic) => topic.key) }),
+      drop: (key, had) => save({ drop: key, had }),
       places: (key, count) => {
         slots[key] = count;
         saveCount({ slots });

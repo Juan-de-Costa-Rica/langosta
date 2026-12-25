@@ -1,5 +1,6 @@
 """The parts of Langosta put together, and what each page needs from them."""
 import os
+import re
 import threading
 import time
 from datetime import datetime, timezone
@@ -16,6 +17,7 @@ from .settings import CHOICES, NOT_SUBS, SUB_NAME, Settings, SettingsError
 from .store import DAY, Store
 from .stories import source_row
 
+SUB_ADDRESS = re.compile(r"(?:https?://)?(?:\w+\.)?reddit\.com/r/(\w+)(?=[/?#]|$)", re.I)
 MEDIA = ("image", "gallery", "video", "gif", "hls", "poster", "width", "height")
 
 
@@ -73,8 +75,9 @@ class App:
 
     def _large_picture(self, post):
         """The article's picture or the post's own, else that of another article about the same news: some sites refuse us."""
-        saved = self.store.thread(post["id"])
-        own = self._article_picture(post) or post.get("image") or (saved[1]["post"].get("poster") if saved else "")
+        stored = self.store.thread(post["id"])
+        saved = stored[1]["post"] if stored else {}
+        own = self._article_picture(post) or post.get("image") or saved.get("poster") or next(iter(saved.get("gallery") or ()), "")
         return own or next(filter(None, map(self._article_picture, self.feed.story_of(post["id"]))), "")
 
     def _article_picture(self, post):
@@ -193,7 +196,8 @@ class App:
 
     def add_sub(self, name, topic_key):
         """Follow a sub; returns Reddit's spelling of it. Raises SettingsError."""
-        name = name.strip().strip("/").removeprefix("r/")
+        address = SUB_ADDRESS.match(name.strip())
+        name = address.group(1) if address else name.strip().strip("/").removeprefix("r/")
         settings = self.store.settings()
         if not SUB_NAME.fullmatch(name) or topic_key not in {t.key for t in settings.topics}:
             raise SettingsError("Type a sub name like selfhosted and pick a topic.")

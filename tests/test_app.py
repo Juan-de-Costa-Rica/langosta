@@ -3,6 +3,7 @@ import base64
 import dataclasses
 import gzip
 import http.client
+import http.client
 import json
 import re
 import tempfile
@@ -112,6 +113,40 @@ class FirstVisit(AppTest):
         self.app.refresher._wanted = False
         self.ahead = 3600
         self.assertTrue(self.app.refresher.is_due())
+
+    def test_an_address_without_http_works(self):
+        typed = ("192.168.1.20:8080", " http://redlib:8080/ ", "https://r.example.org", "")
+        self.assertEqual([Config.from_env({"REDLIB_URL": url}).redlib_url for url in typed],
+                         ["http://192.168.1.20:8080", "http://redlib:8080", "https://r.example.org", Config.redlib_url])
+
+    def test_a_wrong_address_is_named_and_asks_for_no_login(self):
+        def said(url):
+            self.app.redlib.url = url
+            with mock.patch("langosta.refresher.log"):
+                self.app.refresher._running.acquire()
+                self.app.refresher._run()
+            data = self.page("/")
+            self.assertFalse(data["session"]["failing"], url)
+            return data["error"]
+
+        self.assertEqual(said(self.base), f"REDLIB_URL leads to Langosta itself ({self.base}); use the address of the computer Redlib runs on")
+        for url in ("http://127.0.0.1:1", "http://nowhere.invalid"):
+            self.assertEqual(said(url), f"redlib did not answer at {url}; it may still be starting")
+        with mock.patch.object(self.app.redlib, "open", side_effect=http.client.BadStatusLine("SSH-2.0")):  # another kind of server
+            self.assertEqual(said("http://nas:22"), "redlib did not answer at http://nas:22; it may still be starting")
+        self.assertEqual(self.call("/comments/bridge1", headers={redlib.ASKING: "1"})[0], 404, "no redirect to itself")
+        self.app.redlib.url = self.base
+        with self.assertRaisesRegex(redlib.RedlibDown, "Langosta itself"):
+            self.app.redlib.thread("unsaved1")
+        self.assertNotIn("secret", said("http://me:secret@127.0.0.1:1"))
+        other = FakeRedlib().start()
+        self.addCleanup(other.stop)
+        for answer, words in (((404, "text/html", "<title>404 Not Found</title>"), "answered with error 404, but it is not Redlib"),
+                              ((429, "text/html", "<title>Too Many Requests</title>"), "answered with error 429"),
+                              ((200, "text/html", "<title>My router</title>"), "answered, but it is not Redlib")):
+            status, kind, body = answer
+            other.answer = lambda path, cookie: (status, body, "text/plain")  # text/plain: without Redlib's mark
+            self.assertEqual(said(other.url), f"{other.url} {words}" + ("" if status == 429 else "; check REDLIB_URL"))
 
     def test_a_redlib_that_still_starts_is_asked_again_soon(self):
         self.app.redlib.url = "http://127.0.0.1:1"
@@ -460,6 +495,11 @@ class Articles(AppTest):
         row = self.rows()["bridge1"]
         self.assertEqual((row["how"], row["large_pic"]), ("open", "https://example.com/bridge.jpg"), "a read one keeps its place and its picture")
 
+    def test_a_top_story_that_is_a_gallery_shows_its_first_picture(self):
+        self.fake.posts.append(Post("boats1", "space", "Boats", 5000, gallery=("/img/a.jpg", "/img/b.jpg")))
+        self.app.refresher.refresh()
+        self.assertEqual(self.rows()["boats1"]["large_pic"], "/img/a.jpg")
+
     def test_refused_article_comes_from_the_archive(self):
         self.web[self.url] = self.error(403, b"Just a moment...")
         self.assertEqual(self.app.articles.get(self.url), {"error": "the site shows a robot check"})
@@ -554,6 +594,28 @@ class SettingsPage(AppTest):
         self.assertTrue(next(s for s in self.page("/settings")["subs"] if s["sub"] == "IceSkating")["off"])
         self.assertEqual(self.call("/subs/iceskating/remove", method="POST")[0], 204)
         self.assertEqual(self.call("/subs/iceskating/remove", method="POST")[0], 404)
+
+    def test_a_topic_goes_with_its_subs(self):
+        keys = [t.key for t in self.app.store.settings().topics]
+        money = self.app.store.settings().topics[3]
+        self.call("/subs/stocks/off", method="POST")
+        status, _, body = self.call("/settings", {"drop": money.key, "had": money.subs[:2]})
+        self.assertEqual((status, json.loads(body)["error"]), (400, "Your subs changed in another tab. Reload the page and try again."))
+        self.assertEqual(self.call("/settings", {"drop": money.key, "had": money.subs})[0], 200)
+        settings = self.app.store.settings()
+        self.assertEqual(([t.key for t in settings.topics], settings.off), ([k for k in keys if k != money.key], frozenset()))
+        for topic in settings.topics[1:]:
+            self.call("/settings", {"drop": topic.key, "had": topic.subs})
+        last = self.app.store.settings().topics[0]
+        status, _, body = self.call("/settings", {"drop": last.key, "had": last.subs})
+        self.assertEqual((status, json.loads(body)["error"]), (400, "The last topic stays."))
+
+    def test_a_pasted_address_adds_its_sub(self):
+        self.fake.posts.append(Post("dock1", "docker", "Ships"))
+        for n, typed in enumerate(("https://www.reddit.com/r/docker", "reddit.com/r/docker/", "https://old.reddit.com/r/Docker/?sort=top", " r/docker ")):
+            self.assertEqual(json.loads(self.call("/subs", {"sub": typed, "topic": "tech"})[2]), {"sub": "docker"}, typed)
+            self.call("/subs/docker/remove", method="POST")
+        self.assertIn("error", json.loads(self.call("/subs", {"sub": "https://example.com/r/docker", "topic": "tech"})[2]))
 
     def test_what_a_read_post_does(self):
         self.app.refresher.refresh()

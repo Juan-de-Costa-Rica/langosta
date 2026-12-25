@@ -123,6 +123,12 @@ def many_answers(app, fake):
     app.library._recent.clear()
 
 
+def best_in_the_other_sub(app, fake):
+    next(post for post in fake.posts if post.id == "bridge2").comments = [Comment("<p>The best of all.</p>", 9999)]
+    app.library._recent.clear()
+    link_bridge2_to("https://unreachable.example/bridge")(app, fake)
+
+
 def bot_with_reply(app, fake):
     post = next(post for post in fake.posts if post.id == "bridge1")
     post.comments = [Comment("<p>Be kind.</p>", 1, "AutoModerator", [Comment("<p>A reply to the robot.</p>", 5)]), *post.comments]
@@ -150,6 +156,11 @@ def no_subs(app, fake):
     app.refresher.refresh()
 
 
+def only_popular(app, fake):
+    app.store.change_settings(lambda settings: dataclasses.replace(settings, off=frozenset(sub.lower() for sub in settings.subs)))
+    app.refresher.refresh()
+
+
 def refused_since_yesterday(app, fake):
     app.store._write("UPDATE pool SET at = at - 86400", changes_list=True)
     refuse(app, fake)
@@ -172,6 +183,7 @@ PAGES = [
     Check("list gone stale", want="Add a Reddit login", prepare=refused_since_yesterday, session_file="session.txt"),
     Check("posts refused", want="Those with a saved copy still open", prepare=posts_refused, session_file="session.txt"),
     Check("no subs", want="None of your subs is on", prepare=no_subs),
+    Check("only popular", want="None of your subs is on", prepare=only_popular),
     Check("post", "/posts/bridge1", want='class="cm-list"'),
     Check("post stacked", "/posts/bridge1", want='class="cm-list"', storage={"layout": "stack"}),
     Check("post on a phone", "/posts/bridge1", want='class="cm-list"', size="390,844"),
@@ -191,6 +203,7 @@ PAGES = [
     Check("no such page", "/r/linux/", want="Open it on Reddit"),
 ]
 PROBED = [
+    Check("best answer first", "/posts/bridge1", "best-first", prepare=best_in_the_other_sub),
     Check("story subs", "/posts/bridge1", "story-subs", prepare=link_bridge2_to("https://unreachable.example/bridge")),
     Check("answer color", "/posts/text2", "answer-color", prepare=hidden_scores),
     Check("answer color in the dark", "/posts/text2", "answer-color", prepare=hidden_scores, storage={"theme": "dark"}),
@@ -212,6 +225,7 @@ PROBED = [
     Check("names on a post", "/posts/bridge1", "names"),
     Check("names on the settings", "/settings", "names"),
     Check("settings topics", "/settings", "settings-topics"),
+    Check("settings topic places", "/settings", "settings-topic-places"),
     Check("settings numbers", "/settings", "settings-numbers"),
     Check("settings rename", "/settings", "settings-rename"),
     Check("settings order", "/settings", "settings-order"),
