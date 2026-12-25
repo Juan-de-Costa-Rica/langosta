@@ -11,6 +11,9 @@ const BURIED_SCORE = -10;
 /** Finding waits for this pause in the typing: on a slow phone one search of 500 comments takes a second. */
 const TYPING_MS = 200;
 
+/** A long thread is drawn about this many comments at a time, so that a slow phone shows the first ones at once. */
+const PIECE = 20;
+
 const SORTS = [["top", "Top"], ["order", "In order"]];
 
 /** The comments on Reddit. Its own count leaves some out and may be older than the ones we have. */
@@ -18,12 +21,12 @@ export function totalOf(thread) {
   return Math.max(thread.post.comments_total || 0, thread.comments.length);
 }
 
-/** The flat depth-tagged list as top-level comments, each with `kids` and the `words` that finding looks at. */
+/** The flat depth-tagged list as top-level comments, each with `kids`. */
 function tree(list) {
   const roots = [];
   const stack = [];
   for (const comment of list) {
-    const node = { ...comment, kids: [], words: `${comment.author} ${plainText(comment.body)}`.toLowerCase() };
+    const node = { ...comment, kids: [] };
     while (stack.length && stack[stack.length - 1].depth >= comment.depth) stack.pop();
     (stack.length ? stack[stack.length - 1].kids : roots).push(node);
     stack.push(node);
@@ -35,12 +38,14 @@ function sizeOf(comment) {
   return 1 + comment.kids.reduce((total, kid) => total + sizeOf(kid), 0);
 }
 
+/** The plain text of a comment, worked out once: that is slow for a whole thread. */
+const textOf = (comment) => (comment.text ??= plainText(comment.body));
+
 const markIn = (comment) => markOf(comment, comment.sub || data.post.sub);
 
 /** "thanks", "lol": a reply these fold into one line. */
 function isShort(comment) {
-  const short = plainText(comment.body).length < 70;
-  return comment.depth > 0 && !comment.op && !comment.kids.length && !/<img/.test(comment.body) && short && comment.score_n < 25 && !markIn(comment);
+  return comment.depth > 0 && !comment.op && !comment.kids.length && !/<img/.test(comment.body) && comment.score_n < 25 && textOf(comment).length < 70 && !markIn(comment);
 }
 
 /** The element of a comment, also kept as its `view`. */
@@ -86,7 +91,7 @@ function commentHead(comment, bestId, buried, onclick) {
     buried ? el("span", { class: "neg-tag" }, "buried") : "",
     comment.flair ? el("span", { class: "cm-flair" }, comment.flair) : "",
     el("span", { class: "muted" }, comment.age),
-    el("span", { class: "snippet" }, plainText(comment.body).slice(0, 160) || "[picture]"),
+    el("span", { class: "snippet" }, textOf(comment).slice(0, 160) || "[picture]"),
     el("span", { class: "folded-n muted dotted" }, hidden ? `${hidden} hidden` : ""));
 }
 
@@ -102,7 +107,7 @@ function replies(comment, bestId) {
   return el("div", { class: "cm-kids" }, ...full.map((kid) => commentView(kid, bestId)),
     short.length ? el("details", { class: "shorts" },
       el("summary", {}, `+${short.length} short ${short.length > 1 ? "replies" : "reply"}: `,
-        el("span", { class: "muted" }, short.map((kid) => plainText(kid.body)).join(" · ").slice(0, 90))),
+        el("span", { class: "muted" }, short.map(textOf).join(" · ").slice(0, 90))),
       ...short.map((kid) => commentView(kid, bestId))) : "");
 }
 
@@ -125,18 +130,22 @@ function keepState(old, fresh) {
   }
 }
 
-/** Whether the comment or a reply under it holds `query`; if so, what hides that opens: folds, short replies and "Read more". */
+const wordsOf = (comment) => (comment.words ??= `${comment.author} ${textOf(comment)}`.toLowerCase());
+const isHit = (comment, query) => wordsOf(comment).includes(query);
+
+/** Whether the comment or a reply under it holds `query`. */
+const holds = (comment, query) => isHit(comment, query) || comment.kids.some((kid) => holds(kid, query));
+
+/** Open what hides `query` in a drawn comment that holds it: folds, short replies and "Read more". */
 function openAround(comment, query) {
   const { view } = comment;
-  const found = comment.kids.filter((kid) => openAround(kid, query));
-  const isHit = comment.words.includes(query);
-  if (!isHit && !found.length) return false;
+  const found = comment.kids.filter((kid) => holds(kid, query));
+  found.forEach((kid) => openAround(kid, query));
   if (comment.bot) view.open = true;
   view.classList.remove("folded");
   if (found.length) view.classList.remove("kids-folded");
   if (found.some(isShort) && shortReplies(view)) shortReplies(view).open = true;
-  if (isHit) moreButton(view)?.click();
-  return true;
+  if (isHit(comment, query)) moreButton(view)?.click();
 }
 
 /** Color each `query` in `list`, in browsers that can. */
@@ -156,6 +165,31 @@ function highlight(list, query) {
   CSS.highlights.set("found", new Highlight(...found));
 }
 
+/** Draws the next piece of the section on the page; false when all of it is there. */
+let drawPiece = () => false;
+
+/** Draw on at once until `isEnough` says so or no comment is left. */
+function drawUntil(isEnough) {
+  while (!isEnough()) {
+    if (!drawPiece()) return;
+  }
+}
+
+const drawRest = () => drawUntil(() => false);
+
+/** Draw on until the comment that `find` gives is there and can stand at `top` in `scroller`, with comments under it down to the edge. */
+export function drawTo(find, scroller, top = scroller.getBoundingClientRect().top) {
+  const room = scroller.getBoundingClientRect().bottom - top;
+  const under = (comment) => document.querySelector(".cm-list").getBoundingClientRect().bottom - comment.getBoundingClientRect().top;
+  drawUntil(() => find() && under(find()) >= room);
+}
+
+// Print and the browser's own search see only what is drawn.
+addEventListener("beforeprint", drawRest);
+addEventListener("keydown", (e) => {
+  if (e.key === "F3" || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f")) drawRest();
+});
+
 /** How the reader looks at the comments; `answers` are the drawn ones by id, those out of sight too. */
 export const newView = () => ({ sort: "top", query: "", answers: new Map() });
 
@@ -166,23 +200,49 @@ export function commentSection(thread, { mixed = false, view = newView(), color 
   const roots = tree(thread.comments);
   const best = topAnswer(thread.comments);
   const list = el("div", { class: "cm-list" });
-  for (const comment of roots) {
-    const fresh = commentView(comment, best && best.id);
+  /** The element of an answer, made when it is first needed, in the state its last one had. */
+  const viewOf = (comment) => {
+    if (comment.view) return comment.view;
+    const fresh = commentView(comment, best?.id);
     const old = view.answers.get(fresh.id);
     if (old) keepState(old, fresh);
     if (fresh.id) view.answers.set(fresh.id, fresh);
-  }
+    return fresh;
+  };
   // A big sub's scores dwarf a small one's, so mixed subs take turns.
   const isBest = (comment) => Number(comment.id === best?.id);
   const byTop = (a, b) => (b.bot ? -1 : 0) - (a.bot ? -1 : 0) || isBest(b) - isBest(a) || (mixed ? a.mix - b.mix || a.si - b.si : b.score_n - a.score_n);
+  let coming;
   const draw = () => {
-    let shown = [...roots];
     const query = view.query.trim().toLowerCase();
+    const shown = query ? roots.filter((comment) => holds(comment, query)) : [...roots];
     if (view.sort === "top") shown.sort(byTop);
-    if (query) shown = shown.filter((comment) => openAround(comment, query));
-    list.replaceChildren(...shown.length || !query ? shown.map((comment) => comment.view) : [el("p", { class: "muted" }, "No comment says that.")]);
+    let next = 0;
+    drawPiece = () => {
+      const views = [];
+      let size = 0;
+      while (next < shown.length && size < PIECE) {
+        const comment = shown[next++];
+        size += sizeOf(comment);
+        views.push(viewOf(comment));
+        if (query) openAround(comment, query);
+      }
+      list.append(...views);
+      if (next === shown.length) list.style.minHeight = "";
+      return views.length > 0;
+    };
+    const comeIn = () => { if (list.isConnected && drawPiece()) coming = setTimeout(comeIn); };
+    clearTimeout(coming);
+    list.style.minHeight = `${list.offsetHeight}px`; // until the last piece: a page that shrinks would jump
+    list.replaceChildren(...query && !shown.length ? [el("p", { class: "muted" }, "No comment says that.")] : []);
+    drawPiece();
+    if (query) drawRest();
+    else drawUntil(hasAddressed);
+    coming = setTimeout(comeIn);
     highlight(list, query);
   };
+  /** Whether the comment that the address names, if any, is drawn: the browser looks for it only once. */
+  const hasAddressed = () => !location.hash.startsWith("#c-") || Boolean(list.querySelector("#" + CSS.escape(location.hash.slice(1))));
   const button = (label, onclick) => el("button", { class: "tool", onclick }, label);
   const sorts = SORTS.map(([, label], i) => button(label, () => sortBy(SORTS[i][0])));
   const sortBy = (name) => {
@@ -197,6 +257,7 @@ export function commentSection(thread, { mixed = false, view = newView(), color 
   const total = totalOf(thread);
   /** Fold the replies of every comment, or open them all when none is left to fold. */
   const foldReplies = () => {
+    drawRest();
     const answers = [...list.querySelectorAll(".cm.d0:has(> .cm-main > .cm-kids)")];
     const isAnyOpen = answers.some((answer) => !answer.classList.contains("kids-folded"));
     answers.forEach((answer) => answer.classList.toggle("kids-folded", isAnyOpen));

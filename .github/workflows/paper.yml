@@ -29,8 +29,14 @@ jobs:
         id: morning
         if: github.event_name == 'schedule'
         run: |
+          nine=$(date -u -d 'today 09:00' +%s)
           git fetch -q --depth 1 origin paper
-          [ "$(git log -1 --format=%ct FETCH_HEAD)" -lt "$(date -u -d 'today 09:00' +%s)" ] || echo "made=yes" >> "$GITHUB_OUTPUT"
+          branch=$(git log -1 --format=%ct FETCH_HEAD)
+          # The web host makes the paper itself when these runs are late. A second one would change the list under its readers.
+          shown=$(curl -sfI --max-time 30 https://langosta.online/hn/list.json | tr -d '\r' | sed -n 's/^last-modified: //Ip' || true)
+          site=$(date -d "${shown:-1970-01-01}" +%s)
+          echo "branch $branch, site $site, wanted since $nine"
+          if [ "$branch" -ge "$nine" ] || [ "$site" -ge "$nine" ]; then echo "made=yes" >> "$GITHUB_OUTPUT"; fi
       - if: steps.morning.outputs.made != 'yes'
         run: >
           docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/src" -w /src -e PYTHONPATH=/tmp/packages python:3.13-alpine sh -c

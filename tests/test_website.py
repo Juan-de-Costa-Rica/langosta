@@ -70,6 +70,10 @@ class Demo(unittest.TestCase):
             self.assertIn('href="/guide/"', redlib)
             self.assertIn('id="rss"', redlib)
             self.assertIn('href="/guide/redlib/#rss"', (Path(folder) / "guide/index.html").read_text())
+            frontends = (Path(folder) / "guide/frontends/index.html").read_text()
+            for other in ("guide", "guide/redlib"):
+                self.assertIn(f'href="/{other}/"', frontends)
+                self.assertIn('href="/guide/frontends/"', (Path(folder) / other / "index.html").read_text())
             self.assertIn('id="2027"', (Path(folder) / "guide/index.html").read_text())
             for address in re.findall(r"<loc>https://langosta.online/(.*?)</loc>", (Path(folder) / "sitemap.xml").read_text()):
                 self.assertTrue(address == "hn/" or (Path(folder) / address / "index.html").exists(), address)

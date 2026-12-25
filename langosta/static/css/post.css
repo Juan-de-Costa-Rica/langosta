@@ -10,7 +10,8 @@ body.post { height: 100dvh; display: flex; flex-direction: column; overflow: hid
 .modes .tool.pic.on { color: var(--accent); }
 .modes svg { width: 22px; height: 14px; }
 
-.flow { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: 0fr 1fr; transition: grid-template-columns .35s cubic-bezier(.2,.7,.2,1); }
+/* The row has the height of the window. One sized by its content lays out a long thread twice for each piece that comes. */
+.flow { position: relative; flex: 1; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr); grid-template-columns: 0fr 1fr; transition: grid-template-columns .35s cubic-bezier(.2,.7,.2,1); }
 /* While the divider is dragged the panes follow the hand. */
 .dragging .flow { transition: none; }
 .dragging { user-select: none; cursor: col-resize; }

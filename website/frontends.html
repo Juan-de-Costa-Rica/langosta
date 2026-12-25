@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which self-hosted Reddit front ends still work</title>
+<meta name="description" content="I ran Redlib, Libreddit, Teddit, Troddit, Eddrit and RedMemo with Docker on December 25, 2026, without a login. What still shows posts, comments, pictures, search and RSS.">
+<link rel="canonical" href="https://langosta.online/guide/frontends/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://langosta.online/guide/frontends/">
+<meta property="og:title" content="Which self-hosted Reddit front ends still work">
+<meta property="og:description" content="I ran Redlib, Libreddit, Teddit, Troddit, Eddrit and RedMemo with Docker on December 25, 2026, without a login. What still shows posts, comments, pictures, search and RSS.">
+<meta property="og:image" content="https://langosta.online/trailer/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f1e9db" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#211d19" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/Newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/Inter.woff2" as="font" type="font/woff2" crossorigin>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Which self-hosted Reddit front ends still work",
+  "description": "I ran Redlib, Libreddit, Teddit, Troddit, Eddrit and RedMemo with Docker on December 25, 2026, without a login. What still shows posts, comments, pictures, search and RSS.",
+  "datePublished": "2026-12-25",
+  "dateModified": "2026-12-25",
+  "mainEntityOfPage": "https://langosta.online/guide/frontends/",
+  "image": "https://langosta.online/trailer/share.jpg",
+  "author": {
+    "@type": "Person",
+    "name": "Juan",
+    "url": "https://github.com/Juan-de-Costa-Rica"
+  }
+}
+</script>
+{{STYLE}}
+<style>
+article { max-width: 720px; margin-inline: auto; padding-top: clamp(32px, 5vw, 56px); overflow-wrap: break-word; }
+article h1 { font-size: clamp(2.2rem, 5vw, 3.2rem); margin-bottom: 18px; }
+article h2 { font-size: clamp(1.5rem, 3vw, 1.9rem); margin: 40px 0 14px; padding-top: 24px; border-top: 1px solid var(--rule); }
+article p, article ul { margin: 0 0 14px; }
+article ul { color: var(--ink); gap: 10px; }
+article pre { overflow-x: auto; margin: 0 0 14px; padding: 14px 16px; border: 1px solid var(--rule); border-radius: 8px; font-size: .9rem; line-height: 1.5; }
+article pre code { font-size: 1em; overflow-wrap: normal; }
+article h3 { font-size: 1.15rem; margin: 26px 0 8px; }
+article code { font: .92em ui-monospace, "SF Mono", Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+.table { overflow-x: auto; margin: 0 0 14px; }
+article table { width: 100%; border-collapse: collapse; font-size: .9rem; line-height: 1.4; }
+article th, article td { text-align: left; vertical-align: top; padding: 8px 6px 8px 0; border-bottom: 1px solid var(--rule); }
+@media (max-width: 520px) { article table { font-size: .76rem; } article th, article td { padding-right: 4px; } }
+</style>
+</head>
+<body>
+{{HEADER}}
+<main>
+<article>
+<h1>Which self-hosted Reddit front ends still work</h1>
+<p>Tested December 25, 2026. This changes fast, so check the links.</p>
+<p>The short answer: <a href="https://github.com/Nachtalb/redlib">Nachtalb's fork of Redlib</a> did everything I tried. <a href="https://github.com/corenting/eddrit">Eddrit</a> showed posts and comments, but not search or RSS. The other five showed me no posts.</p>
+<div class="table"><table>
+<thead><tr><th>Front end</th><th>Posts</th><th>Comments</th><th>Pictures</th><th>Search</th><th>RSS</th></tr></thead>
+<tbody>
+<tr><th><a href="#nachtalb">Redlib, Nachtalb fork</a></th><td>yes</td><td>yes</td><td>yes</td><td>yes</td><td>yes, once switched on</td></tr>
+<tr><th><a href="#eddrit">Eddrit</a></th><td>yes</td><td>yes</td><td>yes, from Reddit</td><td>no (429 twice)</td><td>no</td></tr>
+<tr><th><a href="#redlib">Redlib, original</a></th><td colspan="5">error from Reddit (403)</td></tr>
+<tr><th><a href="#libreddit">Libreddit</a></th><td colspan="5">error on every page</td></tr>
+<tr><th><a href="#teddit">Teddit</a></th><td colspan="5">blocked by Reddit (403)</td></tr>
+<tr><th><a href="#troddit">Troddit</a></th><td colspan="5">page opens and stays empty</td></tr>
+<tr><th><a href="#redmemo">RedMemo</a></th><td colspan="5">no posts; its log says "rate limited"</td></tr>
+</tbody>
+</table></div>
+<h2>How I tested</h2>
+<p>I ran each one with Docker on a clean machine at home, one at a time, with no Reddit login and no API key of my own. In each I tried r/selfhosted, a search for "backup" and the RSS feed. Where posts showed, I opened one and loaded a picture. I tried the ones that failed or half failed a second time later, except Troddit. This is one afternoon on one home connection. Yours may do better or worse.</p>
+<h2 id="nachtalb">Redlib, Nachtalb's fork</h2>
+<p>Image <code>ghcr.io/nachtalb/redlib:2026.1210.1</code>. Released December 10, 2026. AGPL-3.0.</p>
+<p>The list, the comments, the picture and the search all worked. The pictures come through your own server, so your browser doesn't ask Reddit for them. RSS is off until you set <code>REDLIB_ENABLE_RSS</code> to <code>on</code>. Then the feed had 25 posts.</p>
+<h2 id="eddrit">Eddrit</h2>
+<p>Image <code>ghcr.io/corenting/eddrit:latest</code>, version 0.20.0, released December 6, 2026. Last commit December 13. MIT.</p>
+<p>It looks like old Reddit, and it needs a <a href="https://valkey.io/">Valkey</a> database beside it. Posts and comments worked. The pictures load straight from <code>preview.redd.it</code>, so Reddit sees your browser. Both my searches got "429, too many requests", while Redlib's search worked a minute or so before the second one. The subreddit's RSS feed came back empty, with the title "Not Found", and a post's feed answered 404.</p>
+<h2 id="redlib">Redlib, the original</h2>
+<p>Image <code>quay.io/redlib/redlib:latest</code>, version 0.40.0. Last commit and release October 22, 2026. AGPL-3.0.</p>
+<p>Every page said "Failed to parse page JSON data", and its log showed that Reddit had answered 403. The fork ran fine on the same connection minutes before and after. If this is what you have, change the <code>image:</code> line to the fork.</p>
+<h2 id="libreddit">Libreddit</h2>
+<p>Image <code>libreddit/libreddit:latest</code>, built March 2024. Last release March 2023, last commit February 2025. AGPL-3.0.</p>
+<p>The same "Failed to parse page JSON data" on every page. Its own README points to Redlib, which grew out of it.</p>
+<h2 id="teddit">Teddit</h2>
+<p>Image <code>teddit/teddit:latest</code>, built August 2023. Last release September 2021, last commit April 2025, on <a href="https://codeberg.org/teddit/teddit">Codeberg</a>. AGPL-3.0.</p>
+<p>It started, with Redis beside it, and Reddit answered "403 Blocked". The README says it is no longer actively maintained.</p>
+<h2 id="troddit">Troddit</h2>
+<p>Image <code>bsyed/troddit:latest</code>, built July 2025. Archived, last commit July 2025, no releases. AGPL-3.0.</p>
+<p>The page opens and the posts never come. Your own browser asks Reddit for them, and when I sent one of those requests by hand, Reddit answered 403. I didn't try its login, which needs a <a href="https://github.com/burhan-syed/troddit#readme">Reddit app of your own</a>.</p>
+<h2 id="redmemo">RedMemo</h2>
+<p>Image <code>ghcr.io/meeks233/redmemo:latest</code>, version 0.1.40. Last commit July 16, 2026. AGPL-3.0.</p>
+<p><a href="https://github.com/Meeks233/Redmemo">RedMemo</a> looks like Redlib and keeps an archive of what you have seen. It needs Postgres and Redis. Both times it had an anonymous token, showed no posts, and its log said "rate limited", so the archive stayed empty. I don't know why. I turned off its search engine indexing and its link previews through an outside service.</p>
+<h2>Which one to take</h2>
+<ul>
+<li><b>To read Reddit:</b> the Nachtalb fork. Here is <a href="/guide/redlib/">how to set it up and what to do when it fails</a>.</li>
+<li><b>If you want the old Reddit look:</b> try Eddrit, if you can live without RSS. Search failed for me.</li>
+<li><b>For RSS:</b> the Nachtalb fork. Other ways are in <a href="/guide/">how to read Reddit now that RSS is gone</a>.</li>
+</ul>
+<h2>What I didn't test</h2>
+<p>Logins and Reddit accounts, video, a server in a data center, a phone, public instances, and more than a few pages each. I didn't run <a href="https://github.com/kzarist/kddit">kddit</a>, which is still getting commits but where I found no Docker image. There may be others I missed.</p>
+<h2>Where mine fits</h2>
+<p><a href="/">Langosta</a> is mine, and it is not one of these. It is a reader that runs on top of Redlib: it picks the posts that stand out in the subs you follow and puts them on one list that ends. When Redlib is blocked, Langosta gets nothing new. It is free for noncommercial use and you can read the code, but it is not open source. There is a <a href="/demo/">demo</a> with made-up posts.</p>
+</article>
+</main>
+<footer><span>Langosta is not connected to Reddit.</span><a href="{{REPO}}">Code on GitHub</a></footer>
+</body>
+</html>

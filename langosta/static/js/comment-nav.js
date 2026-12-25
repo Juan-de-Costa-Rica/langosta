@@ -1,6 +1,10 @@
 // Moving through the answers: the "Next answer" button and keys, and the thread map on the right edge.
 
+import { drawTo } from "./comments.js";
 import { el } from "./dom.js";
+
+/** The map is drawn after this pause: a long thread comes in many pieces. */
+const MAP_MS = 200;
 
 const answers = () => [...document.querySelectorAll(".cm.d0:not(.bot)")];
 const toTop = (element) => element.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -16,8 +20,9 @@ export function answerJumper(scroller) {
   let current = null;  // the answer jumped to, until the reader moves the page
   const placeOf = (all) => (all.includes(current) ? all.indexOf(current) : placeOnScreen(all, scroller));
   const go = (step) => {
+    if (!answers().length) return;
+    drawTo(() => answers()[Math.max(placeOf(answers()) + step, 0)], scroller);
     const all = answers();
-    if (!all.length) return;
     current = all[Math.min(Math.max(placeOf(all) + step, 0), all.length - 1)];
     all.forEach((x) => x.classList.remove("flash"));
     current.classList.add("flash");
@@ -48,6 +53,7 @@ export function threadMap(scroller) {
     [...strip.children].forEach((bar, i) => bar.classList.toggle("on", i === current));
   };
   const draw = () => {
+    if (getComputedStyle(strip).display === "none") return; // a phone has no map
     const all = answers();
     const sizes = all.map((answer) => Math.max(1, answer.textContent.length));
     const total = sizes.reduce((a, b) => a + b, 0);
@@ -58,8 +64,14 @@ export function threadMap(scroller) {
   };
   scroller.addEventListener("scroll", mark, { passive: true });
   // Redraw when answers fold, sort or filter.
-  new MutationObserver(() => requestAnimationFrame(draw))
+  let waiting;
+  const drawSoon = () => {
+    clearTimeout(waiting);
+    waiting = setTimeout(draw, MAP_MS);
+  };
+  new MutationObserver(drawSoon)
     .observe(scroller, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"] });
+  addEventListener("resize", drawSoon); // a turned tablet may get its map only now
   draw();
 }
 

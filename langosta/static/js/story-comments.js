@@ -1,7 +1,7 @@
 // The comments of a story's threads in one list, with a button per sub to add or take out.
 
 import { ago, data, el, scrollerOf } from "./dom.js";
-import { commentSection, newView, totalOf } from "./comments.js";
+import { commentSection, drawTo, newView, totalOf } from "./comments.js";
 import { storyColor, storyThread } from "./story.js";
 
 export function storyComments(thread) {
@@ -23,6 +23,7 @@ export function storyComments(thread) {
     const results = await Promise.allSettled(wanted.map(load));
     if (mine !== turn) return;
     list.classList.remove("loading");
+    const scroller = scrollerOf(row);
     const anchor = readingPlace(row, list);
     const before = anchor.getBoundingClientRect().top;
     const typing = list.contains(document.activeElement) && document.activeElement.matches("input") ? document.activeElement : null;
@@ -34,9 +35,11 @@ export function storyComments(thread) {
       input?.setSelectionRange(...caret);
     }
     // What the reader looks at stays where it was on screen.
-    const now = anchor === row ? row : document.getElementById(anchor.id);
+    const place = () => (anchor === row ? row : document.getElementById(anchor.id));
+    if (list.querySelector(".cm-list")) drawTo(place, scroller, before);
+    const now = place();
     const moved = now ? now.getBoundingClientRect().top - before : 0;
-    if (moved) scrollerOf(row).scrollBy({ top: moved, behavior: "instant" });
+    if (moved) scroller.scrollBy({ top: moved, behavior: "instant" });
   }
 
   let hasChosen = false;

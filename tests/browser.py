@@ -135,6 +135,19 @@ def many_answers(app, fake):
     app.library._recent.clear()
 
 
+def sixty_answers(app, fake):
+    next(post for post in fake.posts if post.id == "text2").comments = [Comment(f"<p>Answer {n}.</p>", 100 - n) for n in range(60)]
+    app.library._recent.clear()
+
+
+def long_story(app, fake):
+    for post in fake.posts:
+        if post.id in ("bridge1", "bridge2"):
+            post.comments = [Comment(f"<p>{post.id} says number {n}.</p>", 500 - n, replies=[Comment(f"<p>{'A reply of some length. ' * 5}</p>", 30)] * 12) for n in range(30)]
+    app.library._recent.clear()
+    link_bridge2_to("https://unreachable.example/bridge")(app, fake)
+
+
 def best_in_the_other_sub(app, fake):
     next(post for post in fake.posts if post.id == "bridge2").comments = [Comment("<p>The best of all.</p>", 9999)]
     app.library._recent.clear()
@@ -231,6 +244,9 @@ PROBED = [
     Check("find in comments", "/posts/bridge1", "find-comments", prepare=bot_with_reply),
     Check("not the same news", "/posts/bridge1", "not-same-news", prepare=link_bridge2_to("https://unreachable.example/bridge")),
     Check("next answer", "/posts/text2", "next-answer", prepare=many_answers),
+    Check("long thread", "/posts/bridge1", "long-thread", prepare=long_story),
+    Check("long thread on a phone", "/posts/bridge1", "long-thread", prepare=long_story, size="500,844"),
+    Check("address of a comment", "/posts/text2#c-text2c50", "comment-address", prepare=sixty_answers),
     Check("back closes", "/posts/picture1", "back-closes", size="390,844"),
     Check("all posts", "/posts/text2", "all-posts"),
     Check("place in the list", "/", "list-place", size="390,664"),

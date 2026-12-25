@@ -39,7 +39,7 @@ SITE = "https://langosta.online"
 INDEXNOW_KEY = "499a33227bbb1b1be2c932de2bd39ed3"  # public by design: a file of this name tells Bing and others that a notice of new pages is ours
 CARDS = {"GitHub Sponsors": "", "Ko-fi": ""}  # pages that take a card; one shows once its address is filled in
 COFFEE = {"Bitcoin": "", "Ethereum": "0x55DE05974F8590ee9F4d013E1b63FcC68661136E"}  # receiving addresses; the section shows once one is filled in
-GUIDES = {"guide/": "guide.html", "guide/redlib/": "guide-redlib.html"}  # address: source file
+GUIDES = {"guide/": "guide.html", "guide/redlib/": "guide-redlib.html", "guide/frontends/": "frontends.html"}  # address: source file
 PICTURE_HOST = "https://pictures.example"  # articles need a full address for their picture
 OWN_PATH = re.compile(r"""(?<=["'`(])/(?=(?:posts|assets|settings|subs|session|img|preview|still|list\.json)\b)|(?<=href: ")/(?=")""")
 GIF_ADDRESSES = {r"/^\/(img|preview)\/": r"/^\/demo\/(img|preview)\/", '"/demo/still" + pathname': '"/demo/still" + pathname.slice(5)'}  # in gif.js
