@@ -27,6 +27,7 @@ class Comment:
     score: int | None = 10  # None while Reddit hides it
     author: str = "reader"
     replies: list = field(default_factory=list)
+    age: str = "1h ago"
 
 
 @dataclass
@@ -82,7 +83,7 @@ def _media(post, size=""):
 
 def _header(post):
     return f"""<p class="post_header"><a class="post_subreddit" href="/r/{post.sub}">r/{post.sub}</a>
-        <a class="post_author " href="/u/{post.author}">u/{post.author}</a> {post.created}</p>"""
+        <a class="post_author " href="/u/{html.escape(post.author)}">u/{html.escape(post.author)}</a> {post.created}</p>"""
 
 
 def _flair(post):
@@ -103,7 +104,7 @@ def listing_page(posts, compact=True):
     rows = []
     for post in posts:
         host = re.sub(r"https?://(www\.)?([^/]+).*", r"\2", post.link)
-        thumbnail = f'<a class="post_thumbnail no_thumbnail" href="{post.link}" rel="nofollow"><span>{host}</span></a>' if post.link else ""
+        thumbnail = f'<a class="post_thumbnail no_thumbnail" href="{html.escape(post.link)}" rel="nofollow"><span>{host}</span></a>' if post.link else ""
         rows.append(f"""<div class="post" id="{post.id}">{_header(post)}
             <h2 class="post_title">{_flair(post)}<a href="{post.path}">{html.escape(post.title)}</a>
             {'<small class="nsfw">NSFW</small>' if post.nsfw else ''}</h2>
@@ -118,8 +119,8 @@ def listing_page(posts, compact=True):
 def _comment(post, comment, number):
     replies = "".join(_comment(post, reply, f"{number}r{i}") for i, reply in enumerate(comment.replies))
     return f"""<div id="{number}" class="comment"><div class="comment_left"><p class="comment_score" title="{"Hidden" if comment.score is None else comment.score}">{"•" if comment.score is None else short(comment.score)}</p></div>
-        <details class="comment_right" open><summary class="comment_data"><a class="comment_author " href="/user/{comment.author}">u/{comment.author}</a>
-        <a class="created" title="x">1h ago</a></summary><div class="comment_body "><div class="md">{comment.body}</div></div>
+        <details class="comment_right" open><summary class="comment_data"><a class="comment_author " href="/user/{comment.author}">u/{html.escape(comment.author)}</a>
+        <a class="created" title="x">{comment.age}</a></summary><div class="comment_body "><div class="md">{comment.body}</div></div>
         <blockquote class="replies">{replies}</blockquote></details></div>"""
 
 
@@ -129,7 +130,7 @@ def _gallery(post):
 
 
 def post_page(post):
-    link = f'<a id="post_url" href="{post.link}" rel="nofollow">{post.link}</a>' if post.link else ""
+    link = f'<a id="post_url" href="{html.escape(post.link)}" rel="nofollow">{html.escape(post.link)}</a>' if post.link else ""
     comments = "".join(f'<div class="thread">{_comment(post, c, f"{post.id}c{i}")}</div>' for i, c in enumerate(post.comments))
     return f"""<title>{html.escape(post.title)} - r/{post.sub}</title><div class="post highlighted">{_header(post)}
         <h1 class="post_title">{_flair(post)} {html.escape(post.title)}</h1>{link}{_media(post)}{_gallery(post)}

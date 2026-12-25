@@ -1,0 +1,68 @@
+// Stands in for the server in the Hacker News paper: remembers in this browser what was read or skipped.
+
+(() => {
+  const LISTED = [];  // {id, title} in list order; the build fills it in
+  const DAY = "";  // of this paper; the build fills it in
+  const LIST = "/hn/list.json";
+  const KEEP = 200;  // read stories to remember
+  const element = document.getElementById("data");
+  const data = JSON.parse(element.textContent);
+  const load = () => {
+    try { return JSON.parse(localStorage.getItem("hn-read")) || {}; } catch { return {}; }
+  };
+  const store = (read) => {
+    try { localStorage.setItem("hn-read", JSON.stringify(Object.fromEntries(Object.entries(read).slice(-KEEP)))); } catch { /* Storage can be blocked; the paper then forgets. */ }
+  };
+  const mark = (id, how) => {
+    const read = load();
+    if (how) read[`s${id}`] ||= how;
+    else delete read[`s${id}`];
+    store(read);
+  };
+  const howRead = (id) => load()[`s${id}`] || "";
+
+  /** The pages were made in the morning; ages count from now. */
+  const age = (when) => {
+    const hours = Math.max(0, (Date.now() - Date.parse(when.replace(",", ""))) / 3600e3);
+    return hours < 1 ? "now" : hours < 48 ? `${Math.floor(hours)}h ago` : `${Math.floor(hours / 24)}d ago`;
+  };
+  const markRead = (list) => {
+    list.more = 0;
+    list.today = DAY;
+    list.session = { ...list.session, missing: false, failing: false };
+    for (const post of list.posts) {
+      post.how = howRead(post.id);
+      if (post.when) post.age = age(post.when);
+      if (post.how && post.lead) list.top_ids.push(post.id);
+    }
+    return list;
+  };
+  if (data.posts) markRead(data);
+  if (data.post) {
+    mark(data.post.id, "open");
+    if (data.post.when) data.post.age = age(data.post.when);
+    const at = LISTED.findIndex((post) => post.id === data.post.id);
+    const isLeft = (post) => !howRead(post.id);
+    data.left = LISTED.filter(isLeft).length;
+    data.next = [...LISTED.slice(at + 1), ...LISTED.slice(0, at + 1)].find(isLeft) || null;
+  }
+  element.textContent = JSON.stringify(data);
+
+  const send = window.fetch.bind(window);
+  window.fetch = async (path, options) => {
+    if (path === LIST) return Response.json(markRead(await (await send(path)).json()));
+    if (!options || options.method !== "POST") return send(path, options);
+    const change = /\/posts\/(\w+)\/(skip|unskip)$/.exec(path);
+    if (change) mark(change[1], change[2] === "skip" ? "skip" : "");
+    return change ? Response.json({}) : Response.json({ error: "The paper does not have this. Your own Langosta does." }, { status: 400 });
+  };
+
+  if (!data.posts) return;
+  const foot = document.createElement("footer");
+  foot.className = "paper-foot";
+  foot.innerHTML = `<p>Most sites earn more the longer you stay. This one ends. No ads, no tracking, no account, so only its readers pay for it.
+    If it saved you some scrolling today, <a href="/#coffee">buy me a coffee</a>.</p>
+    <p>A new one comes every morning, <a href="/hn/feed.xml">by RSS</a> too. <a href="/">Langosta</a> does the same for Reddit, on your own computer.<br>
+    Not connected to Hacker News or Y Combinator.</p>`;
+  addEventListener("DOMContentLoaded", () => document.body.append(foot));
+})();

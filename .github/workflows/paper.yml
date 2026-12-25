@@ -1,0 +1,25 @@
+# Make the Hacker News paper every morning and keep it, alone, on the branch "paper".
+# The web host of langosta.online picks it up there, so no password of that host is needed here.
+name: Paper
+on:
+  schedule:
+    - cron: "17 9 * * *"  # 4:17 in New York, 10:17 in Berlin
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  paper:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/src" -w /src python:3.13-alpine python -B -m website.paper /src/made/hn
+      - name: Replace the branch
+        run: |
+          cd made
+          git init -q -b paper
+          git add hn
+          git -c user.name=paper -c user.email=paper@users.noreply.github.com commit -q -m "The paper of $(date -u +%F)"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" paper

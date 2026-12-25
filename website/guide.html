@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to read Reddit now that RSS is gone</title>
+<meta name="description" content="Reddit ended RSS in November 2026. What still works to read it: unofficial feeds, Redlib, RedReader, Lemmy and more, what each needs, and what may stop in 2027.">
+<link rel="canonical" href="https://langosta.online/guide/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://langosta.online/guide/">
+<meta property="og:title" content="How to read Reddit now that RSS is gone">
+<meta property="og:description" content="Reddit ended RSS in November 2026. What still works to read it: unofficial feeds, Redlib, RedReader, Lemmy and more, what each needs, and what may stop in 2027.">
+<meta property="og:image" content="https://langosta.online/trailer/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f1e9db" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#211d19" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/Newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/Inter.woff2" as="font" type="font/woff2" crossorigin>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "How to read Reddit now that RSS is gone",
+  "description": "Reddit ended RSS in November 2026. What still works to read it: unofficial feeds, Redlib, RedReader, Lemmy and more, what each needs, and what may stop in 2027.",
+  "datePublished": "2026-12-24",
+  "dateModified": "2026-12-24",
+  "mainEntityOfPage": "https://langosta.online/guide/",
+  "image": "https://langosta.online/trailer/share.jpg",
+  "author": {
+    "@type": "Person",
+    "name": "Juan",
+    "url": "https://github.com/Juan-de-Costa-Rica"
+  }
+}
+</script>
+{{STYLE}}
+<style>
+article { max-width: 720px; margin-inline: auto; padding-top: clamp(32px, 5vw, 56px); overflow-wrap: break-word; }
+article h1 { font-size: clamp(2.2rem, 5vw, 3.2rem); margin-bottom: 18px; }
+article h2 { font-size: clamp(1.5rem, 3vw, 1.9rem); margin: 40px 0 14px; padding-top: 24px; border-top: 1px solid var(--rule); }
+article p, article ul { margin: 0 0 14px; }
+article ul { color: var(--ink); gap: 10px; }
+article code { font: .92em ui-monospace, "SF Mono", Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+{{HEADER}}
+<main>
+<article>
+<h1>How to read Reddit now that RSS is gone</h1>
+<p>Updated December 24, 2026. This changes fast, so check the links.</p>
+<p>Reddit's RSS feeds are gone, old.reddit.com wants a login, and more is closing in 2027. Here is what still works, what each way needs, and what can break. I make one of these, Langosta. I say so again where it comes up.</p>
+<h2>What changed</h2>
+<p>Reddit <a href="https://techcrunch.com/2026/09/30/reddit-is-killing-rss-feeds-ending-public-api-access-because-of-ai-bots/">announced</a> on September 30 that it would end RSS on November 13. The feeds <a href="https://feeder.co/knowledge-base/rss-feed-creation/reddit-rss-shutdown/">stopped answering on November 17</a>. Unless you moderate a community, <a href="https://feeder.co/knowledge-base/rss-feed-creation/reddit-rss-shutdown/">"there is no replacement"</a>, it said.</p>
+<p>The same announcement limits old Reddit and ends the public API by March 2027. And Reddit's letter to shareholders, <a href="https://github.com/redlib-org/redlib/issues/609">as people at Redlib quote it</a>, names a "logged-in-only experience", with tests in some countries outside the US first.</p>
+<h2>If you want feeds in your RSS reader</h2>
+<p>Every one of these is unofficial or depends on someone else getting through.</p>
+<ul><li><a href="https://openrss.org/">Open RSS</a> makes a feed for a subreddit. Put <code>openrss.org/feed/</code> in front of the address, like <code>openrss.org/feed/www.reddit.com/r/selfhosted/</code>. It answered on December 24. It limits how often you can ask.</li><li><a href="https://blog.newsblur.com/2026/11/21/reddit-feeds-are-back/">NewsBlur</a> is a feed reader where Reddit feeds work again. It gets them from RedListen and checks about once an hour. Busy subreddits only get a share of their posts.</li><li><a href="https://redlisten.com/">RedListen</a> gives feeds to other readers. You need a free key. The free plan is <a href="https://feeder.co/knowledge-base/rss-feed-creation/reddit-rss-shutdown/">1,000 requests a month</a>.</li><li><a href="https://feeder.co/knowledge-base/rss-feed-creation/reddit-rss-shutdown/">Feeder</a> reads Reddit through its browser extension, so feeds update while that browser is open and signed in to Reddit.</li></ul>
+<p>Two names you may still see in old advice: RSS-Bridge's maintainer wrote on December 5 that <a href="https://github.com/RSS-Bridge/rss-bridge/pull/5229#issuecomment-7441129322">its Reddit bridge likely no longer works</a>, and Inoreader's Reddit feeds <a href="https://feeder.co/knowledge-base/rss-feed-creation/reddit-rss-shutdown/">get no new posts</a>.</p>
+<h2>If you just want to read in a browser</h2>
+<p><a href="https://github.com/Nachtalb/redlib">Redlib</a> is a plain, fast front end for Reddit with no ads and no tracking.</p>
+<p><b>A public instance</b> needs nothing. Pick one from <a href="https://github.com/redlib-org/redlib-instances/blob/main/instances.md">the list</a> and add <code>/r/</code> and the name of the subreddit. Instances come and go, and many now show errors. If one does, try another. Whoever runs it can see what you read.</p>
+<p><b>Your own Redlib</b> needs Docker and a computer at home. Reddit often refuses requests from servers, so a home connection is the better bet. Use <a href="https://github.com/Nachtalb/redlib#deployment">the Nachtalb fork</a>, which has been quicker with fixes. Its docs say Reddit only serves post pages to logged-in sessions, and you can <a href="https://github.com/Nachtalb/redlib/blob/main/CONFIGURATION.md#reddit-session">give it the login cookie</a> of a Reddit account. On December 24 a fresh install still loaded posts and comments without one, but Reddit has shut that door before. If you add an account, use a spare one. <a href="https://feeder.co/knowledge-base/rss-feed-creation/reddit-rss-shutdown/">Some people say Reddit locked theirs</a>.</p>
+<h2>On an Android phone</h2>
+<p><a href="https://github.com/QuantumBadger/RedReader">RedReader</a> is a free, open source app. You can <a href="https://techtactician.com/ways-to-browse-reddit-without-an-account/">read without logging in</a>. Reddit let it stay in 2023 because it works well with screen readers. Some people have <a href="https://redreader.org/loginhelp/">trouble logging in</a>. Whether the 2027 changes will touch it isn't clear yet.</p>
+<h2>If you can leave Reddit for some of it</h2>
+<p><a href="https://join-lemmy.org/">Lemmy</a> works much like Reddit, spread over many independent servers. Each community has its own RSS feed, such as <a href="https://lemmy.world/feeds/c/selfhosted.xml?sort=New">this one</a>. It is far smaller than Reddit, so your niche may be quiet there.</p>
+<p>And if you followed a subreddit for news about one app or site, follow that site's own feed. Many still have one.</p>
+<p>If you only need to hear when a word comes up, <a href="https://f5bot.com/">F5Bot</a> sends alerts for keywords on Reddit.</p>
+<h2>If you also want to spend less time there</h2>
+<p>A blocker like <a href="https://addons.mozilla.org/en-US/firefox/addon/leechblock-ng/">LeechBlock NG</a> can limit a site, for example to ten minutes an hour.</p>
+<p><a href="/">Langosta</a> is mine, so weigh this part with that in mind. I was spending too much time on Reddit. Langosta looks at the subs you follow, picks the posts that stand out, and puts them on one list that ends. It needs Docker on a computer at home, and it reads Reddit through Redlib, so when Redlib is blocked, Langosta gets nothing new. It only reads. It is free for noncommercial use and you can read the code, but it is not open source. You can <a href="/demo/">try the demo</a> with made-up posts first.</p>
+<h2>What may stop in 2027</h2>
+<p><b>January 12:</b> Reddit starts <a href="https://redditwatch.org/issues/reddit-rss-shutdown-public-api-closure-2026">removing API access</a> from apps that have not registered.</p>
+<p><b>March:</b> the remaining public API access ends.</p>
+<p>Redlib does not use a registered API key, so I don't expect those two dates alone to stop it, or Langosta. That is my guess. The bigger risk is Reddit asking everyone to log in. I can't say how long any unofficial feed or front end will last. Save what you care about, and keep a second way in mind.</p>
+</article>
+</main>
+<footer><span>Langosta is not connected to Reddit.</span><a href="{{REPO}}">Code on GitHub</a></footer>
+</body>
+</html>

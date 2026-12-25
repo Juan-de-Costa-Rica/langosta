@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Langosta: read Reddit like a morning paper</title>
-<meta name="description" content="The posts worth your time from the subs you follow, on one list that ends, with every sub's comments on one page. Self-hosted, no account, no ads.">
+<title>Langosta: a self-hosted Reddit reader that ends</title>
+<meta name="description" content="A Reddit reader for your own machine. The posts worth your time from the subs you follow, on one list that ends, with every sub's comments on one page. No account, no ads.">
 <link rel="canonical" href="https://langosta.online/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://langosta.online/">
@@ -134,6 +134,7 @@ footer { margin-top: clamp(56px, 8vw, 92px); padding: 20px 0 40px; border-top: 3
     <h1>Read Reddit like a morning paper.</h1>
     <p>A feed never ends. Langosta picks the posts that stand out in the subs you follow and puts them on one list. You read it, and then you're done. It runs on your own machine, with no account, no ads and no tracking.</p>
     <div class="actions"><a class="button first" href="/demo/">Try the demo</a><a class="button" href="#install">Install it</a></div>
+    <p class="small">Nothing to install: <a href="/hn/">read today's Hacker News this way</a>, a new paper every morning.</p>
     <p class="small">Free for personal use. With Docker running, it's one small file and about a minute to your first list.</p>
   </section>
   <div class="shot trailer">
@@ -221,9 +222,11 @@ docker compose up -d</pre><button type="button" data-copy hidden>Copy</button></
   <!-- coffee -->
   <section class="part" id="coffee">
     <div class="intro">
-      <h2>Buy me a coffee</h2>
+      <h2>Nobody makes money when you stop scrolling</h2>
       <div>
-        <p>I make Langosta on my own. It's free, and there are no ads in it. If it gives you your mornings back, a coffee is very welcome.</p>
+        <p>Most sites earn more the longer you stay, so they never end. Langosta ends, and then it tells you to go outside. No advertiser pays for that, and I don't want one to.</p>
+        <p>So it's just me and the people who read with it. I started it because I was spending too much time on Reddit myself. It's free, nothing in it is locked, and it stays that way.</p>
+        <p>Reddit closes more doors in January and March, and keeping Langosta working through that takes time. If it gave you some of your mornings back, buy me a coffee. That's what pays for it.</p>
         {{CARDS}}
       </div>
     </div>
@@ -233,7 +236,7 @@ docker compose up -d</pre><button type="button" data-copy hidden>Copy</button></
   </section>
   <!-- /coffee -->
 </main>
-<footer><span>Langosta is not connected to Reddit. The posts on this page and in the demo are made up.</span><a href="{{REPO}}">Code on GitHub</a></footer>
+<footer><span>Langosta is not connected to Reddit. The posts on this page and in the demo are made up.</span><a href="/guide/">How to read Reddit now that RSS is gone</a><a href="{{REPO}}">Code on GitHub</a></footer>
 <span class="said" role="status"></span>
 <script>
   document.querySelectorAll("[data-copy]").forEach((button) => {
