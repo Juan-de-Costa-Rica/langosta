@@ -62,15 +62,20 @@ SETTINGS = Settings(
 WORDS = {
     "js/post-card.js": {
         "`u/${post.author} · ${post.age}": "`${post.author} · ${post.age}",
-        " toComments),": " el(\"a\", { class: \"on-hn\", href: `https://news.ycombinator.com/item?id=${post.id}`, target: \"_blank\", rel: \"noopener\" }, \"On Hacker News ↗\"), toComments),"},
+        " toComments),": " el(\"a\", { class: \"on-hn\", href: `https://news.ycombinator.com/item?id=${post.id}`, target: \"_blank\", rel: \"noopener\" }, \"On Hacker News ↗\"), toComments),",
+        "{ href: path }": "{ href: link, target: \"_blank\", rel: \"noopener\" }"},
     "js/list.js": {"const next = data.frees ? `The next place frees up in ${until(data.frees)}.` : \"Places fill as posts that stand out come in.\";":
-                   "const next = \"The next paper comes tomorrow morning.\";"},
-    "js/list-row.js": {"undo, post.popular ? \"\" : mute);": "undo);"},
+                   "const next = \"\";",  # the foot of the paper says it, and asks for the coffee
+                   "isAskingDay(data.today) ?": "false ?"},
+    "js/list-row.js": {"undo, post.popular ? \"\" : mute);": "undo);", "\"r/\" + sub": "sub"},
+    "js/source-content.js": {" && !/(^|\\.)reddit\\.com|redd\\.it/.test(url)": "", "`r/${post.sub} · text`": "\"text\""},
+    "js/source-switch.js": {": posts[0].sub;": ": \"\";", "\"r/\" + sub": "sub"},
     "js/story-comments.js": {"`r/${sub}, ${total": "`${sub}, ${total"},
 }
 STYLE = """
 /* The paper: it has no settings, and its stories are all from one site. */
 .cog, .apart-btn, .chip, .modes { display: none !important; }
+.ar .ar-img { width: auto; max-width: 100%; max-height: min(70vh, 560px); object-fit: contain !important; }
 .on-hn { font-size: 13px; }
 .paper-foot { max-width: 940px; margin: 0 auto; padding: 0 var(--sp-4) var(--sp-7); font-size: var(--fs-ui); line-height: 1.5; }
 .paper-foot > div { padding-top: var(--sp-5); border-top: 3px double var(--ink); }
@@ -316,6 +321,8 @@ def linked_article(post, out):
     """The start of the story's article, with its picture saved beside the story's page."""
     try:
         article = paper_articles.read(post["link"])
+        if "title" in article:
+            article["title"] = paper_articles.title_for(article["title"], post["title"])
         if paper_articles.save_picture(article.pop("pictures", []), out / f"posts/{post['id']}"):
             article["image"] = f"{BASE}/posts/{post['id']}/large.webp"
     except Exception as error:  # one odd page must not cost the day's paper
@@ -332,7 +339,7 @@ def save_paper(out, posts, now):
     script_version = f"{day}-{hashlib.sha256((HERE / 'paper.js').read_bytes()).hexdigest()[:6]}"
     source = HackerNews(posts, []).start()
     with tempfile.TemporaryDirectory() as folder, mock.patch.object(ranking, "FADE_HOURS", FADE_HOURS):
-        app = App(Config(redlib_url=source.url, data_dir=folder, name=NAME))
+        app = App(Config(redlib_url=source.url, data_dir=folder, name=NAME), clock=lambda: time.time())  # looked up at each call, so a test can set it
         app.redlib.pause = 0
         app.store.change_settings(lambda settings: dataclasses.replace(settings, **{field.name: getattr(SETTINGS, field.name) for field in dataclasses.fields(SETTINGS)}))
         for post in posts:

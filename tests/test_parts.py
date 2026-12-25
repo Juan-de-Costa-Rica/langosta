@@ -76,7 +76,8 @@ class Parsing(unittest.TestCase):
 
     def test_article_title_without_the_site(self):
         for title, site, wanted in (("Bridge opens | The Harbor Post", "The Harbor Post | HPOST.com", "Bridge opens"), ("Bridge opens - at last", "Harbor Post", "Bridge opens - at last"),
-                                    ("Bridge opens \u2013 BBC News", "BBC News", "Bridge opens"), ("Bridge opens", "", "Bridge opens")):
+                                    ("Bridge opens \u2013 BBC News", "BBC News", "Bridge opens"), ("Bridge opens", "", "Bridge opens"),
+                                    ("Harbor Post - The old bridge opens", "Harbor Post", "The old bridge opens"), ("Harbor Phone - $99", "Harbor Phone", "Harbor Phone - $99")):
             self.assertEqual(reader_view._without_site(title, site), wanted)
 
     def test_article(self):
@@ -87,6 +88,8 @@ class Parsing(unittest.TestCase):
         self.assertEqual(article["image"], "https://www.example.com/p.jpg")
         self.assertEqual(article["byline"], "Ann Reed, Li Wu")
         self.assertIsNone(reader_view.extract("<p>short</p>", "https://example.com"))
+        formula = '<span class="katex-mathml"><math><mi>E</mi><annotation>\\mathbb</annotation></math></span><span>E</span>'
+        self.assertIn("the rank of E is", parse.text(reader_view.extract(prose + prose.replace("the harbor", f"the rank of {formula} is"), "https://example.com")["paragraphs"][-1]).replace("  ", " "))
         linked = reader_view.extract(prose + prose.replace("the harbor", '<a href="/x?a=1">the harbor</a>'), "https://example.com/b/c")
         self.assertIn('href="https://example.com/x?a=1"', linked["paragraphs"][1])
 

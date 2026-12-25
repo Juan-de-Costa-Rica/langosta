@@ -18,6 +18,8 @@ MIN_SUMMARY = 40  # characters
 WALL = re.compile(
     r"just a moment|verify you are human|verifying (?:your )?device|client challenge|enable javascript|are you a robot|access denied|checking your browser|"
     r"once registered|already a subscriber|to (?:read|continue reading) this|create a free account", re.I)
+FORMULA_TWICE = re.compile(r'<span class="katex-mathml">\s*<math\b')  # for screen readers, beside the one that is drawn
+NOT_A_SUMMARY = re.compile(r"\s*Contribute to \S+ development by creating an account on GitHub\.")
 ATTRIBUTE = re.compile(r"""(?<![\w:-])([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'<>]+))""")
 NOT_FREE = re.compile(r"""isAccessibleForFree["']?\s*:\s*["']?false""", re.I)
 NOT_PROSE = ("script", "style", "noscript", "svg", "nav", "header", "footer", "aside", "form", "figure")
@@ -56,6 +58,8 @@ def extract(page, url):
         return None
     meta = meta_tags(page)
     whole = _without_comments(page)
+    if FORMULA_TWICE.search(whole):
+        whole = _without(whole, "math")
     page = whole
     for name in NOT_PROSE:
         page = _without(page, name)
@@ -99,7 +103,7 @@ def title_of(page, meta):
 def summary_of(meta):
     """The longest summary that the page gives of itself, or ""."""
     summary = max((meta.get(name, "") for name in ("citation_abstract", "og:description", "description", "twitter:description")), key=len)
-    summary = " ".join(html.unescape(summary).split())
+    summary = NOT_A_SUMMARY.sub("", " ".join(html.unescape(summary).split()))
     return "" if len(summary) < MIN_SUMMARY or is_wall(summary) else summary
 
 
@@ -146,7 +150,10 @@ def _hidden_paragraphs(page, url, marked):
 
 
 def _without_site(title, site):
-    """The title without the site's own name at its end, as in "Bridge opens | The Harbor Post"."""
+    """The title without the site's own name at its end, as in "Bridge opens | The Harbor Post", or before a dash at its start."""
+    start = f"{site} - "
+    if site and title.startswith(start) and len(title) > 2 * len(start):  # not "Harbor Phone - $99"
+        return title[len(start):]
     for dash in (" | ", " \u2013 ", " \u2014 ", " - "):
         own, _, end = title.rpartition(dash)
         if own and len(end) > 2 and end.lower() in site.lower():

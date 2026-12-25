@@ -1,5 +1,6 @@
 """The demo on the website: every address in its pages leads to a saved file."""
 import email.message
+import itertools
 import json
 import re
 import tempfile
@@ -111,6 +112,11 @@ class Paper(unittest.TestCase):
             front = (out / "index.html").read_text()
             self.assertIn("Most talked about", front)
             self.assertNotIn('"leaves"', front)
+            scripts = {name: next(out.glob(f"assets/*/js/{name}.js")).read_text() for name in ("source-switch", "source-content", "post-card", "list")}
+            self.assertNotIn('"r/"', scripts["source-switch"])
+            self.assertNotIn("reddit", scripts["source-content"], "a link to Reddit is a link to a site")
+            self.assertNotIn("href: path", scripts["post-card"], "the paper has no pages of Reddit")
+            self.assertNotIn("isAskingDay(data", scripts["list"], "the foot asks already")
             self.assertNotIn("<b>x</b>", front)
             self.assertEqual(len(xml.dom.minidom.parse(str(out / "feed.xml")).getElementsByTagName("item")), 1)
 
@@ -167,6 +173,12 @@ class Paper(unittest.TestCase):
             for name, light in paper.FONTS.items():
                 self.assertEqual(next(out.glob(f"assets/*/{name}")).read_bytes(), light.read_bytes())
 
+    def test_the_stories_do_not_change_while_the_pages_are_saved(self):
+        ticks = itertools.count(self.NOW, 0.001)
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(paper, "ask", self.ask), mock.patch("builtins.print"), mock.patch("langosta.refresher.log") as log, mock.patch("time.time", lambda: next(ticks)):
+            paper.save_paper(Path(folder) / "hn", paper.stories(self.NOW), self.NOW)
+        self.assertEqual(sum("refreshed" in call.args[0] for call in log.call_args_list), 1)
+
     def test_no_paper_on_a_day_without_stories(self):
         with tempfile.TemporaryDirectory() as folder, mock.patch("langosta.refresher.log"), self.assertRaises(SystemExit):
             paper.save_paper(Path(folder) / "hn", [], self.NOW)
@@ -198,13 +210,58 @@ class LinkedPages(unittest.TestCase):
                 message[name] = value
             response = mock.MagicMock(headers=message, **{"geturl.return_value": "https://site.example/a", "read1.return_value": b""})
             response.__enter__.return_value = response
-            with mock.patch.object(paper_articles, "public_opener", lambda: mock.Mock(open=lambda *args, **more: response)):
-                self.assertEqual(paper_articles._fetch("https://site.example/a"), ("", "https://site.example/a" if allowed else ""), headers)
+            for status in (200, 202):  # 202: a robot check
+                response.status = status
+                with mock.patch.object(paper_articles, "public_opener", lambda: mock.Mock(open=lambda *args, **more: response)):
+                    self.assertEqual(paper_articles._fetch("https://site.example/a"), ("", "https://site.example/a" if allowed and status == 200 else ""), headers)
 
     def test_a_site_that_refuses_is_asked_again_by_name(self):
         def fetch(url, name=None):
             if not name:
                 raise urllib.error.HTTPError(url, 403, "no", {}, None)
-            return f"<article>{self.TEXT}</article>", ""
+            return f"<article>{self.TEXT}</article>", url
         with mock.patch.object(paper_articles, "_fetch", fetch):
-            self.assertEqual(len(paper_articles.read("https://site.example/a")["paragraphs"]), 3)
+            found = paper_articles.read("https://site.example/a")
+        self.assertEqual((len(found["paragraphs"]), found["framed"]), (3, ""), "it would refuse the browser of a reader too")
+
+    def test_a_page_that_leaves_a_frame_is_not_offered_in_one(self):
+        for script, framed in (("if (top !== self) { top.location = self.location }", ""), ("if (top.location == self.location) {}", "https://site.example/a")):
+            page = f"<script>{script}</script><article>{self.TEXT}</article>"
+            with mock.patch.object(paper_articles, "_fetch", lambda url, name=None: (page, url)):
+                self.assertEqual(paper_articles.read("https://site.example/a")["framed"], framed, script)
+
+    def test_the_start_is_the_story(self):
+        furniture = ("By Ann Harbor, Senior Editor at The Harbor Post", "Yair Quay and David Pier, Harbor Researchers | 21 Dec, 2026", "Download · Benchmark · Coverage · Translation · Cost",
+                     "Resize the artwork. Use the arrow keys to move a square, and Enter to go on.", "By clicking the button, you agree to first-party cookies being stored on your device.",
+                     "Message-ID: &lt;a@b.example&gt;\nDate: Wed, 23 Dec 2026 23:59:00 -0800\nFrom: Ann Harbor\nSubject: the bridge is open")
+        lede = "The old bridge<sup><a href='#n1'>1</a></sup> over the harbor opened again on Monday, after three long years of work"  # no stop, yet a sentence
+        page = "<article>" + "".join(f"<p>{line}</p>" for line in (*furniture, lede)) + self.TEXT + "</article>"
+        self.assertEqual(paper_articles._start(page, "https://site.example/a")["paragraphs"][0], lede.replace("<sup><a href='#n1'>1</a></sup>", ""))
+
+    def test_a_story_that_looks_like_furniture_stays(self):
+        for line in ("Last week an AI scraper took our forum offline for two days, and this is how we found it.", "The auto-generated bindings were wrong, and it took us a week to see why.",
+                     "Der Minister sagte im Bundestag: „Die Bahn in Hamburg und München ist pünktlich.“", "昨天港口的老桥重新开放了，许多人来到这里庆祝这个日子，并且走过了这座漂亮的桥，桥上挂满了灯笼，孩子们唱着歌，船只鸣响汽笛，大家都说这是今年最好的一天。"):
+            page = f"<article><p>{line}</p>{self.TEXT}</article>"
+            self.assertEqual(paper_articles._start(page, "https://site.example/a")["paragraphs"][0], line)
+        self.assertFalse(paper_articles._is_repeated("昨天港口的老桥重新开放了。", "The bridge", ["Another text."]))
+
+    def test_a_page_of_furniture_shows_its_summary(self):
+        page = '<meta name="citation_abstract" content="We measure how long a bridge stays closed, and find that it is long.">' + "<p>arXivLabs is a framework that allows collaborators to develop and share new features.</p>" * 3
+        self.assertEqual(paper_articles._start(page, "https://site.example/a")["paragraphs"], ["We measure how long a bridge stays closed, and find that it is long."])
+
+    def test_words_for_robots_are_not_the_page(self):
+        page = f"<title>Your browser is suspiciously without a header</title><article>{self.TEXT}</article>"
+        found = paper_articles._start(page, "https://site.example/a")
+        self.assertEqual((found["title"], found["paragraphs"]), ("", []))
+
+    def test_a_summary_that_adds_nothing_is_left_out(self):
+        page = '<title>A bridge opens in the old harbor of the town by the sea</title><meta name="description" content="{}"><article>' + self.TEXT + "</article>"
+        for summary, dek in (("The bridge was closed for three years. Now it is open again.", True), ("The bridge was closed for three years. Now it is op...", False),
+                             ("A bridge opens in the old harbor of the town by the sea - ann/bridge", False), ("So word01 word02 word03 word04 word05 word06 word07 it is.", False)):
+            self.assertEqual(bool(paper_articles._start(page.format(summary), "https://site.example/a")["dek"]), dek, summary)
+
+    def test_a_title_without_what_the_site_adds(self):
+        for title, story, wanted in (("oss-security - The bridge is open", "The bridge is open", "The bridge is open"), ("Ann Harbor: The bridge", "The Bridge (2025) [pdf]", "The Bridge"),
+                                     ("The bridge: how it opened", "The bridge", "The bridge: how it opened"), ("TJ_Paris_26-57", "The ruling [pdf]", "The ruling"), ("", "The ruling", "The ruling"),
+                                     ("Another title - Site", "The bridge", "Another title - Site")):
+            self.assertEqual(paper_articles.title_for(title, story), wanted)
