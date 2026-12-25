@@ -47,7 +47,7 @@
     19 tracksidetom: The night works are usually why.
       21 dry_timetable: I had assumed it was weather.
         22 tracksidetom: Sometimes. But the usual thing is that the night is when maintenance gets done, because day traffic is what pays the infrastructure owner. So your sleeper gets a diversion, or sits in a siding at two in the morning waiting for a single line past a work site. From your berth it feels like a mysterious long halt. It is a gang replacing rail, and they have had that slot booked for a year, and you are the thing that got added later.
-          4 upper_berth: the lamp. yes. I know that lamp. There is always one man standing under it holding a mug, not working, looking straight at your window as if he has been told you in particular are the reason he is out there at two. I have started to nod to him. Once he nodded back and I felt I had been forgiven for something, and slept until the coffee.
+          4 upper_berth: the gang. yes. I know that gang. There is always one man standing under a lamp holding a mug, not working, looking straight at your window as if he has been told you in particular are the reason he is out there at two. I have started to nod to him. Once he nodded back and I felt I had been forgiven for something, and slept until the coffee.
           5 lightsleeper_lou: so that's the 2am stop
             2 tracksidetom: Often a crew change too. Those are short.
     2 ledger_line: Any figure on how often? Punctuality would matter for the seven in ten returning.

@@ -143,8 +143,11 @@ def save_demo(out):
     script.write_text(functools.reduce(_replace, GIF_ADDRESSES.items(), script.read_text()))
     for file in (HERE / "gifs").glob("*.gif"):
         still = stills.first_picture(io.BytesIO(file.read_bytes()).read)
+        # Reddit's small picture of a GIF post stands still. A GIF in a comment plays from its preview.
+        is_thumb = any(f"/{file.name}" in (post.get("thumb") or "") for post in shown + told)
+        save(out / "img" / file.name, file.read_bytes())
+        save(out / "preview/pre" / file.name, still if is_thumb else file.read_bytes())
         for folder in ("img", "preview/pre"):
-            save(out / folder / file.name, file.read_bytes())
             save(out / "still" / folder / file.name, still)
     for name, draw in pictures.ALL.items():
         save(out / f"img/{name}.svg", draw())

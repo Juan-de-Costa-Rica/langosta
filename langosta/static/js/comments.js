@@ -8,6 +8,9 @@ import { sign } from "./icons.js";
 /** Comments at or below this score stay readable but quiet. */
 const BURIED_SCORE = -10;
 
+/** Finding waits for this pause in the typing: on a slow phone one search of 500 comments takes a second. */
+const TYPING_MS = 200;
+
 const SORTS = [["top", "Top"], ["order", "In order"]];
 
 /** The comments on Reddit. Its own count leaves some out and may be older than the ones we have. */
@@ -198,12 +201,18 @@ export function commentSection(thread, { mixed = false, view = newView(), color 
     const isAnyOpen = answers.some((answer) => !answer.classList.contains("kids-folded"));
     answers.forEach((answer) => answer.classList.toggle("kids-folded", isAnyOpen));
   };
+  let typing;
+  const find = (e) => {
+    view.query = e.target.value;
+    clearTimeout(typing);
+    typing = setTimeout(() => { if (list.isConnected) draw(); }, TYPING_MS); // another section may stand here by then
+  };
   const section = el("section", { class: "cms", style: `--sc:${color}` },
     el("div", { class: "cm-tools" },
       el("h2", {}, `${total.toLocaleString()} ${total === 1 ? "comment" : "comments"}`, kept < total ? el("small", { class: "muted" }, ` · showing ${kept.toLocaleString()}`) : ""),
       el("div", { class: "seg" }, ...sorts),
       button("Fold replies", foldReplies),
-      el("input", { type: "search", placeholder: "Find in comments…", "aria-label": "Find in comments", value: view.query, oninput: (e) => { view.query = e.target.value; draw(); } })),
+      el("input", { type: "search", placeholder: "Find in comments…", "aria-label": "Find in comments", value: view.query, oninput: find })),
     list);
   sortBy(view.sort);
   return section;

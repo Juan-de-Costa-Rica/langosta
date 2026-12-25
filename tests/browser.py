@@ -226,6 +226,7 @@ PROBED = [
     Check("post gif", "/posts/gif1", "post-gif", prepare=gifs),
     Check("post gif from a link", "/posts/gif2", "post-gif", prepare=gifs),
     Check("post gif from a link stacked", "/posts/gif2", "post-gif", prepare=gifs, storage={"layout": "stack"}),
+    Check("post gif on a phone", "/posts/gif2", "post-gif", prepare=gifs, size="390,844"),
     Check("fold replies", "/posts/bridge1", "fold-replies"),
     Check("find in comments", "/posts/bridge1", "find-comments", prepare=bot_with_reply),
     Check("not the same news", "/posts/bridge1", "not-same-news", prepare=link_bridge2_to("https://unreachable.example/bridge")),

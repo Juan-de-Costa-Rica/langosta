@@ -1,5 +1,5 @@
 845 coldspare: Photo backup. Nothing else comes close in our house.
-  273 patchpanel: The calendar, same as you. One screen in the kitchen and nobody asks me who drives on Thursday.
+  273 patchpanel: The calendar, for us. One screen in the kitchen and nobody asks me who drives on Thursday.
     236 cronjob_carl: The day ours was down for an hour I learned how many questions it answers.
       29 patchpanel: Every one of them came to me. Where is swimming, what time is the dentist, is it bin week. I had become the backup copy of my own server, and a bad one.
       63 saucer_sim: Uptime is a family matter. We added a paper printout on Sundays, stuck on the fridge, so an outage costs nobody anything. My partner says it's the best feature I've shipped, and it runs on a magnet. The kids now read the fridge and ignore the screen, which I'm choosing not to take personally.
@@ -18,7 +18,7 @@
         2 sandwich_stack: And don't run both off the same power strip.
         2 nightly_rsync: Ask me how I know. Actually don't, it was the cat and it was one foot.
         2 router_ron: A second one saved us last month when the first died quietly.
-940 flashcard_f: Why do they always die quietly? Mine never gives warning.
+940 flashcard_f: The ad blocker box, and I know because it died. Why do they always die quietly? Mine gave no warning.
   346 router_ron: Cheap memory cards. They get written to all day and just give up.
     183 card_sharp: Boot it from a small solid state drive instead, or set the logs to live in memory and flush rarely. I went through three cards in a year before I did that, and each failure was on a weekend, naturally. Since moving the logs the same card has lasted ages, which I've now jinxed by saying.
       26 flashcard_f: Logs in memory, noted. Thank you, this is the useful kind.
@@ -50,7 +50,7 @@
   126 bitrot_bert: I did, after reading a comment like this one a while ago. The folder had been empty since March. A job was running every night, reporting success, and copying nothing, because a drive had been renamed after an update and the script happily backed up an empty mount point. The logs said "done" in green every night for seven months. I only found out because I went to restore a single recipe my mother had typed up, and there was nothing there at all. The recipe was fine, she still had it. But I sat there for a good while thinking about what else had been in that folder's place, and then I rewrote the whole job so it fails loudly if it finds fewer than a few thousand files, and set a monthly reminder to open something random from the backup and look at it with my own eyes.
     13 coldspare: That's the best possible time to find out.
       5 restore_rosa: Check the size as well as the count. An empty file is still a file. I had a database dump that was a perfect zero bytes every night for a month, very punctual, very reliable, absolutely useless. Now the check compares it with last week.
-    61 bitrot_bert: Good one. Adding that tonight. Seven months taught me the hard way that green text is just a colour a script chose to print, and nothing more than that.
+    61 mirror_mia: Seven months, ouch. Adding that check tonight. I had trusted the green text for years, and it is just a colour a script chose to print, nothing more.
       13 restore_rosa: green is a mood
     7 script_stu: Best practice I've picked up: restore to a different machine once a year, with no notes. If you can't do it from memory, your partner certainly can't, and then the backup is only for you.
     2 handover_h: This is something I learned looking after a relative's setup after he got ill. His system was lovely and nobody could operate it. Every password was in the manager, the manager was on the server, and the server was encrypted with a key that was, as far as we ever worked out, in his head. We lost a lot of family photos that were sitting right there on a disk on the shelf. I now keep a sealed envelope with the essentials and a plain page of instructions, written for someone who doesn't care about computers and is having the worst week of their life.

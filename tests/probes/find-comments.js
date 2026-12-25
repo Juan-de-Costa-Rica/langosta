@@ -13,9 +13,14 @@ async function check() {
   document.querySelectorAll(".cm-tools .seg .tool")[1].click();
   if (!answer(parent).classList.contains("folded")) problems.push("sorting opened a folded comment");
   const input = document.querySelector(".cm-tools input");
-  const find = async (words) => { input.value = words; input.dispatchEvent(new Event("input")); await wait(50); };
+  const find = async (words) => { input.value = words; input.dispatchEvent(new Event("input")); await wait(300); };
   const words = answer(parent).querySelector(".cm-kids .cm .cm-body").textContent.trim();
+  let draws = 0;
+  const watch = new MutationObserver(() => { draws += 1; });
+  watch.observe(document.querySelector(".cm-list"), { childList: true });
+  for (const part of [words.slice(0, 1), words.slice(0, 2)]) { input.value = part; input.dispatchEvent(new Event("input")); await wait(20); }
   await find(words.toUpperCase());
+  if (draws !== 1) problems.push(`typing three times drew the comments ${draws} times`);
   if (answer(parent)?.classList.contains("folded")) problems.push("the match stayed folded");
   if (!CSS.highlights.get("found")?.size) problems.push("nothing is marked");
   await find("reply to the robot");

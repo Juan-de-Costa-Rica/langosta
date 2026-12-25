@@ -19,7 +19,7 @@ export function stillOf(src) {
 /** A GIF as a button that starts and stops it. */
 export function gifPicture(src, { className = "", play = false } = {}) {
   const mark = el("span", { class: "gif-mark", "aria-hidden": "true" }); // its word is in the styles, where "Find in comments" does not see it
-  const still = el("img", { src: stillOf(src), alt: "", loading: "lazy", onerror: () => button.replaceWith(el("span", { class: "muted" }, "[This GIF did not load]")) });
+  const still = el("img", { src: stillOf(src), alt: "", loading: "lazy", onerror: () => button.replaceWith(el("span", { class: `muted ${className}`.trim() }, "[This GIF did not load]")) });
   const button = el("button", { class: `gif ${className}`.trim(), type: "button", onclick: toggle }, still, mark);
   let moving = null;
   const tell = () => {

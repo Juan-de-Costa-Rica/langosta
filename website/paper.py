@@ -77,6 +77,7 @@ STYLE = """
 .cog, .apart-btn, .chip, .modes { display: none !important; }
 .ar .ar-img { width: auto; max-width: 100%; max-height: min(70vh, 560px); object-fit: contain !important; }
 .on-hn { font-size: 13px; }
+.pp-facts:first-child { white-space: nowrap; }  /* a story's age and count stay on one line */
 .paper-foot { max-width: 940px; margin: 0 auto; padding: 0 var(--sp-4) var(--sp-7); font-size: var(--fs-ui); line-height: 1.5; }
 .paper-foot > div { padding-top: var(--sp-5); border-top: 3px double var(--ink); }
 .paper-foot h2 { margin: 0 0 var(--sp-2); font: 700 1.5rem/1.2 var(--serif); letter-spacing: -.01em; }

@@ -42,6 +42,7 @@ class Demo(unittest.TestCase):
                 self.assertGreaterEqual(max(comment["depth"] for comment in comments), 2, post["id"])
             for name in ("img/goat", "preview/pre/ferry"):  # a GIF post, and a GIF in a comment
                 self.assertGreater((out / f"{name}.gif").stat().st_size, 10 * (out / f"still/{name}.gif").stat().st_size)
+            self.assertEqual((out / "preview/pre/goat.gif").read_bytes(), (out / "still/img/goat.gif").read_bytes())  # on the list it stands still
 
     def test_an_article_of_the_day_is_read(self):
         links = {post.link for post in (*posts.posts(), *posts.popular(), *posts.elsewhere()) if post.link}

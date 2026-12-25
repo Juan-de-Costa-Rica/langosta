@@ -34,7 +34,8 @@ export function ownSource(page) {
     const urls = post.gallery && post.gallery.length ? post.gallery : [post.image];
     pane.append(paneHead, el("h2", { class: "ar-title pic-title" }, post.title), ...pictures(urls), urls.every(isGif) ? "" : el("div", { class: "hint" }, "Click a picture to zoom to full size."));
     own.inline.append(...pictures(urls));
-    own.columnPicture = el("figure", { class: "pp-image col-only", onclick: () => split.setOpen(true) },
+    // One GIF plays where it stands; a still that opens a second picture would ask for two taps.
+    own.columnPicture = urls.length === 1 && isGif(urls[0]) ? picture(urls[0], "pp-gif col-only") : el("figure", { class: "pp-image col-only", onclick: () => split.setOpen(true) },
       el("img", { src: stillOf(post.image || (post.gallery || [])[0]), alt: "" }), el("figcaption", {}, "Open the picture →"));
   } else if (own.present) {
     const loading = () => el("div", { class: "ar-loading muted" }, `Loading the article from ${post.domain || "the site"}…`);
