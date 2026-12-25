@@ -23,8 +23,8 @@ It runs on your own machine. No account, no ads, no tracking.
 - **Article and comments side by side.** No more jumping between tabs. You can stack them if you like that better.
 - **Nothing plays by itself.** Videos and GIFs wait until you click them.
 - **It can read articles out loud**, in English and Spanish, if you add the voice. That runs on your machine too.
-- **You pick everything.** Topics, subs, words you never want to see, how picky it is, and what happens to a post after
-  you read it.
+- **You pick everything.** Topics, subs, words you never want to see in a title, how picky it is, and what happens to a
+  post after you read it.
 
 <picture>
   <source srcset="https://langosta.online/shots/post-dark.png" media="(prefers-color-scheme: dark)">
@@ -112,10 +112,24 @@ On a post, if you like the keyboard:
 | `[` and `]` | More room for the article, or for the comments |
 | `l` | Read the article out loud, if you added the voice |
 
+### If you already run Redlib
+
+Langosta brings its own, and that's the easy way. To use yours, it has to be the
+[Nachtalb fork](https://github.com/Nachtalb/redlib), 2026.1210.1 or newer. Put its address in `.env`, and give Langosta
+another port, because yours probably has 8080 already:
+
+    REDLIB_URL=http://192.168.1.20:8080
+    PORT=8090
+
+Use the address of the computer, not `localhost`, which means something else inside Docker. Then start only Langosta, with
+`docker compose up -d langosta`, and use that line again when you update. If Reddit asks for a login, give it to your
+Redlib, not to Langosta's Settings.
+
 ### Behind a reverse proxy
 
 Point it at port 8080 and put the name you use in `ALLOWED_HOSTS`. The proxy has to pass the `Host` header on. Caddy and
-Traefik do that already, nginx needs `proxy_set_header Host $host;`. If people can reach it from the internet, put a login
+Traefik do that already, nginx needs `proxy_set_header Host $host;`. Give it a name of its own, like
+`reddit.example.org`. A path like `example.org/reddit` doesn't work. If people can reach it from the internet, put a login
 in front of it, because Langosta doesn't have one.
 
 ### When Reddit asks for a login
@@ -143,16 +157,27 @@ goes in `.env` next to `compose.yaml`, one `NAME=value` per line:
 | `LISTEN_ON` | `127.0.0.1` lets only this computer open Langosta. Without it, every device on your network can. |
 | `SITE_NAME` | The name at the top of the page. |
 | `ALLOWED_HOSTS` | Names you open Langosta by, separated by commas, such as `reddit.example.org`. Addresses, `localhost`, and names under `.local`, `.lan`, `.home`, `.internal` or `.ts.net` always work. |
+| `REDLIB_URL` | Your own Redlib, if you [run one already](#if-you-already-run-redlib). |
 | `KOKORO_URL` | A [Kokoro](https://github.com/remsky/Kokoro-FastAPI) server that reads articles aloud. |
 | `USE_REMOVEPAYWALL` | `on` asks removepaywall.co for an article its site refuses. It sends that article's address to them. |
 
-Want articles read out loud? Put these two lines in `.env` and run `docker compose up -d`. The voice takes about 2 GB of
-memory.
+Want articles read out loud? Put these two lines in `.env` and run `docker compose up -d`. The voice is a
+1.5 GB download and takes about 2 GB of memory.
 
     COMPOSE_PROFILES=voice
     KOKORO_URL=http://kokoro:8880
 
 If a site won't give up an article, Langosta also checks the Wayback Machine for a copy.
+
+## What it connects to
+
+Nothing in it reports back to me. It does need the internet to show you things:
+
+- Redlib asks Reddit for posts, comments and pictures.
+- Langosta gets the articles from their sites, and from the Wayback Machine if a site says no.
+- Your browser loads the pictures of articles from the sites they're on, on the list too, so those sites can see your
+  address, like when you visit them. Videos from other sites, like YouTube, load from there when you play them.
+- If you open a Reddit share link, Langosta asks Reddit where it leads.
 
 ## How it works
 
