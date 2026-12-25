@@ -65,10 +65,6 @@ WORDS = {
         " toComments),": " el(\"a\", { class: \"on-hn\", href: `https://news.ycombinator.com/item?id=${post.id}`, target: \"_blank\", rel: \"noopener\" }, \"On Hacker News ↗\"), toComments),"},
     "js/list.js": {"const next = data.frees ? `The next place frees up in ${until(data.frees)}.` : \"Places fill as posts that stand out come in.\";":
                    "const next = \"The next paper comes tomorrow morning.\";"},
-    "js/article.js": {
-        "article.start_only ? \"the start only\" : ": "!article.words ? \"the start\" : ",
-        "`Only the start: ${article.site} keeps the rest behind its paywall, and no free copy has it.`": "`That's the start. The rest is on ${article.site}.`",
-        "    el(\"a\", { class: \"ar-orig\"": "    article.framed ? el(\"button\", { class: \"tool read-here\", \"data-page\": article.url, \"data-site\": article.site }, \"Read it here\") : \"\",\n    el(\"a\", { class: \"ar-orig\""},
     "js/list-row.js": {"undo, post.popular ? \"\" : mute);": "undo);"},
     "js/story-comments.js": {"`r/${sub}, ${total": "`${sub}, ${total"},
 }
@@ -82,10 +78,6 @@ STYLE = """
 .paper-foot p { max-width: 60ch; margin: 0 0 var(--sp-3); }
 .paper-foot .small { margin-top: var(--sp-5); color: var(--muted); font-size: var(--fs-meta); }
 .paper-foot a { color: var(--accent); font-weight: 600; }
-.read-here { margin: var(--sp-1) var(--sp-3) 0 0; font-family: var(--sans); font-weight: 600; }
-.site-page { display: block; width: 100%; height: min(85vh, 900px); margin: var(--sp-3) 0; border: 0; border-radius: var(--r); background: #fff; }
-.ar.reads-here { max-width: none; }
-.ar.reads-here :is(.ar-img, .ar-dek, .ar-body, .ar-start) { display: none; }
 .plain { max-width: 720px; margin: 0 auto; padding: 16px 20px; line-height: 1.5; }
 .plain a { color: var(--accent); }
 .plain li { margin: 0 0 12px; }

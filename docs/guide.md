@@ -115,5 +115,6 @@ Nothing in it reports back to me. It does need the internet to show you things:
 - Redlib asks Reddit for posts, comments and pictures.
 - Langosta gets the articles from their sites, and from the Wayback Machine if a site says no.
 - Your browser loads the pictures of articles from the sites they're on, on the list too, so those sites can see your
-  address, like when you visit them. Videos from other sites, like YouTube, load from there when you play them.
+  address, like when you visit them. Videos from other sites, like YouTube, load from there when you play them,
+  and so does an article's own page when you click "Read it here".
 - If you open a Reddit share link, Langosta asks Reddit where it leads.

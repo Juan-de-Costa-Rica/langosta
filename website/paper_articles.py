@@ -6,16 +6,15 @@ paper is made without those.
 """
 import html
 import io
-import json
 import re
 import threading
 import urllib.error
 import urllib.parse
 
-from langosta.articles import wayback_copy
+from langosta.articles import readable_address, wayback_copy, x_post
 from langosta.parse import text
-from langosta.reader_view import extract, view
-from langosta.web_client import MAX_PAGE_BYTES, public_opener, read_text, request, time_limit
+from langosta.reader_view import extract, is_told, is_wall, meta_tags, summary_of, title_of, view
+from langosta.web_client import MAX_PAGE_BYTES, frame_address, public_opener, read_text, request, time_limit
 
 try:
     from PIL import Image
@@ -29,17 +28,13 @@ except ImportError:
 
 START_WORDS = 130  # paragraphs are added until there are this many
 MAX_PARAGRAPH = 170  # words
-MIN_SUMMARY = 40  # characters
 MAX_PDF_BYTES = 40_000_000
 MIN_PICTURE = (300, 150)
 LARGE, SMALL = (1000, 1000), (260, 260)
 PICTURE = object()  # the link leads to a picture
 PLAYERS = ("youtube.com", "youtu.be")  # the app plays these itself
 NO_PICTURES = ("opengraph.githubassets.com", "avatars.githubusercontent.com")  # the title as a picture, and faces
-META = re.compile(r"<meta\b[^>]*>", re.I)
 ATTRIBUTE = re.compile(r"""([\w:-]+)\s*=\s*("[^"]*"|'[^']*'|[^\s"'>]+)""")
-NOT_THE_STORY = re.compile(r"just a moment|verify you are human|enable javascript|are you a robot|access denied|checking your browser|"
-                           r"once registered|already a subscriber|to (?:read|continue reading) this|create a free account", re.I)
 OUR_NAME = {"User-Agent": "langosta-paper/1 (+https://langosta.online/hn/)"}  # some sites refuse a browser from a data center and let a named reader in
 _archive = threading.Lock()  # archive.org turns away who asks in parallel
 
@@ -51,9 +46,8 @@ def read(url):
         video = re.search(r"(?:v=|youtu\.be/|/shorts/|/live/)([\w-]{11})", url)
         return {"error": "not an article", "pictures": [f"https://i.ytimg.com/vi/{video.group(1)}/hqdefault.jpg"] if video else []}
     if host in ("x.com", "twitter.com"):
-        return _tweet(url)
-    paper = re.fullmatch(r"https?://(?:www\.)?arxiv\.org/pdf/([\w./-]+?)(?:\.pdf)?", url)
-    address = f"https://arxiv.org/abs/{paper.group(1)}" if paper else url
+        return dict(x_post(url), framed="", pictures=[])
+    address = readable_address(url)
     try:
         try:
             page, framed = _fetch(address)
@@ -75,50 +69,33 @@ def read(url):
 
 
 def _fetch(url, name=None):
-    """(the page as text, a PDF as bytes or PICTURE, whether another site may show it in a frame)."""
+    """(the page as text, a PDF as bytes or PICTURE, its address for a frame on our site or "")."""
     with time_limit(), public_opener().open(request(url, {"Accept": "text/html,application/xhtml+xml,*/*;q=0.8", **(name or {})}), timeout=20) as response:
         headers = response.headers
         kind = headers.get_content_type()
         if kind == "application/pdf":
-            return response.read(MAX_PDF_BYTES), False
+            return response.read(MAX_PDF_BYTES), ""
         if kind.startswith("image/"):
-            return PICTURE, False
-        policy = re.search(r"frame-ancestors([^;,]*)", headers.get("Content-Security-Policy") or "", re.I)
-        allowed = not headers.get("X-Frame-Options") and (not policy or "*" in policy.group(1).split())
-        return read_text(response), allowed and response.geturl().startswith("https://")
+            return PICTURE, ""
+        return read_text(response), frame_address(response)
 
 
 def _start(page, url):
     """How the page starts: the summary it gives of itself, then its first paragraphs."""
-    meta = _meta(page)
+    meta = meta_tags(page)
     article = extract(page, url)
     pictures = [meta.get("og:image", ""), meta.get("twitter:image", ""), *_pictures_in(page)]
     pictures = [urllib.parse.urljoin(url, html.unescape(picture)) for picture in pictures if picture]
-    summary = max((meta.get(name, "") for name in ("citation_abstract", "og:description", "description", "twitter:description")), key=len)
-    summary = " ".join(html.unescape(html.unescape(summary)).split())
-    if len(summary) < MIN_SUMMARY or NOT_THE_STORY.search(summary):
-        summary = ""
-    if article and not (article["words"] < 200 and NOT_THE_STORY.search(text(" ".join(article["paragraphs"])))):
+    summary = summary_of(meta)
+    if article and not _asks_first(article):
         paragraphs = _first(article["paragraphs"])
-        is_told = _letters(summary)[:60] in _letters(text(" ".join(paragraphs))) or _letters(text(paragraphs[0]))[:40] in _letters(summary)
-        return dict(article, paragraphs=paragraphs, dek="" if is_told else summary, image="", start_only=True, pictures=pictures)
-    title = html.unescape(meta.get("og:title", "")) or text(next(iter(re.findall(r"(?is)<title[^>]*>(.*?)</title>", page)), ""))
-    return dict(view(url, title, [html.escape(summary)] if summary else [], 0, site=html.unescape(meta.get("og:site_name", ""))), start_only=True, pictures=pictures)
+        return dict(article, paragraphs=paragraphs, dek="" if is_told(summary, paragraphs) else summary, image="", start_only=True, pictures=pictures)
+    return dict(view(url, title_of(page, meta), [html.escape(summary)] if summary else [], 0, site=meta.get("og:site_name", "")), start_only=True, pictures=pictures)
 
 
-def _letters(words):
-    return re.sub(r"\W+", "", words).lower()
-
-
-def _meta(page):
-    """The page's own words about itself; the first of each name counts."""
-    found = {}
-    for tag in META.findall(page):
-        parts = {name.lower(): value.strip("\"'") for name, value in ATTRIBUTE.findall(tag)}
-        name = parts.get("property") or parts.get("name")
-        if name and parts.get("content"):
-            found.setdefault(name.lower(), parts["content"])
-    return found
+def _asks_first(article):
+    """Whether a short text asks for a login or a robot check in place of the story."""
+    return article["words"] < 200 and is_wall(text(" ".join(article["paragraphs"])))
 
 
 def _pictures_in(page):
@@ -144,27 +121,15 @@ def _first(paragraphs):
 
 def _saved_copy(url):
     """The same start from the Wayback Machine, or None."""
-    with _archive:
-        copy = wayback_copy(url)
-    if not copy or copy["words"] < 40 or copy["words"] < 200 and NOT_THE_STORY.search(text(" ".join(copy["paragraphs"]))):
+    try:
+        with _archive:
+            copy = wayback_copy(url)
+    except OSError:
+        return None
+    if not copy or copy["words"] < 40 or _asks_first(copy):
         return None
     pictures = [re.sub(r"^https?://web\.archive\.org/web/\d+\w*/", "", copy["image"])] if copy["image"] else []
-    return dict(copy, paragraphs=_first(copy["paragraphs"]), dek="", image="", start_only=True, framed=False, pictures=pictures)
-
-
-def _tweet(url):
-    """A post on X in its own words: X gives them to pages that quote it."""
-    try:
-        with time_limit(), public_opener().open(request("https://publish.x.com/oembed?omit_script=1&url=" + urllib.parse.quote(url, safe="")), timeout=20) as response:
-            quote = json.loads(read_text(response))
-    except Exception:
-        return {"error": "X shows this only on its own site"}
-    words = re.search(r"(?s)<p[^>]*>(.*?)</p>", quote.get("html", ""))
-    plain = html.escape(text(re.sub(r"<br\s*/?>", "\n", words.group(1)))) if words else ""
-    if not plain:
-        return {"error": "X shows this only on its own site"}
-    author = quote.get("author_name", "")
-    return dict(view(url, f"{author} on X", [plain], len(plain.split()), site="X", byline=author), start_only=True, framed=False, pictures=[])
+    return dict(copy, paragraphs=_first(copy["paragraphs"]), dek="", image="", start_only=True, framed="", pictures=pictures)
 
 
 def _pdf(file, url):
@@ -179,8 +144,8 @@ def _pdf(file, url):
     except Exception:
         return {"error": "a PDF that does not open here"}
     if len(words) < 40:
-        return dict(view(url, title, [], 0), start_only=True, framed=False, pictures=scans) if scans else {"error": "a PDF of scanned pages"}
-    return dict(view(url, title, [html.escape(" ".join(words[:START_WORDS])) + " …"], 0), start_only=True, framed=False, pictures=[])
+        return dict(view(url, title, [], 0), start_only=True, framed="", pictures=scans) if scans else {"error": "a PDF of scanned pages"}
+    return dict(view(url, title, [html.escape(" ".join(words[:START_WORDS])) + " …"], 0), start_only=True, framed="", pictures=[])
 
 
 def _file(address):

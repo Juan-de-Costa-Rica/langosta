@@ -308,6 +308,10 @@ body:not(:has(.cm-list > .cm.d0:nth-of-type(4))) .fab { display: none; }
 .mp-btn:hover { background: var(--hair); color: var(--ink); }
 
 @media (max-width: 700px) { .mini { left: var(--sp-2); right: var(--sp-2); width: auto; bottom: 64px; } }
+.read-here { margin: var(--sp-1) var(--sp-3) 0 0; font-family: var(--sans); font-weight: 600; }
+.site-page { display: block; width: 100%; height: min(85vh, 900px); margin: var(--sp-3) 0; border: 0; border-radius: var(--r); background: #fff; }
+.ar.reads-here { max-width: none; }
+.ar.reads-here :is(.ar-img, .ar-dek, .ar-body, .ar-start) { display: none; }
 .ar-orig { display: inline-block; font-family: var(--sans); font-size: var(--fs-ui); font-weight: 600; color: var(--accent); margin-top: var(--sp-2); }
 
 /* Lightbox */
@@ -370,7 +374,7 @@ body:not(:has(.cm-list > .cm.d0:nth-of-type(4))) .fab { display: none; }
 .inline-src .ar-title { font-size: 1.25rem; margin: 0 0 var(--sp-1); }
 .inline-src .ar-img { float: right; width: 30%; max-height: 240px; object-fit: cover; margin: 4px 0 var(--sp-2) var(--sp-4); }
 .inline-src .ar-body p { max-width: 78ch; font-size: 1.0625rem; line-height: 1.55; margin: 0 0 .75em; }
-.inline-src .ar-body::after, .inline-src .ar::after { content: ""; display: block; clear: both; }
+.inline-src .ar-body:not(:has(+ .ar-start))::after, .inline-src .ar::after { content: ""; display: block; clear: both; }
 @media (max-width: 700px) { .inline-src .ar-img { float: none; width: 100%; margin: var(--sp-2) 0; } }
 
 /* The next post, in the bar */

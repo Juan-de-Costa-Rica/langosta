@@ -36,6 +36,8 @@ jobs:
             sleep 10
             curl --silent http://localhost:8080/list.json | python3 -c 'import json, sys; data = json.load(sys.stdin); print(len(data.get("posts") or []), "posts", data.get("session"))'
           done | uniq
+          POST=$(curl --silent http://localhost:8080/list.json | python3 -c 'import json, sys; posts = json.load(sys.stdin).get("posts"); print(posts[0]["id"] if posts else "none")')
+          curl --silent "http://localhost:8080/posts/$POST/comments.json" | python3 -c 'import json, sys; print(len(json.load(sys.stdin).get("comments") or []), "comments on the first post")' || true
           docker compose logs --tail 15
 
   publish:

@@ -11,10 +11,15 @@ import urllib.parse
 import urllib.request
 import zlib
 from contextlib import contextmanager
+from typing import NamedTuple
+
+from . import __version__
 
 USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64; rv:130.0) Gecko/20100101 Firefox/130.0"
+OWN_NAME = f"Langosta/{__version__} (+https://langosta.online)"  # some sites refuse a browser they doubt, and let a reader in that says who it is
 HEADERS = {"User-Agent": USER_AGENT, "Accept-Language": "en,*;q=0.5"}
 URL_PUNCTUATION = ":/?#[]@!$&'()*+,;=%~"  # what quote() must leave alone in a whole address
+PDF = "application/pdf"
 MAX_PAGE_BYTES = 8_000_000
 MAX_SECONDS = 40  # for one page
 TEXT_CODECS = re.compile(r"iso-8859-\d+|windows-\d+|koi8-[ru]|gb2312|gbk|gb18030|big5|euc-(jp|kr)|shift_jis", re.I)
@@ -28,11 +33,19 @@ class PrivateAddress(OSError):
 
 
 class SiteRefused(OSError):
-    """The site answered with an error page: its `code`, and what the `page` says."""
+    """The site answered with an error page: its `code`, what the `page` says, and whether an archive `replayed` it from an earlier day."""
 
-    def __init__(self, code, page=""):
+    def __init__(self, code, page="", replayed=False):
         super().__init__(f"the site answered {code}")
-        self.code, self.page = code, page
+        self.code, self.page, self.replayed = code, page, replayed
+
+
+class Page(NamedTuple):
+    """An answer from the internet: its text, final address and content type, and the address that we may show in a frame, if any."""
+    text: str
+    address: str
+    kind: str = "text/html"
+    framed: str = ""
 
 
 def _connect_public(*args, **kwargs):
@@ -149,14 +162,25 @@ def _codec(response, page):
         return "utf-8"
 
 
-def get_public(url, timeout=20):
-    """(text, final address) of a page on the public internet. Raises SiteRefused, or another OSError."""
+def frame_address(response):
+    """The address of this page for a frame on another site, or "" when the site forbids that."""
+    headers = response.headers
+    policies = ",".join(headers.get_all("Content-Security-Policy") or ())
+    ancestors = re.findall(r"frame-ancestors([^;,]*)", policies, re.I)
+    allowed = not headers.get("X-Frame-Options") and all("*" in sites.split() for sites in ancestors)
+    return response.geturl() if allowed and response.geturl().startswith("https://") else ""
+
+
+def get_public(url, timeout=20, name=USER_AGENT):
+    """The Page at an address of the public internet. Raises SiteRefused, or another OSError."""
     with time_limit():
         try:
-            with public_opener().open(request(url), timeout=timeout) as response:
-                return read_text(response), response.geturl()
+            with public_opener().open(request(url, {"User-Agent": name}), timeout=timeout) as response:
+                kind, address = response.headers.get_content_type(), response.geturl()
+                body = "" if kind == PDF else read_text(response)
+                return Page(body, address, kind, frame_address(response))
         except urllib.error.HTTPError as error:
-            raise SiteRefused(error.code, _error_page(error)) from None
+            raise SiteRefused(error.code, _error_page(error), "Memento-Datetime" in error.headers) from None
 
 
 def _error_page(error):

@@ -1,10 +1,12 @@
 """Linked articles: fetched, reduced to a reader view, and kept.
 
-When a site refuses, a public copy may still hold the text. The ways are tried in order:
-the site, the Wayback Machine, removepaywall.co (only when switched on), and last the
-first paragraph of a copy that was cut short.
+The ways are tried in order: the site, the site by our own name when it refuses a browser,
+the Wayback Machine, removepaywall.co (only when switched on), and last the start: the first
+paragraph of a copy that was cut short, or what the page says of itself. With a start comes
+whether the site lets us show its own page in a frame (`static/js/article.js`).
 """
 import html
+import http.client
 import http.cookiejar
 import json
 import re
@@ -15,9 +17,9 @@ import urllib.request
 from datetime import datetime
 
 from .log import log
-from .parse import text
-from .reader_view import MAX_PARAGRAPHS, extract, picture_of, view
-from .web_client import PrivateAddress, SiteRefused, get_public, public_opener, read_text, request, time_limit
+from .parse import clean, text
+from .reader_view import MAX_PARAGRAPHS, extract, is_cut, is_told, is_wall, meta_tags, picture_of, start_of_page, title_of, view
+from .web_client import OWN_NAME, PDF, PrivateAddress, SiteRefused, get_public, public_opener, read_text, request, time_limit
 
 HOUR = 3600
 KEEP = 7 * 24 * HOUR
@@ -26,12 +28,18 @@ RETRY_NETWORK = HOUR / 4
 MIN_WORDS = 150  # a copy with fewer is a teaser
 MIN_START_WORDS = 40
 WAYBACK = "https://web.archive.org/web/2id_/"  # "2" finds the newest copy, "id_" gives the page as it was
+WAYBACK_DAYS = "https://web.archive.org/cdx/search/cdx?filter=statuscode:200&fl=timestamp&limit=-1&url="  # of the newest copy that is no refusal
 REMOVEPAYWALL = "https://removepaywall.co/"
+X_QUOTE = "https://publish.x.com/oembed?omit_script=1&url="  # a post's words, for pages that quote it
 STREAMABLE = "https://api.streamable.com/videos/"
 
 # Players and apps, not articles.
-NOT_ARTICLES = ("reddit.com", "redd.it", "imgur.com", "youtube.com", "youtu.be", "spotify.com", "x.com", "twitter.com",
+NOT_ARTICLES = ("reddit.com", "redd.it", "imgur.com", "youtube.com", "youtu.be", "spotify.com",
                 "instagram.com", "tiktok.com", "twitch.tv", "streamable.com", "github.com")
+X = ("x.com", "twitter.com")
+REFUSED = ()  # an empty answer
+ARCHIVE_IS_BUSY = (429, 503)
+REFUSALS = (401, 403, 406, 429, 503)  # may be meant for the browser we look like, not for us
 
 
 class Articles:
@@ -39,6 +47,7 @@ class Articles:
         self.store = store
         self.use_removepaywall = use_removepaywall
         self.clock = clock
+        self.ask_archive_from = 0  # it turns away who asks often, and longer when they go on
 
     def get(self, url):
         """The reader view of `url`, or {"error": why there is none}, at times with its "image" all the same."""
@@ -58,20 +67,25 @@ class Articles:
         keep = KEEP
         if article.get("network"):
             keep = RETRY_NETWORK
+        elif article.get("no_archive"):
+            keep = HOUR
         elif "error" in article or article.get("start_only"):
             keep = RETRY_REFUSED
         return article if self.clock() - at < keep else None
 
     def _read(self, url):
-        host = urllib.parse.urlsplit(url).hostname or ""
-        if any(host == known or host.endswith("." + known) for known in NOT_ARTICLES):
+        if _is_on(url, X):
+            return x_post(url)
+        if _is_on(url, NOT_ARTICLES):
             return {"error": "not an article"}
+        start = None
         try:
-            page = get_public(url)[0]
-            article = extract(page, url)
-            if article:
+            page = _page(readable_address(url))
+            article = extract(page.text, url)
+            if article and not is_cut(article, page.text):
                 return article
-            failure = {"error": "no readable text (a paywall, or a page built by scripts)", "image": picture_of(page, url)}
+            start = _as_start(article, framed=page.framed) if article else start_of_page(page.text, url, page.framed)
+            failure = {"error": _why_no_text(page), "image": picture_of(page.text, url)}
         except SiteRefused as error:
             robot_check = "Just a moment" in error.page or "cf-" in error.page
             failure = {"error": "the site shows a robot check" if robot_check else f"the site refused ({error.code})"}
@@ -83,36 +97,126 @@ class Articles:
             failure = {"error": "your network may block this site" if blocked else "the site did not answer", "network": True}
         except Exception as error:
             failure = {"error": f"the page could not be read ({error.__class__.__name__})"}
-        copy = self._copy(url)
+        copy, archive_answered = self._copy(url)
+        if not archive_answered:
+            failure["no_archive"] = True
+            if start:
+                start["no_archive"] = True
         if copy and failure.get("image") and not copy.get("image"):
             copy["image"] = failure["image"]
-        return copy or failure
+        if copy and start and copy.get("start_only"):
+            copy["framed"] = start["framed"]
+        return copy or start or failure
 
     def _copy(self, url):
-        archived = wayback_copy(url)
+        """(a copy or None, whether the Wayback Machine answered)."""
+        archived, answered = None, self.clock() >= self.ask_archive_from
+        try:
+            archived = wayback_copy(url) if answered else None
+        except OSError as error:
+            answered = False
+            if isinstance(getattr(error, "reason", None), ConnectionRefusedError) or getattr(error, "code", 0) == 429:
+                self.ask_archive_from = self.clock() + RETRY_NETWORK
         if archived and archived["words"] >= MIN_WORDS:
-            return archived
+            return archived, answered
         whole = removepaywall_copy(url) if self.use_removepaywall else None
-        return whole or (start_of(archived) if archived else None)
+        return whole or (start_of(archived) if archived else None), answered
+
+
+def _is_on(url, sites):
+    host = urllib.parse.urlsplit(url).hostname or ""
+    return any(host == site or host.endswith("." + site) for site in sites)
+
+
+def readable_address(url):
+    """Where the text of `url` is: arXiv has a page with the summary of each of its PDFs."""
+    paper = re.fullmatch(r"https?://(?:www\.)?arxiv\.org/pdf/([\w./-]+?)(?:\.pdf)?", url)
+    return f"https://arxiv.org/abs/{paper.group(1)}" if paper else url
+
+
+def _page(url):
+    """The page, asked for by our own name when the site refuses a browser. A site that is slow is not asked twice."""
+    try:
+        return get_public(url)
+    except SiteRefused as refusal:
+        if refusal.code not in REFUSALS:
+            raise
+        try:
+            return get_public(url, timeout=10, name=OWN_NAME)
+        except OSError:
+            raise refusal from None
+
+
+def _why_no_text(page):
+    if page.kind == PDF:
+        return "it is a PDF"
+    if is_wall(title_of(page.text, meta_tags(page.text))):
+        return "the site shows a robot check"
+    return "no readable text (a paywall, or a page built by scripts)"
+
+
+def x_post(url):
+    """A post on X in its own words, which X gives to pages that quote it."""
+    if "/status/" not in url:
+        return {"error": "not an article"}
+    try:
+        quote = json.loads(get_public(X_QUOTE + urllib.parse.quote(url, safe="")).text)
+        words = clean(re.search(r"(?s)<p[^>]*>(.*?)</p>", quote["html"]).group(1))
+    except SiteRefused as error:
+        if error.code == 429 or error.code >= 500:
+            return {"error": "X did not answer", "network": True}
+        words = ""
+    except OSError:
+        return {"error": "X did not answer", "network": True}
+    except Exception:
+        words = ""
+    if not words:
+        return {"error": "X shows this only on its own site"}
+    author = quote.get("author_name") or "Someone"
+    return view(url, f"{author} on X", [words], len(text(words).split()), site="X")
 
 
 def wayback_copy(url):
+    """The newest copy as a reader view, or None. Raises OSError when the archive does not answer."""
     try:
-        page, address = get_public(WAYBACK + url, timeout=30)
-    except Exception:
+        page = _archived(WAYBACK + url)
+        if page is REFUSED:  # the site turned the archive away the last time, perhaps not the time before
+            days = _archived(WAYBACK_DAYS + urllib.parse.quote(url, safe=""))
+            page = _archived(WAYBACK.replace("/2id_/", f"/{days.text.strip()}id_/") + url) if days and days.text.strip().isdigit() else None
+    except http.client.HTTPException as error:
+        raise OSError("the archive hung up") from error
+    if not page:
         return None  # no copy is the usual answer
-    article = extract(page, url)
-    saved_on = re.search(r"/(\d{8})\d*id_/", address)
+    article = extract(page.text, url)
+    saved_on = re.search(r"/(\d{8})\d*id_/", page.address)
     if article:
-        article["archived"] = datetime.strptime(saved_on.group(1), "%Y%m%d").strftime("%b %-d") if saved_on else "a saved day"
+        day = datetime.strptime(saved_on.group(1), "%Y%m%d") if saved_on else None
+        article["archived"] = day.strftime("%b %-d" if day.year == datetime.now().year else "%b %-d, %Y") if day else "a saved day"
     return article
+
+
+def _archived(address):
+    """The Page, None when the archive has none, or REFUSED when it kept the site's refusal."""
+    try:
+        return get_public(address, timeout=30)
+    except SiteRefused as error:
+        if error.replayed:
+            return REFUSED if error.code != 404 else None
+        if error.code in ARCHIVE_IS_BUSY:
+            raise
+        return None
 
 
 def start_of(article):
     """Only the first paragraph: what follows it in a cut copy is the site's furniture."""
     first = article["paragraphs"][0]
     words = len(text(first).split())
-    return dict(article, paragraphs=[first], words=words, start_only=True) if words >= MIN_START_WORDS else None
+    return _as_start(dict(article, paragraphs=[first])) if words >= MIN_START_WORDS else None
+
+
+def _as_start(article, framed=""):
+    dek = "" if is_told(article["dek"], article["paragraphs"]) else article["dek"]
+    return dict(article, dek=dek, words=0, start_only=True, framed=framed)
 
 
 def removepaywall_copy(url):
@@ -156,7 +260,7 @@ def streamable_video(link):
     if not match:
         return ""
     try:
-        files = json.loads(get_public(STREAMABLE + match.group(1), timeout=10)[0]).get("files") or {}
+        files = json.loads(get_public(STREAMABLE + match.group(1), timeout=10).text).get("files") or {}
     except Exception:
         return ""
     for quality in ("mp4", "mp4-mobile"):

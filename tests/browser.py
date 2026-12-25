@@ -22,6 +22,7 @@ from langosta import __version__, articles, server
 from langosta.app import App
 from langosta.config import Config
 from langosta.store import Store
+from langosta.web_client import Page
 
 from .fake_redlib import Comment, FakeRedlib, Post
 
@@ -33,6 +34,7 @@ CHROMIUM = os.environ.get("CHROMIUM", "chromium")
 PROSE = "<p>" + "Plain words about the harbor and its new bridge. " * 12 + "</p>"
 WEB = {
     "https://example.com/harbor-bridge": f"<title>The bridge</title><article>{PROSE * 6}</article>",
+    "https://example.com/shows-itself": "<title>The harbor map</title><meta name='description' content='Every pier of the harbor and its ferries, on one map.'>",
     articles.STREAMABLE + "qa13lp": '{"files": {"mp4": {"url": "https://cdn.example/v.mp4"}}}',
 }
 
@@ -59,6 +61,10 @@ def link_bridge2_to(link):
         app.library._recent.clear()
         app.refresher.refresh()
     return prepare
+
+
+def page_built_by_scripts(app, fake):
+    fake.posts.append(Post("map1", "space", "A map of the harbor", link="https://example.com/shows-itself"))
 
 
 def one_sub_story(app, fake):
@@ -243,6 +249,8 @@ PROBED = [
     Check("story player of its own stacked", "/posts/bridge2", "story-player", prepare=link_bridge2_to("https://youtu.be/h77baf0FXPA"), storage={"layout": "stack"}),
     Check("story clip", "/posts/bridge1", "story-clip", prepare=link_bridge2_to("https://streamable.com/qa13lp")),
     Check("split pane", "/posts/bridge1", "split-pane", prepare=text_story),
+    Check("read it here", "/posts/map1", "read-it-here", prepare=page_built_by_scripts),
+    Check("read it here stacked", "/posts/map1", "read-it-here", prepare=page_built_by_scripts, storage={"layout": "stack"}),
     Check("youtube", "/posts/yt1", "outside-player", prepare=youtube_post),
     Check("twitch clip", "/posts/tw1", "twitch", prepare=twitch_post),
     Check("clip player", "/posts/clip1", "clip-player"),
@@ -266,9 +274,9 @@ class FakeKokoro(BaseHTTPRequestHandler):
         pass
 
 
-def get_public(url, timeout=20):
+def get_public(url, timeout=20, name=""):
     if url in WEB:
-        return WEB[url], url
+        return Page(WEB[url], url, framed=url if "shows-itself" in url else "")
     raise urllib.error.URLError(TimeoutError())
 
 

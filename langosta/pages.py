@@ -21,7 +21,7 @@ SECURITY_POLICY = "; ".join((
     "media-src 'self' https: blob:",
     "font-src 'self'",
     "connect-src 'self'",
-    "frame-src https://www.youtube-nocookie.com https://clips.twitch.tv",
+    "frame-src https:",  # players, and an article's own page: both only after a click
     "base-uri 'none'",
     "form-action 'self'",
     "frame-ancestors 'none'"))

@@ -71,7 +71,7 @@ class Paper(unittest.TestCase):
             raise ValueError("an odd page")
         if "site36." in url:
             return {"error": "the site refused (401)"}
-        return dict(paper_articles.view(url, "A title", ["How it starts."], 900), start_only=True, framed="site38." not in url, pictures=[])
+        return dict(paper_articles.view(url, "A title", ["How it starts."], 900), start_only=True, framed="" if "site38." in url else url, pictures=[])
 
     def ask(self, address):
         """Hacker News, made up: 40 stories, the later ones with more comments."""
@@ -199,12 +199,12 @@ class LinkedPages(unittest.TestCase):
             response = mock.MagicMock(headers=message, **{"geturl.return_value": "https://site.example/a", "read1.return_value": b""})
             response.__enter__.return_value = response
             with mock.patch.object(paper_articles, "public_opener", lambda: mock.Mock(open=lambda *args, **more: response)):
-                self.assertEqual(paper_articles._fetch("https://site.example/a"), ("", allowed), headers)
+                self.assertEqual(paper_articles._fetch("https://site.example/a"), ("", "https://site.example/a" if allowed else ""), headers)
 
     def test_a_site_that_refuses_is_asked_again_by_name(self):
         def fetch(url, name=None):
             if not name:
                 raise urllib.error.HTTPError(url, 403, "no", {}, None)
-            return f"<article>{self.TEXT}</article>", False
+            return f"<article>{self.TEXT}</article>", ""
         with mock.patch.object(paper_articles, "_fetch", fetch):
             self.assertEqual(len(paper_articles.read("https://site.example/a")["paragraphs"]), 3)

@@ -71,6 +71,7 @@ function failure(post, id, retry) {
 /** Pause what plays inside `box`, before it goes out of sight. */
 export function pausePlayers(box = document) {
   box.querySelectorAll("video").forEach((video) => video.pause());
+  box.querySelectorAll(".reads-here .read-here").forEach((button) => button.click()); // a site's own page may play too
   // An outside frame takes no orders. A new one without autoplay waits for a click, and adds no step to the history.
   box.querySelectorAll(".embed-box iframe").forEach((frame) => {
     const fresh = frame.cloneNode();

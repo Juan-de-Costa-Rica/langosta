@@ -25,6 +25,7 @@ from langosta.app import App
 from langosta.config import Config
 from langosta.pages import STATIC
 from langosta.server import make_server
+from langosta.web_client import Page
 from tests.fake_redlib import FakeRedlib
 
 from . import pictures, posts
@@ -67,8 +68,8 @@ def web_page(url, timeout=20):
     """The made-up article at `url`, as a news site would send it."""
     site, title, picture, paragraphs = posts.ARTICLES[url]
     prose = "".join(f"<p>{paragraph}</p>" for paragraph in paragraphs)
-    return (f'<title>{title}</title><meta property="og:site_name" content="{site}">'
-            f'<meta property="og:image" content="{PICTURE_HOST}/img/{picture}.svg"><article>{prose}</article>'), url
+    return Page(f'<title>{title}</title><meta property="og:site_name" content="{site}">'
+                f'<meta property="og:image" content="{PICTURE_HOST}/img/{picture}.svg"><article>{prose}</article>', url)
 
 
 def in_demo(text):

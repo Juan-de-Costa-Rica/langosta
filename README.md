@@ -25,8 +25,8 @@ follow and puts them on one list. You read it, and then you're done.
 
 ## Install
 
-You need [Docker](https://docs.docker.com/get-started/get-docker/) and a computer at home that's on when you want to
-read. It takes about 100 MB of memory. Open a terminal and run:
+You need [Docker](https://docs.docker.com/get-started/get-docker/) and a computer that's on when you want to read,
+best at home. It takes about 100 MB of memory. Open a terminal and run:
 
     mkdir langosta
     cd langosta
@@ -55,7 +55,7 @@ you've read stay.
 
 - [Everyday use](docs/guide.md): your phone, another port, all the settings, reading out loud, a reverse proxy, a Redlib
   you already run, and what Langosta connects to
-- [On a VPS](docs/vps.md), like a DigitalOcean droplet: what works and what doesn't
+- [On a VPS](docs/vps.md), like a DigitalOcean droplet: how to install it there, keep it closed and open it from your phone
 - [How it works](docs/how-it-works.md), if you want to look at the code or run your own version
 
 ## Support

@@ -58,20 +58,6 @@
     return change ? Response.json({}) : Response.json({ error: "The paper does not have this. Your own Langosta does." }, { status: 400 });
   };
 
-  /** "Read it here" shows the site's own page in place of its start, and puts the start back. */
-  document.addEventListener("click", (event) => {
-    const button = event.target.closest(".read-here");
-    if (!button) return;
-    const article = button.closest(".ar");
-    const isOpen = article.classList.toggle("reads-here");
-    button.textContent = isOpen ? "Close the page" : "Read it here";
-    if (!isOpen) return article.querySelector(".site-page").remove();
-    const page = document.createElement("iframe");
-    Object.assign(page, { className: "site-page", title: button.dataset.site, referrerPolicy: "no-referrer", src: button.dataset.page });
-    page.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox");
-    button.before(page);
-  });
-
   if (!data.posts) return;
   const foot = document.createElement("footer");
   foot.className = "paper-foot";

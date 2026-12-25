@@ -56,13 +56,13 @@ class AppTest(unittest.TestCase):
         self.addCleanup(server.shutdown)
         self.base = f"http://127.0.0.1:{server.server_port}"
 
-    def get_public(self, url, timeout=20):
-        answer = self.web.get(url)
+    def get_public(self, url, timeout=20, name=""):
+        answer = self.web.get((url, "by name")) if name else self.web.get(url)
         if answer is None:
             raise urllib.error.URLError(TimeoutError())
         if isinstance(answer, Exception):
             raise answer
-        return answer, url
+        return answer if isinstance(answer, web_client.Page) else web_client.Page(answer, url)
 
     def call(self, path, data=None, method=None, headers=None):
         """(status, headers, body) without following redirects."""
@@ -502,6 +502,7 @@ class Articles(AppTest):
 
     def test_refused_article_comes_from_the_archive(self):
         self.web[self.url] = self.error(403, b"Just a moment...")
+        self.web[articles.WAYBACK + self.url] = self.error(404)
         self.assertEqual(self.app.articles.get(self.url), {"error": "the site shows a robot check"})
         self.assertIsNotNone(self.app.articles.known(self.url))
         self.ahead = 7 * 3600
@@ -513,6 +514,74 @@ class Articles(AppTest):
         self.web[articles.WAYBACK + self.url] = f"<article>{PROSE}<p>This article appeared in the harbor section of the printed paper on Monday.</p></article>"
         article = self.app.articles.get(self.url)
         self.assertEqual((article["start_only"], len(article["paragraphs"])), (True, 1))
+
+    def test_a_site_that_refuses_a_browser_is_asked_by_our_own_name(self):
+        self.web[self.url] = self.error(403)
+        self.web[self.url, "by name"] = ARTICLE
+        self.assertEqual(len(self.app.articles.get(self.url)["paragraphs"]), 4)
+
+    def test_only_a_refusal_is_asked_again(self):
+        asked = []
+        for failure in (urllib.error.URLError(TimeoutError()), self.error(404), self.error(403)):
+            def get_public(url, timeout=20, name="", failure=failure):
+                asked.append(name)
+                raise failure
+            with mock.patch.object(articles, "get_public", get_public), self.assertRaises(OSError):
+                articles._page(self.url)
+        self.assertEqual(asked, ["", "", "", web_client.OWN_NAME])
+
+    def test_an_archive_that_turns_us_away_is_left_alone_and_asked_again_soon(self):
+        self.web[self.url] = self.error(403)
+        self.web[articles.WAYBACK + self.url] = urllib.error.URLError(ConnectionRefusedError())
+        self.assertIn("error", self.app.articles.get(self.url))
+        with mock.patch.object(articles, "wayback_copy") as ask:
+            self.app.articles._read(self.url)
+            ask.assert_not_called()
+        self.ahead = 3700
+        self.web[articles.WAYBACK + self.url] = ARTICLE
+        self.assertIn("archived", self.app.articles.get(self.url))
+
+    def test_a_copy_from_before_the_site_refused_the_archive(self):
+        self.web[self.url] = self.error(403)
+        self.web[articles.WAYBACK + self.url] = web_client.SiteRefused(429, replayed=True)  # the archive's copy of a refusal
+        days = articles.WAYBACK_DAYS + "https%3A%2F%2Fexample.com%2Fharbor-bridge"
+        self.web[days] = ""
+        self.assertIn("error", self.app.articles._read(self.url))
+        self.web[days], copy = "20261217052901\n", f"https://web.archive.org/web/20261217052901id_/{self.url}"
+        self.web[copy] = ARTICLE
+        self.assertEqual(self.app.articles._read(self.url)["archived"], "Dec 17" if time.localtime().tm_year == 2026 else "Dec 17, 2026")
+
+    def test_a_page_built_by_scripts_shows_its_summary_and_may_open_here(self):
+        head = '<title>Harbor map | Post</title><meta property="og:site_name" content="Post"><meta property="og:image" content="/map.jpg">'
+        summary = '<meta name="description" content="Every pier of the harbor &amp;amp; its ferries, on one map.">'
+        for page, framed, shows in ((head + summary, "https://www.example.com/map", ["Every pier of the harbor &amp; its ferries, on one map."]), (head + summary, "", ["Every pier of the harbor &amp; its ferries, on one map."]), (head, "https://www.example.com/map", [])):
+            self.web[self.url] = web_client.Page(page, self.url, framed=framed)
+            article = self.app.articles._read(self.url)
+            self.assertEqual((article["title"], article["paragraphs"], article["framed"], article["start_only"], article["image"]), ("Harbor map", shows, framed, True, "https://example.com/map.jpg"))
+        for page in (head, "<title>Just a moment...</title>" + summary):
+            self.web[self.url] = web_client.Page(page, self.url, framed="" if page == head else self.url)
+            self.assertIn("error", self.app.articles._read(self.url))
+
+    def test_a_teaser_says_that_it_is_only_the_start(self):
+        self.web[self.url] = ARTICLE.replace(PROSE * 4, "<p>The new bridge opens on Monday, and the ferries stop at noon that day.</p>" * 2) + '<script type="application/ld+json">{"isAccessibleForFree": "False"}</script>'
+        self.assertTrue(self.app.articles._read(self.url)["start_only"])
+        self.web[self.url] = self.web[self.url].replace("False", "True")
+        self.assertNotIn("start_only", self.app.articles._read(self.url))
+
+    def test_a_pdf_says_so(self):
+        self.web[self.url] = web_client.Page("", self.url, web_client.PDF)
+        self.assertEqual(self.app.articles._read(self.url)["error"], "it is a PDF")
+
+    def test_a_post_on_x_shows_its_words(self):
+        link = "https://x.com/ann/status/12"
+        self.web[articles.X_QUOTE + "https%3A%2F%2Fx.com%2Fann%2Fstatus%2F12"] = json.dumps({"author_name": "Ann", "html": '<blockquote><p lang="en">The bridge<br>is <a href="https://t.co/x">open</a><script>bad()</script></p>&mdash; Ann</blockquote>'})
+        article = self.app.articles._read(link)
+        self.assertEqual((article["title"], article["paragraphs"], article["words"]), ("Ann on X", ['The bridge<br>is <a href="https://t.co/x">open</a>'], 4))
+        self.assertEqual(self.app.articles._read("https://x.com/ann"), {"error": "not an article"})
+        self.web[articles.X_QUOTE + "https%3A%2F%2Fx.com%2Fann%2Fstatus%2F12"] = self.error(404)
+        self.assertEqual(self.app.articles._read(link), {"error": "X shows this only on its own site"})
+        self.web[articles.X_QUOTE + "https%3A%2F%2Fx.com%2Fann%2Fstatus%2F12"] = self.error(429)
+        self.assertTrue(self.app.articles._read(link)["network"])
 
     def test_removepaywall_is_asked_only_when_switched_on(self):
         self.web[self.url] = self.error(403)

@@ -14,6 +14,12 @@ MIN_PARAGRAPH = 60  # characters; shorter ones are captions and buttons
 SHORT_PARAGRAPH = 160  # under this, a paragraph with furniture words is dropped
 FURNITURE = re.compile(
     r"subscribe|newsletter|cookie|all rights reserved|sign up|log in|advertisement|follow us|share this|read more:|related:", re.I)
+MIN_SUMMARY = 40  # characters
+WALL = re.compile(
+    r"just a moment|verify you are human|verifying (?:your )?device|client challenge|enable javascript|are you a robot|access denied|checking your browser|"
+    r"once registered|already a subscriber|to (?:read|continue reading) this|create a free account", re.I)
+ATTRIBUTE = re.compile(r"""(?<![\w:-])([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'<>]+))""")
+NOT_FREE = re.compile(r"""isAccessibleForFree["']?\s*:\s*["']?false""", re.I)
 NOT_PROSE = ("script", "style", "noscript", "svg", "nav", "header", "footer", "aside", "form", "figure")
 
 
@@ -48,7 +54,7 @@ def extract(page, url):
     start = page[:20_000]
     if len(UNREADABLE.findall(start)) > MAX_UNREADABLE * len(start):
         return None
-    meta = _meta_tags(page)
+    meta = meta_tags(page)
     whole = _without_comments(page)
     page = whole
     for name in NOT_PROSE:
@@ -59,17 +65,62 @@ def extract(page, url):
     if len(paragraphs) < 2:
         return None
     paragraphs = paragraphs[:MAX_PARAGRAPHS]
-    title = next((inside for _, inside, _ in _blocks(page, "title")), "")
     site = meta.get("og:site_name", "")
     return view(
         url,
         site=site.split(" | ")[0],
-        title=_without_site(meta.get("og:title") or text(title), site),
+        title=title_of(page, meta),
         byline=re.sub(r",(?=[^\W\d])", ", ", meta.get("author", "")),
         image=meta.get("og:image", ""),
         dek=meta.get("og:description", ""),
         paragraphs=[markup for markup, _ in paragraphs],
         words=_words(paragraphs))
+
+
+def start_of_page(page, url, framed=""):
+    """What the page says of itself, for one that keeps its text from us; None when that is nothing.
+
+    `framed` is the address of the page itself for a frame, which is reason enough to have a title.
+    """
+    meta = meta_tags(page)
+    title, summary = title_of(page, meta), summary_of(meta)
+    if is_wall(title) or not (summary or framed and title):
+        return None
+    paragraphs = [html.escape(summary, quote=False)] if summary else []
+    found = view(url, title, paragraphs, 0, site=meta.get("og:site_name", "").split(" | ")[0], image=meta.get("og:image", ""))
+    return dict(found, start_only=True, framed=framed)
+
+
+def title_of(page, meta):
+    title = meta.get("og:title") or text(next((inside for _, inside, _ in _blocks(page, "title")), ""))
+    return _without_site(title, meta.get("og:site_name", ""))
+
+
+def summary_of(meta):
+    """The longest summary that the page gives of itself, or ""."""
+    summary = max((meta.get(name, "") for name in ("citation_abstract", "og:description", "description", "twitter:description")), key=len)
+    summary = " ".join(html.unescape(summary).split())
+    return "" if len(summary) < MIN_SUMMARY or is_wall(summary) else summary
+
+
+def is_told(summary, paragraphs):
+    """Whether `paragraphs` say already what `summary` does."""
+    said = _letters(text(" ".join(paragraphs)))
+    return _letters(summary)[:60] in said or said[:40] in _letters(summary)
+
+
+def _letters(words):
+    return re.sub(r"\W+", "", words).lower()
+
+
+def is_wall(words):
+    """Whether `words` ask for a login or a robot check in place of a story."""
+    return bool(WALL.search(words))
+
+
+def is_cut(article, page):
+    """Whether `article` is a teaser: short, on a page that says its text is not free."""
+    return article["words"] < ENOUGH_WORDS and bool(NOT_FREE.search(page))
 
 
 def _words(paragraphs):
@@ -105,7 +156,7 @@ def _without_site(title, site):
 
 def picture_of(page, url):
     """The full address of the picture that the page names as its own, or ""."""
-    return _full_address(_meta_tags(page).get("og:image", ""), url)
+    return _full_address(meta_tags(page).get("og:image", ""), url)
 
 
 def _full_address(address, url):
@@ -136,11 +187,11 @@ def _prose(pieces, url):
     return found
 
 
-def _meta_tags(page):
+def meta_tags(page):
     """{name or property: content}, the first of each."""
     found = {}
     for tag in re.findall(r"<meta\b([^<>]*)>", page, re.I):
-        attributes = {name.lower(): double or single for name, double, single in re.findall(r"(?<![\w:-])([\w:-]+)\s*=\s*(?:\"([^\"]*)\"|'([^']*)')", tag)}
+        attributes = {name.lower(): double or single or bare for name, double, single, bare in ATTRIBUTE.findall(tag)}
         name = (attributes.get("property") or attributes.get("name") or "").lower()
         if name and attributes.get("content"):
             found.setdefault(name, html.unescape(attributes["content"]).strip())

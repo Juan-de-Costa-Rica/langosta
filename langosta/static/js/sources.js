@@ -72,7 +72,7 @@ function showArticle(page, own, paneHead, article) {
   const { split, talk } = page;
   const post = data.post;
   // Listen from the post card too, so the article plays while the comments are read.
-  const meta = data.tts && talk.querySelector(".pp-meta");
+  const meta = data.tts && article.paragraphs.length && talk.querySelector(".pp-meta");
   if (meta) meta.append(listenChip(post.id, article));
   page.source.firstChild.replaceChildren(paneHead, articleView(article, post.id));
   const head = foldHead(`${article.site}${copyNote(article)} · ${readTime(article)}`, own.inline, own.onFold);
