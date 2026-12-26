@@ -111,7 +111,10 @@ function draw() {
   const end = el("div", { class: "list-end" });
   wrap.append(head(), end, el("p", { class: "left-said", role: "status" }));
   showLeft(wrap); // the page before this one may still stand
-  wrap.addEventListener("listchanged", async () => redraw(await getJson("/list.json") || {}));
+  wrap.addEventListener("listchanged", async ({ detail }) => {
+    redraw(await getJson("/list.json") || {});
+    document.querySelector(`.row[data-id="${detail.id}"] a`)?.focus({ preventScroll: true }); // the button is gone
+  });
   wrap.addEventListener("postread", ({ detail: { id, how } }) => {
     const post = data.posts.find((other) => other.id === id);
     if (post) {

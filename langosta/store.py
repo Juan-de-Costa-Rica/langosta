@@ -261,6 +261,7 @@ class Store:
         rows = self._rows("SELECT others FROM kept WHERE id = ?", pid)
         return json.loads(rows[0][0]) if rows else []
 
+    @_if_possible
     def save_copy(self, pid, kept_id, thread=None, article=None, at=0):
         """The thread as it was at `at`, or the article, of a kept post or of one in its story."""
         with self._lock:
@@ -270,6 +271,7 @@ class Store:
             if article is not None:
                 self._write("UPDATE kept_copies SET article = ? WHERE id = ? AND kept_id = ?", json.dumps(article), pid, kept_id)
 
+    @_if_possible
     def update_copies(self, pid, thread, now):
         self._write("UPDATE kept_copies SET thread = ?, at = ? WHERE id = ?", json.dumps(thread), now, pid)
 

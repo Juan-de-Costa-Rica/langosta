@@ -70,7 +70,7 @@ function commentView(comment, bestId) {
   el("div", { class: "cm-main" },
     commentHead(comment, bestId, buried, (e) => { if (!e.target.closest("a, button")) toggleFold(); }),
     body,
-    long ? el("button", { class: "more", onclick: (e) => { body.classList.remove("clamp"); e.target.remove(); element.classList.add("whole"); } }, "Read more", sign("down")) : "",
+    long ? el("button", { class: "more", onclick: (e) => { body.classList.remove("clamp"); e.currentTarget.remove(); element.classList.add("whole"); } }, "Read more", sign("down")) : "",
     comment.kids.length ? replies(comment, bestId) : "",
     comment.kids.length && comment.depth === 0 ? repliesLine(comment, () => { element.classList.remove("kids-folded"); reveal(parts()[1]); }) : ""));
   comment.view = element;

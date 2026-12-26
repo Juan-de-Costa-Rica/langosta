@@ -12,6 +12,7 @@ from .posts import age_hours, can_be_listed, is_gif, is_outside
 
 FRESH_SECONDS = 600  # comments are asked again after this
 KEEP_IN_MEMORY = 200
+MAX_JOINED = 1000  # comments of a kept post, once those that left the page are back
 LIVE_HOURS = 48  # a kept post older than this opens from its copy
 REMOVED = re.compile(r"\[ ?removed by .*\]", re.I)  # in place of a headline. What the author deleted stays deleted
 GONE = re.compile(r"\[ ?(removed|deleted)\b.*\]", re.I)  # the headline or the text of a post that is no more
@@ -22,13 +23,38 @@ def is_gone(post):
     return post.get("gone") or bool(GONE.fullmatch(text(post.get("body", "")).strip()))
 
 
+def with_the_missing(copied, comments):
+    """`comments` and those of `copied` that are no longer among them, each where it stood: after the answer before it, under the same parent."""
+    out = list(comments)
+    here = {comment["id"] for comment in comments}
+    path = []  # ids of the copied comment at hand and those above it
+    before = {}  # {parent's id: the last copied comment seen under it}
+    for comment in copied:
+        depth = comment["depth"]
+        parent = path[depth - 1] if 0 < depth <= len(path) else None
+        if comment["id"] not in here and len(out) < MAX_JOINED:
+            out.insert(_place(out, before.get(parent), parent), comment)
+            here.add(comment["id"])
+        del path[depth:]
+        path.append(comment["id"])
+        before[parent] = comment["id"]
+    return out
+
+
+def _place(comments, sibling, parent):
+    """Where a comment goes: behind `sibling` and its replies, else first under `parent`, else at the top."""
+    ids = [comment["id"] for comment in comments]
+    if sibling in ids:
+        at = ids.index(sibling)
+        return next((i for i in range(at + 1, len(ids)) if comments[i]["depth"] <= comments[at]["depth"]), len(ids))
+    return ids.index(parent) + 1 if parent in ids else 0
+
+
 def joined(copy, thread):
-    """`thread` with what Reddit has taken off it since `copy`: words that were removed, and the post's own link and pictures."""
-    if copy["comments"] and not thread["comments"]:
-        thread = dict(thread, comments=copy["comments"])
+    """`thread` with what Reddit has taken off it since `copy`: comments, words that were removed, and the post's own link and pictures."""
     before = {comment["id"]: comment for comment in copy["comments"]}
     comments = [dict(comment, body=before[comment["id"]]["body"], author=before[comment["id"]]["author"])
-                if comment["id"] in before and GONE.fullmatch(text(comment["body"]).strip()) else comment for comment in thread["comments"]]
+                if comment["id"] in before and GONE.fullmatch(text(comment["body"]).strip()) else comment for comment in with_the_missing(copy["comments"], thread["comments"])]
     old, new = copy["post"], thread["post"]
     lost = {name: old[name] for name in ("link", "image", "gallery", "video", "poster", "body") if old.get(name) and not new.get(name)}
     return dict(thread, comments=comments, post=dict(new, **lost, **({"kind": old["kind"]} if lost.keys() - {"body"} else {})))

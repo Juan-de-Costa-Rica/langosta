@@ -308,6 +308,8 @@ PROBED = [
     Check("story player stacked", "/posts/bridge1", "story-player", prepare=link_bridge2_to("https://youtu.be/h77baf0FXPA"), storage={"layout": "stack"}),
     Check("story player of its own", "/posts/bridge2", "story-player", prepare=link_bridge2_to("https://youtu.be/h77baf0FXPA")),
     Check("story player of its own stacked", "/posts/bridge2", "story-player", prepare=link_bridge2_to("https://youtu.be/h77baf0FXPA"), storage={"layout": "stack"}),
+    Check("way back from a second source", "/posts/bridge1", "story-way-back", prepare=link_bridge2_to("https://unreachable.example/bridge"), size="500,844"),
+    Check("row stays under the pointer", "/", "row-stays", prepare=lambda app, fake: app.store.mark("text2", "skip"), mouse=True),
     Check("story clip", "/posts/bridge1", "story-clip", prepare=link_bridge2_to("https://streamable.com/qa13lp")),
     Check("split pane", "/posts/bridge1", "split-pane", prepare=text_story),
     Check("read it here", "/posts/map1", "read-it-here", prepare=page_built_by_scripts),

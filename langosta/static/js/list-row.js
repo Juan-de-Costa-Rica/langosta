@@ -48,7 +48,7 @@ function skipButton(post, onclick) {
 
 function undoButton(post) {
   const undo = el("button", { class: "thin-undo", "aria-label": `Undo the skip of ${post.title}`, onclick: async () => {
-    if (await unskip(post)) undo.dispatchEvent(new CustomEvent("listchanged", { bubbles: true }));
+    if (await unskip(post)) undo.dispatchEvent(new CustomEvent("listchanged", { bubbles: true, detail: { id: post.id } }));
   } }, "Undo");
   return undo;
 }
@@ -159,7 +159,9 @@ function skippedLine(post, row, before, offersMute) {
 
 /** Open or close the post's picture, gallery or video under its row. */
 async function toggleMedia(post, row, expando) {
+  const middle = row.clientHeight / 2;
   if (row.classList.toggle("open")) {
+    row.style.setProperty("--middle", `${middle}px`); // the ✕ and the bookmark stay under the pointer
     if (!expando.childElementCount) await loadMedia(post, row, expando);
     row.classList.add("seen");
   } else {

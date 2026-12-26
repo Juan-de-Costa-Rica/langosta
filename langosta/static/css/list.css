@@ -114,6 +114,7 @@
   .row.big.has-hero .skip { grid-row: 2; grid-column: 2; }
   .row.big.has-hero .was-skipped { grid-row: 3; }
   .row.big .row-title { font-size: 1.6rem; }
+  .row.big.long .row-title { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; font-size: 1.35rem; line-height: 1.2; }
 }
 
 /* Media opened under a row */
@@ -148,6 +149,7 @@
 
 @media (min-width: 1060px) {
   .row { grid-template-columns: minmax(0, 1fr) auto; }
+  .row.open > :is(.skip, .keep) { top: var(--middle); }
   .row > .skip { position: absolute; left: 100%; top: 50%; margin-left: -8px; padding: 8px; transform: translateY(-50%); }
   .row.big.has-hero { grid-template-columns: minmax(0, 1fr) 44%; }
   .row.big.has-hero .hero-pic { margin-right: 0; }

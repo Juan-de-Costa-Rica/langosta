@@ -59,7 +59,7 @@ body:not(.m-col) .open-src, body:not(.m-col) .col-only { display: none; }
   .src { position: fixed; inset: 0; z-index: 150; transform: translateX(100%); transition: transform .3s ease; border: 0; opacity: 1; }
   body:not(.m-col) .src { transform: none; }
   .m-col .src { opacity: 1; }
-  .src-head { display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; background: var(--card); padding: var(--sp-3) 0; margin: calc(-1 * var(--sp-4)) 0 var(--sp-3); z-index: 2; font-size: var(--fs-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .src-head { display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; background: var(--card); padding: 10px var(--sp-4); margin: calc(-1 * var(--sp-4)) calc(-1 * var(--sp-4)) var(--sp-4); border-bottom: 1px solid var(--line); z-index: 2; font-size: var(--fs-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
   .src-inner { padding: var(--sp-4) var(--sp-4) var(--sp-7); }
   .talk { padding-right: 0; }  /* no map here to keep clear of */
   .talk-inner { padding: var(--sp-3) var(--sp-4) 80px; }
@@ -259,7 +259,7 @@ body:not(.m-col) .open-src, body:not(.m-col) .col-only { display: none; }
 .shorts > .cm { font-size: var(--fs-body); }
 
 /* Thread map: gray, with the answer on screen in red. Many small colors at the edge would only flicker. */
-.outline { position: fixed; right: 3px; top: var(--map-top, 70px); bottom: 8px; width: 5px; display: flex; flex-direction: column; gap: 2px; z-index: 30; }
+.outline { position: fixed; right: calc(3px + var(--bar, 0px)); top: var(--map-top, 70px); bottom: 8px; width: 5px; display: flex; flex-direction: column; gap: 2px; z-index: 30; }
 .outline i { display: block; min-height: 2px; border-radius: 2px; background: color-mix(in srgb, var(--ink) calc(var(--o) * 45%), var(--bg)); cursor: pointer; }
 .outline i.f { background: var(--soft2); }
 .outline i { transition: background .2s; }
@@ -275,6 +275,7 @@ body:not(:has(.cm-list > .cm.d0:nth-of-type(4))) .fab { display: none; }
 .ar-title { overflow-wrap: anywhere; font-size: var(--fs-ar-title); line-height: 1.18; font-weight: 700; margin: var(--sp-2) 0 var(--sp-1); letter-spacing: -.01em; text-wrap: balance; }
 .pic-title { font-family: var(--serif); margin: 0 0 var(--sp-3); }
 .ar-by { font-family: var(--sans); font-size: var(--fs-meta); font-weight: 500; }
+.src :is(.ar-title, .ar-by) + .ar-body { margin-top: var(--sp-3); }
 
 .ar-dek { font-style: italic; font-size: calc(var(--fs-article) * 1.06); line-height: var(--lh-article); margin: var(--sp-2) 0; color: var(--muted); }
 .ar-start { font-family: var(--sans); font-size: var(--fs-meta); margin: 0 0 var(--sp-1); }
@@ -398,6 +399,9 @@ body:not(:has(.cm-list > .cm.d0:nth-of-type(4))) .fab { display: none; }
 .alt-src .open-src, .alt-src :is(.src-fail, .embed-box):not(.src-alt *), .alt-src .pp > .pp-body, .alt-src .pp > .more,
 .alt-src .pp > .pp-video, .alt-src .pp > .clip, .alt-src .pp > .gif, .alt-src .pp > .pp-image, .alt-src .pp-image.col-only, .alt-src .gif.col-only { display: none; }
 .src-from { display: flex; gap: 8px; align-items: center; margin: var(--sp-3) 0; font-size: var(--fs-meta); color: var(--muted); }
+.src-post { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } /* the card has it whole */
+/* On a phone the post's title has a line of its own, under its sub. */
+@media (max-width: 700px) { .src-from { flex-wrap: wrap; gap: 6px 8px; margin: 0 0 var(--sp-5); } .src-post { order: 1; flex: 1 0 100%; } }
 
 .apart-btn { margin-left: auto; font-size: 11.5px; padding: 1px 8px; opacity: .6; white-space: nowrap; }
 .apart-btn:hover { opacity: 1; color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }

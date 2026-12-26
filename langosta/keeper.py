@@ -16,6 +16,7 @@ from .library import LIVE_HOURS
 from .log import log
 from .parse import text
 from .posts import age_text, is_outside, posted_at
+from .redlib import RedditError
 from .stories import source_row
 
 HOUR = 3600
@@ -100,8 +101,15 @@ class Keeper:
         """Whether the copy of one post now has all there is."""
         pid = post["id"]
         copy = self.store.copy(pid, kept_id)
+        is_current = True
         if copy is None or self._is_behind(*copy):
-            thread = self.library.load(pid, calmly=True)
+            try:
+                thread = self.library.load(pid, calmly=True)
+            except RedditError as error:
+                if copy is None:
+                    raise
+                is_current = False  # the article and the pictures may still be had
+                log("keeping", pid, "without its newest comments:", error)
             if copy is None:
                 self.store.save_copy(pid, kept_id, thread=thread, at=self.clock())
         own = self.store.copy(pid, kept_id)[1]["post"]
@@ -109,7 +117,7 @@ class Keeper:
         whole = not is_outside(link) or self._copy_article(pid, kept_id, link)
         for path in _pictures(own, post):
             whole = self._save_file(path, kept_id) and whole
-        return whole
+        return whole and is_current
 
     def _is_behind(self, at, thread):
         """Whether a thread copied at `at` may have grown since. One last load comes when it is over."""

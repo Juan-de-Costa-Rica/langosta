@@ -54,6 +54,7 @@ export function threadMap(scroller) {
   };
   const draw = () => {
     if (getComputedStyle(strip).display === "none") return; // a phone has no map
+    strip.style.setProperty("--bar", `${scroller.offsetWidth - scroller.clientWidth}px`); // the width of its scrollbar
     const all = answers();
     const sizes = all.map((answer) => Math.max(1, answer.textContent.length));
     const total = sizes.reduce((a, b) => a + b, 0);

@@ -14,6 +14,7 @@ from pathlib import Path
 from unittest import mock
 
 from langosta import page_text, parse, posts, ranking, reader_view, redlib, speech, stills, stories, web_client
+from langosta.library import with_the_missing
 from langosta.settings import STARTER, Settings, SettingsError, Topic
 from langosta.store import Habits, Store
 
@@ -24,6 +25,36 @@ NOW = posts.parse_time("Nov 12 2026, 14:00:00 UTC")
 
 def row(pid, sub="news", comments=100, when="Nov 12 2026, 14:00:00 UTC", **facts):
     return {"id": pid, "sub": sub, "comments_n": comments, "when": when, "title": pid, **facts}
+
+
+
+class KeptComments(unittest.TestCase):
+    @staticmethod
+    def comments(outline):
+        """"a a1 a11" as comments: the letter is an answer, each digit after it one reply deeper."""
+        return [{"id": name, "depth": len(name) - 1} for name in outline.split()]
+
+    def joined(self, copied, live):
+        return " ".join(comment["id"] for comment in with_the_missing(self.comments(copied), self.comments(live)))
+
+    def test_what_left_the_page_goes_back_where_it_stood(self):
+        for copied, live, both in (("a b c", "b c", "a b c"), ("a b c", "a b", "a b c"), ("a b c", "a c", "a b c"), ("a a1 a2 b", "a a2 b", "a a1 a2 b"),
+                                   ("a a1 a11 a2 b", "b", "a a1 a11 a2 b"), ("a a1 b", "a a1 a11 b b1", "a a1 a11 b b1"), ("a a1 a2 b", "a a1 a11 b", "a a1 a11 a2 b"),
+                                   ("a b b1 c", "", "a b b1 c"), ("", "a a1", "a a1"), ("a b", "c b a", "c b a"), ("a a1 b", "b b1 a", "b b1 a a1")):
+            self.assertEqual(self.joined(copied, live), both, (copied, live))
+
+    def test_replies_keep_their_parent_whatever_is_missing(self):
+        pick = random.Random(5)
+        outline = "a a1 a11 a12 a2 a21 a211 b b1 b2 b21 c d d1 d11 d111 d2".split()
+        for _ in range(300):
+            live = [name for name in outline if pick.random() < .6]
+            live = [name for name in live if all(name[:n] in live for n in range(1, len(name)))]
+            above, depths = [], self.joined(" ".join(outline), " ".join(live)).split()
+            self.assertEqual(sorted(depths), sorted(outline))
+            for name in depths:
+                del above[len(name) - 1:]
+                self.assertEqual("".join(above[-1:]), name[:-1])
+                above.append(name)
 
 
 class Parsing(unittest.TestCase):

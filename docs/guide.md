@@ -93,8 +93,10 @@ At home, leave `LISTEN_ON` out if you also want to open it on your own network w
 ## Another port
 
 Port 8080 already taken? Put `PORT=8090` (or whatever is free) in a file named `.env` next to `compose.yaml` and start it
-again. Then use that number wherever I say 8080. On Windows, make that file with `Add-Content .env "PORT=8090"`, because
-Notepad likes to call it `.env.txt` and then it doesn't work.
+again. Then use that number wherever I say 8080. This makes the file:
+
+- Windows: `Add-Content .env "PORT=8090"`. Notepad likes to call it `.env.txt`, and then it doesn't work.
+- Mac or Linux: `echo "PORT=8090" >> .env`
 
 ## Settings
 
@@ -122,11 +124,11 @@ If a site won't give up an article, Langosta also checks the Wayback Machine for
 
 ## Keeping a post
 
-The bookmark at the top of a post keeps it. With a mouse there's one next to the ✕ on the list too. Click it again to let the
-post go.
+The bookmark at the top of a post keeps it. With a mouse and a wide window there's one next to the ✕ on the list too.
+Click it again to let the post go.
 
-What you keep is a copy on your own computer: the post, its comments, the article and the post's own pictures. For two days it
-keeps up with the new comments, then it stays as it is. If Reddit removes the post, your copy stays. Videos aren't copied, so
+What you keep is a copy on your own computer: the post, its comments, the article and the post's own pictures. Until the
+post is two days old it keeps up with the new comments, then it stays as it is. If Reddit removes the post, your copy stays. Videos aren't copied, so
 those play only as long as they're online.
 
 Your kept posts are behind the bookmark next to the cog, which shows up with the first one. They live in the `data` volume, not

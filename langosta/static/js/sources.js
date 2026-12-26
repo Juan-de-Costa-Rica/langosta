@@ -28,8 +28,7 @@ export function ownSource(page) {
     onFold: () => {},
   };
   if (post.kind === "article") own.card = split.knownBad ? failCard(post, data.article_state) : articleCard(split, post, null);
-  const paneHead = el("div", { class: "src-head" }, el("span", {}, split.sourceName),
-    el("button", { class: "tool", onclick: () => split.setOpen(false) }, "‹ Back to comments"));
+  const paneHead = backToComments(split);
   if (post.kind === "image") {
     const urls = post.gallery && post.gallery.length ? post.gallery : [post.image];
     pane.append(paneHead, el("h2", { class: "ar-title pic-title" }, post.title), ...pictures(urls), urls.every(isGif) ? "" : el("div", { class: "hint" }, "Click a picture to zoom to full size."));
@@ -44,6 +43,12 @@ export function ownSource(page) {
     loadArticle(page, own, paneHead);
   }
   return own;
+}
+
+/** On a phone the source covers the comments, so its first line leads back to them. A wide screen hides it. */
+export function backToComments(split) {
+  return el("div", { class: "src-head" }, el("span", {}, split.sourceName),
+    el("button", { class: "tool", onclick: () => split.setOpen(false) }, "‹ Back to comments"));
 }
 
 async function loadArticle(page, own, paneHead) {

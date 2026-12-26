@@ -7,6 +7,7 @@ import http.client
 import json
 import re
 import tempfile
+import sqlite3
 import threading
 import time
 import unittest
@@ -1054,6 +1055,31 @@ class Kept(AppTest):
         self.assertEqual(self.app.store.file("/img/dance.gif")[0], "image/gif")
         self.fake.errors["/img/"] = (404, "gone")
         self.assertEqual(self.call("/still/img/dance.gif")[2], GIF_STILL + b";")
+
+    def test_the_article_is_copied_even_when_reddit_refuses(self):
+        self.page("/posts/bridge1")
+        self.app.store._write("UPDATE threads SET at = at - 86400")
+        self.app.library._recent.clear()
+        self.app.store._write("DELETE FROM articles")
+        self.fake.errors["/comments/"] = (404, "Error: Reddit blocked this request (403 Forbidden)")
+        with mock.patch("langosta.keeper.log"):
+            self.keep("bridge1")
+        self.assertTrue(self.app.store.copied_article("bridge1"))
+        self.assertFalse(self.app.store.kept_post("bridge1")["settled"])
+
+    def test_a_full_disk_does_not_hide_the_live_page_of_a_kept_post(self):
+        self.keep("text1")
+        self.reddit_changes("text1", body="<p>And now it says more.</p>")
+        write = self.app.store._write
+
+        def full(sql, *values, **options):
+            if "kept_copies" in sql:
+                raise sqlite3.OperationalError("database or disk is full")
+            return write(sql, *values, **options)
+        with mock.patch.object(self.app.store, "_write", full), mock.patch("langosta.store.log"):
+            page = self.page("/posts/text1")
+            self.assertEqual(self.call("/posts/picture1/keep", {})[0], 204)
+        self.assertIn("says more", page["post"]["body"])
 
     def test_what_could_not_be_copied_is_tried_again(self):
         self.app.store._write("DELETE FROM threads")

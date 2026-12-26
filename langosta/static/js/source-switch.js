@@ -2,7 +2,7 @@
 
 import { chip, data, el } from "./dom.js";
 import { splitButton, storyColor, storyThread, subsOf } from "./story.js";
-import { foldHead, setFolded } from "./sources.js";
+import { backToComments, foldHead, setFolded } from "./sources.js";
 import { sourceFor, sourceLabel } from "./source-content.js";
 import { closePlayers, pausePlayers } from "./video.js";
 
@@ -84,7 +84,7 @@ export function sourceSwitch(page, own) {
     const fill = (make, label) => {
       closePlayers(pane);
       closePlayers(inline);
-      pane.replaceChildren(paneHead(postsOf(other)), ...make());
+      pane.replaceChildren(backToComments(split), paneHead(postsOf(other)), ...make());
       inline.replaceChildren(foldHead(label, inline, paint, splitButton(...postsOf(other))), ...make());
     };
     const label = sourceLabel(other);
@@ -135,7 +135,7 @@ function sourceButton(posts, onclick) {
 /** In the split the card's headline sits in the other column, so the pane names the post. */
 function paneHead(posts) {
   const post = posts[0];
-  return el("div", { class: "src-from" }, chip(post, { color: storyColor(post.sub) }), el("span", {}, post.title), splitButton(...posts));
+  return el("div", { class: "src-from" }, chip(post, { color: storyColor(post.sub) }), el("span", { class: "src-post", title: post.title }, post.title), splitButton(...posts));
 }
 
 function failure(post, error) {
