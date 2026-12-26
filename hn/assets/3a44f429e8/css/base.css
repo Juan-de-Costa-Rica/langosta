@@ -1,0 +1,190 @@
+/* Fonts, colors, sizes and the parts every page shares. Load order: base, list, post, settings, read-picker. */
+
+@font-face { font-family: "Newsreader"; src: url("../fonts/Newsreader.var.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "InterVar"; src: url("../fonts/Inter.var.woff2") format("woff2-variations"), url("../fonts/Inter.var.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+
+:root {
+  --bg: #f7f7f5; --card: #ffffff; --ink: #1c1c1e; --muted: #6b6b70; --line: #e6e6e3; --accent: #bf331f; --on-accent: #fff;
+  color-scheme: light;
+
+  /* Type */
+  --serif: "Newsreader", "Iowan Old Style", "Charter", Georgia, serif;
+  --sans: "InterVar", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --fs-xs: .75rem;          /* badges, the floor */
+  --fs-meta: .75rem;        /* names' line, ages, scores */
+  --fs-ui: .8125rem;        /* buttons, tabs, labels */
+  --fs-body: .9375rem;      /* comments */
+  --fs-post: .9375rem;
+  --fs-article: 1.0625rem;
+  --fs-h3: 1.0625rem;
+  --fs-title: 1.1875rem;    /* post title */
+  --fs-ar-title: 1.5rem;
+  --lh-body: 1.38; --lh-article: 1.6;
+  font-family: var(--sans);
+
+  /* Space */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px; --sp-7: 48px;
+  --para: .85em;            /* between paragraphs of one comment */
+  --gut: 40px;              /* gutter per reply level */
+  --gap-answer: 26px;       /* between top-level answers */
+  --gap-reply: 16px;        /* between replies */
+  --gap-block: 16px;        /* between post, card and comments */
+  --measure: 90ch; --ar-measure: 70ch;
+
+  /* Corners: pictures and tags, controls, boxes. Only what floats over the page is a pill. */
+  --r-pic: 4px; --r: 8px; --r-box: 10px;
+
+  /* Mixes of the ink */
+  --ink2: color-mix(in srgb, var(--ink) 88%, var(--bg));
+  /* How much white joins the color of a topic or a sub: dark paper swallows blue and purple. */
+  --lift: 0%;
+  --tone: 50%;             /* of that color in bars and lines, the rest is paper */
+  --soft: color-mix(in srgb, var(--ink) 4%, transparent);
+  --soft2: color-mix(in srgb, var(--ink) 8%, transparent);
+  --hair: color-mix(in srgb, var(--ink) 10%, transparent);
+  --picked: color-mix(in srgb, var(--accent) 9%, var(--card));
+}
+/* Dark by the system setting unless Light was picked, or always when Dark was. */
+:root[data-theme="dark"] { --bg: #121214; --card: #1a1a1e; --ink: #e8e8ec; --muted: #9a9aa4; --line: #2a2a30; --accent: #ff6a4d; --on-accent: #1c1c1e; --lift: 26%; --tone: 74%; color-scheme: dark; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #121214; --card: #1a1a1e; --ink: #e8e8ec; --muted: #9a9aa4; --line: #2a2a30; --accent: #ff6a4d; --on-accent: #1c1c1e; --lift: 26%; --tone: 74%; color-scheme: dark; }
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: var(--fs-body); line-height: 1.45; -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+img { display: block; max-width: 100%; }
+.muted { color: var(--muted); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* A sub's name with its colored dot. */
+.chip {
+  display: inline-flex; align-items: baseline; gap: .35em; font-size: .78rem; font-weight: 600;
+  color: var(--ink); white-space: nowrap;
+}
+.chip::before { align-self: center; }
+.chip::before { content: ""; width: .5em; height: .5em; border-radius: 50%; background: color-mix(in srgb, #fff var(--lift), var(--c)); }
+.kicker { font-size: var(--fs-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+
+/* Buttons */
+.tool { font: inherit; font-size: var(--fs-ui); font-weight: 500; border: 1px solid var(--hair); background: var(--card); color: var(--ink); border-radius: var(--r); padding: 5px 11px; cursor: pointer; line-height: 1.2; transition: background .18s, color .18s, border-color .18s; }
+.tool:active, .main-btn:active, .fab:active { transform: scale(.97); }
+.tool:hover { border-color: color-mix(in srgb, var(--ink) 25%, transparent); }
+/* Picked: a breath of the lobster's red. */
+.tool.on { background: var(--picked); color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, var(--card)); font-weight: 600; }
+.seg { display: inline-flex; }
+.tool:has(> .sign) { display: inline-flex; align-items: center; gap: 5px; }
+.seg .tool { border-radius: 0; }
+.seg .tool + .tool { margin-left: -1px; }
+.seg .tool.on, .seg .tool:hover { position: relative; z-index: 1; }
+.seg .tool:first-child { border-radius: var(--r) 0 0 var(--r); }
+.seg .tool:last-child { border-radius: 0 var(--r) var(--r) 0; }
+
+/* The one button that matters on a page. */
+.main-btn { display: inline-flex; align-items: center; gap: 6px; border: 0; border-radius: 99px; background: var(--accent); color: var(--on-accent); font: 600 var(--fs-ui)/1.2 var(--sans); padding: 8px 16px; cursor: pointer; transition: background .15s; }
+.main-btn:hover { background: color-mix(in srgb, var(--accent) 88%, var(--ink)); }
+.main-btn:disabled { opacity: .6; cursor: default; }
+
+/* A sign beside words is as tall as they are. What opens has one arrow, which turns. */
+.sign { flex: none; width: 1em; height: 1em; vertical-align: -.125em; }
+summary { list-style: none; cursor: pointer; }
+summary::-webkit-details-marker { display: none; }
+summary::before, .topic-name::after { content: ""; display: inline-block; flex: none; width: 5px; height: 5px; margin: 0 9px 2px 2px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); transition: transform .15s; }
+[open] > summary::before, .topic-name[aria-expanded=true]::after { transform: translateY(-1px) rotate(45deg); }
+@media (prefers-reduced-motion: reduce) { summary::before, .topic-name::after { transition: none; } }
+.th-back { font-size: var(--fs-ui); font-weight: 600; color: var(--accent); }
+@media (pointer: coarse) { .home-head .th-back, .bar > .th-back { padding: 12px 0; margin-block: -12px; } }
+
+/* The page column and masthead of the list and Settings */
+.home-wrap { max-width: 940px; margin: 0 auto; padding: var(--sp-5) var(--sp-4) var(--sp-7); }
+.home-head { display: flex; align-items: end; justify-content: space-between; gap: var(--sp-4); padding-bottom: var(--sp-2); border-bottom: 3px double var(--ink); margin-bottom: var(--sp-3); }
+.home-head h1 { display: flex; align-items: baseline; gap: .2em; margin: 0; font-family: var(--serif); font-size: 2.5rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.05; }
+.home-head h1 a { display: flex; align-items: baseline; gap: .2em; }
+.home-head .kicker { letter-spacing: .14em; margin-bottom: 4px; }
+.head-right { display: flex; gap: var(--sp-2); align-items: center; margin-bottom: 6px; } /* level with the name; browsers disagree on the baseline of a picture */
+/* Phones: the name stays on one line. */
+@media (max-width: 700px) { .home-head h1 { font-size: 2rem; white-space: nowrap; } }
+@media (max-width: 420px) { .home-head { gap: var(--sp-2); } .home-head h1 { font-size: 1.75rem; } }
+.mast-mark { height: .78em; width: auto; flex: none; transition: transform .35s cubic-bezier(.3, 1.7, .5, 1); }
+/* The lobster of a masthead leans when its link is pointed at. */
+@media (hover: hover) { h1 a:hover .mast-mark { transform: rotate(-9deg) scale(1.07); } }
+@media (prefers-reduced-motion: reduce) { .mast-mark { transition: none; } }
+
+.notice { padding: var(--sp-4); border: 1px solid var(--hair); border-radius: var(--r-box); background: var(--card); }
+.notice.trouble { padding: var(--sp-2) var(--sp-3); font-size: var(--fs-ui); }
+.notice.trouble a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+
+/* A video: its still picture and a Play button, then the browser's own controls. */
+.clip { position: relative; width: fit-content; max-width: 100%; }
+.clip:has(> .pp-video), .clip:has(> .big-img) { width: 100%; }
+.clip video { display: block; max-width: 100%; background: #000; }
+.clip-fail { margin: 0; padding: var(--sp-4); border: 1px solid var(--hair); border-radius: var(--r-box); }
+.clip-play { position: absolute; inset: 0; display: grid; place-items: center; width: 100%; border: 0; background: transparent; color: #fff; cursor: pointer; }
+.clip-play i { display: grid; place-items: center; width: 60px; height: 60px; padding-left: 3px; border-radius: 50%; background: rgba(0, 0, 0, .62); font-size: 28px; transition: background .15s; }
+.clip-play:hover i { background: rgba(0, 0, 0, .8); }
+.clip-play i.word { padding: 0; font: 700 17px/1 var(--sans); letter-spacing: .02em; }
+/* Said once, as the video starts, so nobody looks for the mute button. */
+.no-sound { position: absolute; top: 10px; left: 10px; padding: 4px 8px; border-radius: var(--r-pic); background: rgba(0, 0, 0, .62); color: #fff; font-size: var(--fs-xs); font-weight: 600; pointer-events: none; animation: no-sound 4s ease forwards; }
+@keyframes no-sound { 0%, 80% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+
+/* A GIF: its still, the moving one over it, and a mark while it stands. */
+.gif { position: relative; display: inline-block; max-width: 100%; padding: 0; border: 0; border-radius: var(--r-pic); overflow: hidden; background: none; font: inherit; vertical-align: top; cursor: pointer; }
+.gif > img:is(img) { margin: 0; border-radius: 0; cursor: pointer; }
+.gif > .moving:is(img) { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; object-fit: contain; background: none; }
+.gif-mark { position: absolute; left: 8px; bottom: 8px; padding: 3px 6px; border-radius: var(--r-pic); background: rgba(0, 0, 0, .65); color: #fff; font: 700 11px/1.2 var(--sans); letter-spacing: .03em; transition: opacity .2s; }
+.gif-mark::before { content: "GIF"; }
+.gif-mark.failed::before { content: "Try again"; }
+.gif:hover .gif-mark { background: rgba(0, 0, 0, .85); }
+/* A post's own GIF may be taller than the screen, so its mark is where the player has its button. */
+:is(.big-img, .pp-gif) > .gif-mark { left: 50%; top: min(50%, 40vh); bottom: auto; display: grid; place-items: center; width: 60px; height: 60px; padding: 0; border-radius: 50%; translate: -50% -50%; font-size: 17px; }
+:is(.big-img, .pp-gif) > .gif-mark.failed { width: auto; height: auto; padding: 10px 14px; border-radius: 99px; font-size: 13px; }
+.gif.playing:not(.loading) .gif-mark { opacity: 0; }
+.gif.loading .gif-mark { animation: gif-wait 1s ease-in-out infinite alternate; }
+@keyframes gif-wait { to { opacity: .35; } }
+.clip-play:focus-visible { outline-width: 3px; outline-offset: -3px; }
+
+/* Forms on one line: a box, a button, and a note under them */
+.set-form { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; }
+.set-form input { flex: 1 1 260px; min-width: 0; font: inherit; font-size: var(--fs-ui); color: var(--ink); background: var(--card); border: 1px solid var(--hair); border-radius: var(--r); box-sizing: border-box; height: 32px; padding: 0 10px; }
+.set-form .tool { min-height: 32px; }
+.set-form .main-btn { min-height: 32px; border-radius: var(--r); }
+::placeholder { color: var(--muted); opacity: 1; }
+.set-form input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+.form-note { flex-basis: 100%; font-size: var(--fs-meta); }
+.how-to { margin: var(--sp-2) 0 var(--sp-3); font-size: var(--fs-ui); }
+.how-to summary { font-weight: 600; }
+.how-to li { margin: 4px 0; }
+
+/* Nothing here: the end of the list, waiting, no such page and errors */
+.finished { max-width: 560px; margin: 10vh auto 0; padding: 0 var(--sp-4); text-align: center; }
+.fin-rule { width: 64px; margin: 0 auto var(--sp-5); border-top: 3px double var(--ink); }
+.finished h2 { font-family: var(--serif); font-size: 2rem; line-height: 1.15; font-weight: 700; letter-spacing: -.015em; margin: 0 0 var(--sp-3); }
+.finished p { margin: 0 0 var(--sp-2); }
+
+/* A finger needs more room than a pointer. */
+@media (pointer: coarse) { .tool, .set-form .tool, .set-form .main-btn { min-height: 36px; } body .set-form input, body .cm-tools input { height: 36px; box-sizing: border-box; } .sub-switch::before { content: ""; position: absolute; inset: -11px -8px; } }
+
+/* A browser that brings its own colors: what is picked or on keeps a sign of it. */
+@media (forced-colors: active) {
+  .tool.on, .sub-switch:not(.is-off), .main-btn, .mix-bar i:not(.off), .mix-chip:not(.off)::before, .chip::before, .meter-dots i, .outline i.on { forced-color-adjust: none; }
+  .tool.on, .sub-switch:not(.is-off) { background: Highlight; color: HighlightText; }
+  .sub-switch { outline: 1px solid ButtonText; }
+  .tp-tile.on { outline: 3px solid Highlight; }
+  .post-pill.off { border-color: Canvas; }
+}
+
+/* The paper: it has no settings, and its stories are all from one site. */
+.cog, .apart-btn, .chip, .modes { display: none !important; }
+.ar .ar-img { width: auto; max-width: 100%; max-height: min(70vh, 560px); object-fit: contain !important; }
+.on-hn { font-size: 13px; }
+.paper-says { margin: var(--sp-2) 0 0; color: var(--muted); font-size: var(--fs-ui); line-height: 1.5; }
+.pp-facts:first-child { white-space: nowrap; }  /* a story's age and count stay on one line */
+.paper-foot { max-width: 940px; margin: 0 auto; padding: 0 var(--sp-4) var(--sp-7); font-size: var(--fs-ui); line-height: 1.5; }
+.paper-foot > div { padding-top: var(--sp-5); border-top: 3px double var(--ink); }
+.paper-foot h2 { margin: 0 0 var(--sp-2); font: 700 1.5rem/1.2 var(--serif); letter-spacing: -.01em; }
+.paper-foot p { max-width: 60ch; margin: 0 0 var(--sp-3); }
+.paper-foot .small { margin-top: var(--sp-5); color: var(--muted); font-size: var(--fs-meta); }
+.paper-foot a { color: var(--accent); font-weight: 600; }
+.plain { max-width: 720px; margin: 0 auto; padding: 16px 20px; line-height: 1.5; }
+.plain a { color: var(--accent); }
+.plain li { margin: 0 0 12px; }
