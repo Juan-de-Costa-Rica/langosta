@@ -58,6 +58,13 @@ class Demo(unittest.TestCase):
                     self.assertIn(f'id="{anchor}"', text, "a link of the menu that leads nowhere")
                 self.assertNotIn("{{", text)
 
+    def test_links_into_the_repos_pages_find_their_heading(self):
+        root = Path(build.__file__).parent.parent
+        for page in Path(build.__file__).parent.glob("*.html"):
+            for file, anchor in re.findall(r'\{\{REPO\}\}(?:/blob/main/([\w./-]+))?#([\w-]+)"', page.read_text()):
+                heads = re.findall(r"(?m)^#+ (.+)$", (root / (file or "README.md")).read_text())
+                self.assertIn(anchor, [re.sub(r"[^\w -]", "", head.lower()).replace(" ", "-") for head in heads], f"{page.name} links to it")
+
     def test_the_guides_have_the_front_pages_looks(self):
         with tempfile.TemporaryDirectory() as folder:
             build.save_front(Path(folder))
