@@ -11,8 +11,8 @@ I was spending too much time on Reddit. I still wanted the good stuff, but there
 has a last page, so I made a Reddit reader that has one too. Langosta picks the posts that stand out in the subs you
 follow and puts them on one list. You read it, and then you're done.
 
-The [demo](https://langosta.online/demo/) shows the whole app with made-up posts. For something real, read
-[The HN Paper](https://langosta.online/hn/): Langosta makes it from Hacker News every morning, and you can read it on the web.
+Try the [demo](https://langosta.online/demo/), with made-up posts, or read [The HN Paper](https://langosta.online/hn/), made
+from Hacker News every morning.
 
 - **The list ends.** Every topic has a few spots. If nothing good happened today, a spot stays empty.
 - **Comments, not upvotes.** A post gets in when people talk about it more than its own sub usually does, so a small sub

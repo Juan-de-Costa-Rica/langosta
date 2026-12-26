@@ -134,10 +134,9 @@ footer { margin-top: clamp(56px, 8vw, 92px); padding: 20px 0 40px; border-top: 3
 <main>
   <section class="hero">
     <h1>Read Reddit like a morning paper.</h1>
-    <p>A newspaper has a last page. Reddit doesn't, so I made a reader that has one. Langosta picks what people talk about most in the subs you follow, by comments, not upvotes, and puts it on one list. You read it, and then you're done. It runs on your own machine, with no account, no ads and no tracking.</p>
+    <p>A newspaper has a last page. Reddit doesn't, so I made a reader that has one. Langosta puts what your subs talk about most on one list. You read it, and then you're done.</p>
     <div class="actions"><a class="button first" href="/demo/">Try the demo</a><a class="button" href="#install">Install it</a></div>
-    <p class="small">Want to read something real right now? <a href="/hn/">Today's Hacker News, made with Langosta</a>.</p>
-    <p class="small">Free for personal use. With Docker running, it's one small file and about a minute to your first list.</p>
+    <p class="small">Runs on your own machine. No account, no ads, no tracking.</p>
   </section>
   <div class="shot trailer">
     <img src="/trailer/poster-1200.webp" srcset="/trailer/poster-800.webp 800w, /trailer/poster-1200.webp 1200w, /trailer/poster-1920.webp 1920w" sizes="(max-width: 1120px) calc(100vw - 40px), 1080px" width="1920" height="1080" fetchpriority="high" alt="">
@@ -149,11 +148,11 @@ footer { margin-top: clamp(56px, 8vw, 92px); padding: 20px 0 40px; border-top: 3
     <div class="intro">
       <h2>One story, every sub's comments</h2>
       <div>
-        <p>The same news gets posted in five different subs, and the good comments are spread over all of them. Langosta puts them on one page. Every sub has its own color, so you always know who's talking.</p>
+        <p>The same news gets posted in five subs, and the good comments are spread over all of them. Langosta puts them on one page, each sub in its own color.</p>
         <ul>
-          <li>Turn a sub on or off with a click, or read just one.</li>
+          <li>Turn subs on and off, or read just one.</li>
           <li>Switch between the articles they linked to.</li>
-          <li>Pick where it looks: only your subs, or anywhere on Reddit that posted the same link. Or turn it off.</li>
+          <li>Look only in your own subs, or anywhere on Reddit.</li>
         </ul>
       </div>
     </div>
@@ -165,20 +164,10 @@ footer { margin-top: clamp(56px, 8vw, 92px); padding: 20px 0 40px; border-top: 3
 
   <section class="part">
     <div class="intro">
-      <h2>The article and the comments, side by side</h2>
-      <div>
-        <p>No more jumping between tabs. The article opens right next to what people say about it, or stacked above if you like that better.</p>
-      </div>
-    </div>
-    <picture class="shot"><source srcset="/shots/post-dark-1860.webp 1860w, /shots/post-dark-1200.webp 1200w, /shots/post-dark-800.webp 800w" sizes="(max-width: 1120px) calc(100vw - 40px), 1080px" media="(prefers-color-scheme: dark)"><img src="/shots/post-800.webp" srcset="/shots/post-1860.webp 1860w, /shots/post-1200.webp 1200w, /shots/post-800.webp 800w" sizes="(max-width: 1120px) calc(100vw - 40px), 1080px" width="1860" height="1200" loading="lazy" alt="A post: the article on the left, the comments of five subs on the right"></picture>
-  </section>
-
-  <section class="part">
-    <div class="intro">
       <h2>Picked by comments, not upvotes</h2>
       <div>
-        <p>A post gets on the list when people really talk about it. Langosta compares its comments with what its own sub usually gets, so a small sub can beat a huge one. Every topic has a few spots. If nothing good happened today, a spot just stays empty.</p>
-        <p>Topics, subs, words you never want to see, how picky it is: all yours to set. Langosta also notices which topics you open most and gives them more room. A few posts come from Reddit's Popular page, in Reddit's own order, so you don't miss the big stuff. Set that to zero if you don't want it.</p>
+        <p>Langosta compares a post's comments with what its own sub usually gets, so a small sub can beat a huge one. If nothing good happened today, a spot stays empty.</p>
+        <p>You set the topics, the subs, the words you never want to see, and how picky it is. A few posts come straight from Reddit's Popular page. You can turn that off.</p>
       </div>
     </div>
     <div class="both">
@@ -187,16 +176,23 @@ footer { margin-top: clamp(56px, 8vw, 92px); padding: 20px 0 40px; border-top: 3
     </div>
   </section>
 
-  <section class="part" id="try">
+  <section class="part">
     <div class="intro">
-      <h2>Two ways to try it, nothing to install</h2>
+      <h2>The article and the comments, together</h2>
       <div>
-        <p>One shows you the app. The other is something you can read every day.</p>
+        <p>No more jumping between tabs. Put the article above the comments, or beside them.</p>
       </div>
     </div>
+    <picture class="shot"><source srcset="/shots/post-dark-1860.webp 1860w, /shots/post-dark-1200.webp 1200w, /shots/post-dark-800.webp 800w" sizes="(max-width: 1120px) calc(100vw - 40px), 1080px" media="(prefers-color-scheme: dark)"><img src="/shots/post-800.webp" srcset="/shots/post-1860.webp 1860w, /shots/post-1200.webp 1200w, /shots/post-800.webp 800w" sizes="(max-width: 1120px) calc(100vw - 40px), 1080px" width="1860" height="1200" loading="lazy" alt="A post: the article on the left, the comments of five subs on the right"></picture>
+  </section>
+
+  <section class="part" id="try">
+    <div class="intro">
+      <h2>Try it now, nothing to install</h2>
+    </div>
     <dl class="ways">
-      <div><dt>The demo</dt><dd>All of Langosta with a day of made-up Reddit posts. Open stories, switch subs, change the settings. It's what you get when you install it, only the posts never change.</dd><dd><a href="/demo/">Try the demo</a></dd></div>
-      <div><dt>The HN Paper</dt><dd>Real news. Every morning Langosta picks the Hacker News stories people talked about most and puts them on one list, with their comments. Hacker News lets anyone show its stories, so this one can be a web page. Reddit doesn't, so for your subs you run Langosta at home.</dd><dd><a href="/hn/">Read today's paper</a></dd></div>
+      <div><dt>The demo</dt><dd>The whole app, with made-up Reddit posts.</dd><dd><a href="/demo/">Try the demo</a></dd></div>
+      <div><dt>The HN Paper</dt><dd>Real Hacker News stories, picked by Langosta. New every morning.</dd><dd><a href="/hn/">Read today's paper</a></dd></div>
     </dl>
   </section>
 
@@ -204,7 +200,7 @@ footer { margin-top: clamp(56px, 8vw, 92px); padding: 20px 0 40px; border-top: 3
     <div class="intro">
       <h2>Install</h2>
       <div>
-        <p>You need Docker and a computer that's on when you want to read: a home server, a Raspberry Pi, or just the one you're using now. Home is the safest place for it, because Reddit blocks some data centers. Want it on a rented server? <a href="{{REPO}}/blob/main/docs/vps.md">Here is how</a>.</p>
+        <p>You need Docker and a computer that's on when you want to read: a home server, a Raspberry Pi, or the one you're using now. Reddit blocks some data centers, so home is best. Want it on a rented server? <a href="{{REPO}}/blob/main/docs/vps.md">Here is how</a>.</p>
         <p>Never used Docker? Get <a href="https://docs.docker.com/get-started/get-docker/">Docker Desktop</a> for Windows or a Mac, or <a href="https://docs.docker.com/engine/install/">Docker Engine</a> for Linux and the Pi (64-bit), and start it.</p>
       </div>
     </div>
@@ -212,25 +208,24 @@ footer { margin-top: clamp(56px, 8vw, 92px); padding: 20px 0 40px; border-top: 3
       <li>Open a terminal and run these lines:<div class="code"><pre>mkdir langosta
 cd langosta
 curl -O https://raw.githubusercontent.com/Juan-de-Costa-Rica/langosta/main/compose.yaml
-docker compose up -d</pre><button type="button" data-copy hidden>Copy</button></div><p>On Windows, use PowerShell and these ones:</p><div class="code"><pre>mkdir langosta
+docker compose up -d</pre><button type="button" data-copy hidden>Copy</button></div><p>On Windows, in PowerShell:</p><div class="code"><pre>mkdir langosta
 cd langosta
 curl.exe -O https://raw.githubusercontent.com/Juan-de-Costa-Rica/langosta/main/compose.yaml
 docker compose up -d</pre><button type="button" data-copy hidden>Copy</button></div></li>
       <li>Open <b>http://localhost:8080</b>. Give it about a minute to make the first list.</li>
-      <li>It starts with some subs to get you going. Go to Settings (the cog at the top right) and put in your own.</li>
+      <li>Put in your own subs in Settings, the cog at the top right.</li>
     </ol>
-    <p>It comes back whenever Docker does. The <a href="{{REPO}}#day-to-day">guide</a> shows how to update it, change the port or remove it.</p>
+    <p>The <a href="{{REPO}}#day-to-day">guide</a> shows how to update it, change the port or remove it.</p>
   </section>
 
   <section class="part">
     <div><h2>Good to know</h2></div>
     <dl>
       <div><dt>What does it cost?</dt><dd>Nothing, for personal and other noncommercial use. See the <a href="{{REPO}}/blob/main/LICENSE.md">license</a>.</dd></div>
-      <div><dt>Do I need a Reddit account?</dt><dd>No. Reddit lets anyone read without one. Now and then it stops doing that for a while. If that happens, Langosta tells you and shows how to connect a Reddit account, so you can keep reading.</dd></div>
-      <div><dt>Where does my data go?</dt><dd>What you read and set stays on your machine, and nobody tracks you through Langosta. Reddit, the sites it gets articles and pictures from, and sometimes the Wayback Machine do see requests from your home, like when you visit them yourself.</dd></div>
+      <div><dt>Do I need a Reddit account?</dt><dd>No. Now and then Reddit wants a login for a while. Then Langosta tells you, and you can connect an account.</dd></div>
+      <div><dt>Where does my data go?</dt><dd>It stays on your machine. Reddit, the sites of the articles and sometimes the Wayback Machine see requests from your home, like when you visit them yourself.</dd></div>
       <div><dt>Can I vote or comment?</dt><dd>No, it only reads.</dd></div>
-      <div><dt>Does it change how I use Reddit?</dt><dd>That's the point. No endless scroll, no votes to chase. When you've read the list, you're done.</dd></div>
-      <div><dt>Can I read on my phone?</dt><dd>Yes, and on anything else on your home network. Just open the address of the computer it runs on. <a href="{{REPO}}#on-your-phone-and-other-devices">Here is how</a>.</dd></div>
+      <div><dt>Can I read on my phone?</dt><dd>Yes, on your home network. <a href="{{REPO}}#on-your-phone-and-other-devices">Here is how</a>.</dd></div>
     </dl>
   </section>
 
@@ -239,9 +234,8 @@ docker compose up -d</pre><button type="button" data-copy hidden>Copy</button></
     <div class="intro">
       <h2>Did you get to the last page?</h2>
       <div>
-        <p>I made Langosta because I was spending too much time on Reddit. There was always one more post. A newspaper has a last page, so I made a reader that has one too.</p>
-        <p>It has no ads and no tracking. That also means nothing in it reports back to me. I can't see who reads it, or if anyone ever gets to the end.</p>
-        <p>So if you got there and it was good, buy me a coffee. It unlocks nothing, because nothing is locked. It just tells me that somebody out there reached the last page. No coffee? <a href="{{REPO}}/issues">Write me a line</a>, that works too.</p>
+        <p>I can't see who reads with Langosta, or if anyone ever gets to the end. If you did, and it was good, buy me a coffee. It tells me somebody made it.</p>
+        <p>No coffee? <a href="{{REPO}}/issues">Write me a line</a>, that works too.</p>
         {{CARDS}}
       </div>
     </div>

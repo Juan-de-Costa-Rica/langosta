@@ -66,7 +66,7 @@ WORDS = {
         "`u/${post.author} · ${post.age}": "`${post.author} · ${post.age}",
         " toComments),": " el(\"a\", { class: \"on-hn\", href: `https://news.ycombinator.com/item?id=${post.id}`, target: \"_blank\", rel: \"noopener\" }, \"On Hacker News ↗\"), toComments),",
         "{ href: path }": "{ href: link, target: \"_blank\", rel: \"noopener\" }"},
-    "js/list.js": {"mastMark(), data.name)));": "mastMark(), data.name)), el(\"p\", { class: \"paper-says\" }, \"What Hacker News talked about most in the last day, by comments, not points. One list that ends, new every morning.\"));",
+    "js/list.js": {"mastMark(), data.name)));": "mastMark(), data.name)), el(\"p\", { class: \"paper-says\" }, \"The last day on Hacker News, by comments, not points. New every morning.\"));",
                    "const next = data.frees ? `The next place frees up in ${until(data.frees)}.` : \"Places fill as posts that stand out come in.\";":
                    "const next = \"\";",  # the foot of the paper says it, and asks for the coffee
                    "isAskingDay(data.today) ?": "false ?"},
