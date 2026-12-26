@@ -66,7 +66,7 @@ WORDS = {
         "`u/${post.author} · ${post.age}": "`${post.author} · ${post.age}",
         " toComments),": " el(\"a\", { class: \"on-hn\", href: `https://news.ycombinator.com/item?id=${post.id}`, target: \"_blank\", rel: \"noopener\" }, \"On Hacker News ↗\"), toComments),",
         "{ href: path }": "{ href: link, target: \"_blank\", rel: \"noopener\" }"},
-    "js/list.js": {"mastMark(), data.name)));": "mastMark(), data.name)), el(\"p\", { class: \"lead\" }, \"What Hacker News talked about most in the last day, by comments, not points. One list that ends, new every morning.\"));",
+    "js/list.js": {"mastMark(), data.name)));": "mastMark(), data.name)), el(\"p\", { class: \"paper-says\" }, \"What Hacker News talked about most in the last day, by comments, not points. One list that ends, new every morning.\"));",
                    "const next = data.frees ? `The next place frees up in ${until(data.frees)}.` : \"Places fill as posts that stand out come in.\";":
                    "const next = \"\";",  # the foot of the paper says it, and asks for the coffee
                    "isAskingDay(data.today) ?": "false ?"},
@@ -80,7 +80,7 @@ STYLE = """
 .cog, .apart-btn, .chip, .modes { display: none !important; }
 .ar .ar-img { width: auto; max-width: 100%; max-height: min(70vh, 560px); object-fit: contain !important; }
 .on-hn { font-size: 13px; }
-.lead { margin: var(--sp-2) 0 0; color: var(--muted); font-size: var(--fs-ui); line-height: 1.5; }
+.paper-says { margin: var(--sp-2) 0 0; color: var(--muted); font-size: var(--fs-ui); line-height: 1.5; }
 .pp-facts:first-child { white-space: nowrap; }  /* a story's age and count stay on one line */
 .paper-foot { max-width: 940px; margin: 0 auto; padding: 0 var(--sp-4) var(--sp-7); font-size: var(--fs-ui); line-height: 1.5; }
 .paper-foot > div { padding-top: var(--sp-5); border-top: 3px double var(--ink); }
