@@ -49,7 +49,7 @@
     return list;
   };
   if (picture === "read") read.lines1 = "open";
-  if (picture === "saved") Object.assign(data, { saved_at: new Date(Date.now() - 2 * 3600e3).toISOString(), saved_because: "Reddit blocked this request (403 Forbidden)" });
+  if (picture === "topics") Object.assign(data.places.slots, { tech: 8, science: 3, news: 5, money: 2 });
   if (data.posts) markRead(data);
   if (data.places) {
     withStyle(data.places);
@@ -123,7 +123,7 @@
   const views = {  // small pictures: what stands at the top, and what is out of the way
     read: ["", ".home-head, .topic.lead, .sec-label { display: none !important; } .home-wrap { padding-top: 0 !important; margin-top: -4px !important; }"],
     answers: [".cm.d0 .cm .cm", ".bar, .outline { display: none !important; } .fab { width: auto !important; height: auto !important; padding: 8px 14px !important; font-size: 14px !important; } .fab span { display: inline !important; }"],
-    saved: ["", ".bar, .outline, .fab, .post-row, .open-src, .inline-src { display: none !important; }"],
+    topics: ["", ".set-head, .set-jump, .set-page section:not(#topics-and-subs, .topic), .set-page footer, .set-title, .set-sub, .set-topics > form, .topic-tools, .topic-crowd { display: none !important; } .set-page, .set-topics { margin-top: 0 !important; padding-top: 0 !important; }"],
   };
   if (views[picture]) {
     const [top, looks] = views[picture];

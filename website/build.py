@@ -47,8 +47,8 @@ GIF_ADDRESSES = {r"/^\/(img|preview)\/": r"/^\/demo\/(img|preview)\/", '"/demo/s
 STORY = "/demo/posts/bridge1/"
 PAGE_PICTURES = (("list", "/demo/?picture", "1240,1000"), ("post", f"{STORY}?picture", "1240,800"), ("phone", "/demo/?picture", "390,800"),
                  ("story", f"{STORY}?picture=comments", "960,800"), ("story-phone", f"{STORY}?picture=comments", "420,960"),
-                 ("read", "/demo/?picture=read", "390,340"), ("answers", f"{STORY}?picture=answers", "390,340"), ("saved", f"{STORY}?picture=saved", "390,340"))
-PICTURE_WIDTHS = {"list": (1860, 1200, 800), "post": (1860, 1200, 800), "story": (1440, 800), "story-phone": (630,), "phone": (585, 390), "read": (585,), "answers": (585,), "saved": (585,)}
+                 ("read", "/demo/?picture=read", "390,340"), ("answers", f"{STORY}?picture=answers", "390,340"), ("topics", "/demo/settings/?picture=topics", "390,340"))
+PICTURE_WIDTHS = {"list": (1860, 1200, 800), "post": (1860, 1200, 800), "story": (1440, 800), "story-phone": (630,), "phone": (585, 390), "read": (585,), "answers": (585,), "topics": (585,)}
 README_PICTURES = ("list", "post")  # these stay as PNG too
 CHROMIUM = os.environ.get("CHROMIUM", "chromium")
 LIGHTER = """<!doctype html>IMAGES<pre></pre><script>
