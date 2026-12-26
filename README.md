@@ -7,18 +7,17 @@
   <img src="https://langosta.online/shots/list.png" alt="The list: two top stories, then a section for each topic">
 </picture>
 
-I was spending too much time on Reddit. I still wanted the good stuff, but there was always one more post. A newspaper
-has a last page, so I made a Reddit reader that has one too. Langosta picks the posts that stand out in the subs you
-follow and puts them on one list. You read it, and then you're done.
+I was spending too much time on Reddit. There was always one more post. A newspaper has a last page, so I made a Reddit
+reader that has one too.
 
 Try the [demo](https://langosta.online/demo/), with made-up posts, or read [The HN Paper](https://langosta.online/hn/), made
 from Hacker News every morning.
 
 - **The list ends.** Every topic has a few spots. If nothing good happened today, a spot stays empty.
-- **Comments, not upvotes.** A post gets in when people talk about it more than its own sub usually does, so a small sub
-  can beat a huge one.
-- **One story, every sub's comments.** When five subs are talking about the same thing, you get one page with all their
-  comments, each sub in its own color, next to the article.
+- **Comments, not upvotes.** A post gets in when it has more comments than its sub usually gets, so a small sub can beat a
+  huge one.
+- **One story, every sub's comments.** Five subs post the same news, you get one page with all their comments and the
+  article. Read it once, and the other posts about it are gone from your list too.
 - **It's yours.** It runs on your own machine, and you pick the topics, the subs and how picky it is. No account, no ads,
   no tracking.
 
@@ -65,8 +64,7 @@ you've read stay.
 ## Support
 
 Something broken, or an idea? [Open an issue](https://github.com/Juan-de-Costa-Rica/langosta/issues). I make
-this on my own, it's free and there are no ads in it. If you like that it ends, you can
-[buy me a coffee](https://langosta.online/#coffee).
+this on my own. If you like it, you can [buy me a coffee](https://langosta.online/#coffee).
 
 ## License
 

@@ -101,6 +101,11 @@ ul { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; color: var(--muted
 dl { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 28px 48px; }
 dt { font-weight: 650; margin-bottom: 4px; }
 dd { margin: 0; color: var(--muted); }
+h3 { margin: 0 0 12px; font: 700 1.4rem/1.2 "Newsreader", "Newsreader early", Georgia, serif; }
+.all { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 40px 48px; }
+.all ul { list-style: none; padding: 0; gap: 0; }
+.all li { padding: 9px 0; border-top: 1px solid var(--line); }
+.all b { color: var(--ink); font-weight: 650; }
 .ways dt { font: 700 1.4rem/1.2 "Newsreader", "Newsreader early", Georgia, serif; }
 .ways dd + dd { margin-top: 10px; font-weight: 600; }
 dl.coins { grid-template-columns: 1fr; gap: 16px; }
@@ -128,16 +133,17 @@ footer { margin-top: clamp(56px, 8vw, 92px); padding: 20px 0 40px; border-top: 3
 <body>
 <header>
   <a class="name" href="/"><img src="/img/lobster-mark.svg" width="49" height="61" alt="">Langosta</a>
-  <nav><a href="/demo/">Demo</a><a href="/hn/">HN Paper</a><a class="wide" href="#install">Install</a><a class="wide" href="{{REPO}}">GitHub</a><!-- coffee --><a class="cup" href="#coffee" title="Buy me a coffee" aria-label="Buy me a coffee"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <nav><a href="/demo/">Demo</a><a class="wide" href="/#features">Features</a><a class="wide" href="/#install">Install</a><a href="{{REPO}}">GitHub</a><!-- coffee --><a class="cup" href="#coffee" title="Buy me a coffee" aria-label="Buy me a coffee"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     <g class="steam"><path d="M7.5 7.5c-1.2-1.4 1.2-2.4 0-4"/><path d="M11 7.5c-1.2-1.4 1.2-2.4 0-4"/><path d="M14.5 7.5c-1.2-1.4 1.2-2.4 0-4"/></g>
     <path class="mug" d="M4 10.5h14v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM18 12h1a2.4 2.4 0 0 1 0 4.8h-1.3"/></svg></a><!-- /coffee --></nav>
 </header>
 <main>
   <section class="hero">
     <h1>Read Reddit like a morning paper.</h1>
-    <p>A newspaper has a last page. Reddit doesn't, so I made a reader that has one. Langosta puts what your subs talk about most on one list. You read it, and then you're done.</p>
+    <p>A newspaper has a last page. Reddit doesn't, so I made a reader that has one: what your subs talk about most, on one list.</p>
     <div class="actions"><a class="button first" href="/demo/">Try the demo</a><a class="button" href="#install">Install it</a></div>
     <p class="small">Runs on your own machine. No account, no ads, no tracking.</p>
+    <p class="small">Or read <a href="/hn/">today's Hacker News</a>, picked the same way.</p>
   </section>
   <div class="shot trailer">
     <img src="/trailer/poster-1200.webp" srcset="/trailer/poster-800.webp 800w, /trailer/poster-1200.webp 1200w, /trailer/poster-1920.webp 1920w" sizes="(max-width: 1120px) calc(100vw - 40px), 1080px" width="1920" height="1080" fetchpriority="high" alt="">
@@ -149,11 +155,12 @@ footer { margin-top: clamp(56px, 8vw, 92px); padding: 20px 0 40px; border-top: 3
     <div class="intro">
       <h2>One story, every sub's comments</h2>
       <div>
-        <p>The same news gets posted in five subs, and the good comments are spread over all of them. Langosta puts them on one page, each sub in its own color.</p>
+        <p>Five subs post the same news. You get one page with all their comments, each sub in its own color.</p>
         <ul>
+          <li>Read it once, and the other posts about it are gone from your list too.</li>
           <li>Turn subs on and off, or read just one.</li>
           <li>Switch between the articles they linked to.</li>
-          <li>Look only in your own subs, or anywhere on Reddit.</li>
+          <li>Your subs only, or all of Reddit.</li>
         </ul>
       </div>
     </div>
@@ -167,8 +174,8 @@ footer { margin-top: clamp(56px, 8vw, 92px); padding: 20px 0 40px; border-top: 3
     <div class="intro">
       <h2>Picked by comments, not upvotes</h2>
       <div>
-        <p>Langosta compares a post's comments with what its own sub usually gets, so a small sub can beat a huge one. If nothing good happened today, a spot stays empty.</p>
-        <p>You set the topics, the subs, the words you never want to see, and how picky it is. A few posts come straight from Reddit's Popular page. You can turn that off.</p>
+        <p>A post gets in when it has more comments than its sub usually gets, so a small sub can beat a huge one. On a slow day the list is short.</p>
+        <p>You pick the subs, the words you never want to see, and how picky it is. A few posts come from Reddit's Popular page. You can turn that off.</p>
       </div>
     </div>
     <div class="both">
@@ -181,10 +188,50 @@ footer { margin-top: clamp(56px, 8vw, 92px); padding: 20px 0 40px; border-top: 3
     <div class="intro">
       <h2>The article and the comments, together</h2>
       <div>
-        <p>No more jumping between tabs. Put the article above the comments, or beside them.</p>
+        <p>Above the comments or beside them, you choose.</p>
       </div>
     </div>
     <picture class="shot"><source srcset="/shots/post-dark-1860.webp 1860w, /shots/post-dark-1200.webp 1200w, /shots/post-dark-800.webp 800w" sizes="(max-width: 1120px) calc(100vw - 40px), 1080px" media="(prefers-color-scheme: dark)"><img src="/shots/post-800.webp" srcset="/shots/post-1860.webp 1860w, /shots/post-1200.webp 1200w, /shots/post-800.webp 800w" sizes="(max-width: 1120px) calc(100vw - 40px), 1080px" width="1860" height="1200" loading="lazy" alt="A post: the article on the left, the comments of five subs on the right"></picture>
+  </section>
+
+  <section class="part" id="features">
+    <h2>And all the small things</h2>
+    <div class="all">
+      <div><h3>Your list</h3>
+        <ul>
+          <li><b>Skip</b> what you don't care about, and undo it if you change your mind.</li>
+          <li><b>Read posts your way:</b> leave them, fade them, shrink them, or sink them to the end.</li>
+          <li><b>Three more</b> posts at the end, if you're not done yet.</li>
+          <li><b>Hidden words:</b> posts with them in the title stay off.</li>
+          <li><b>Topics</b> with your own subs. Drag them around, pause a sub for a while.</li>
+          <li><b>It learns.</b> Topics you read a lot get more room.</li>
+          <li><b>Videos and GIFs</b> play right on the list.</li>
+        </ul></div>
+      <div><h3>Articles</h3>
+        <ul>
+          <li><b>The article itself,</b> without cookie banners or another tab. A few sites refuse.</li>
+          <li><b>A second try</b> at the Wayback Machine when a site says no.</li>
+          <li><b>Read out loud,</b> in English and Spanish, if you add the voice.</li>
+          <li><b>Posts on X</b> show their words.</li>
+          <li><b>Easier on the eyes:</b> light, dark, or like your system.</li>
+        </ul></div>
+      <div><h3>Comments</h3>
+        <ul>
+          <li><b>Next answer:</b> one button, or one key, past all the replies.</li>
+          <li><b>Find a word,</b> also in folded comments.</li>
+          <li><b>Marks</b> on experts, sources and long reads.</li>
+          <li><b>Bots</b> are folded away.</li>
+          <li><b>Best first,</b> or in order.</li>
+        </ul></div>
+      <div><h3>At home</h3>
+        <ul>
+          <li><b>When Reddit blocks you,</b> posts with a saved copy still open.</li>
+          <li><b>On your phone too,</b> and anything else on your network. <a href="{{REPO}}#on-your-phone-and-other-devices">Here is how</a>.</li>
+          <li><b>Bring your own Redlib,</b> or use the one it comes with.</li>
+          <li><b>Backup:</b> topics, subs and settings in one file.</li>
+          <li><b>Small:</b> about 100 MB of memory, on a PC or an ARM board.</li>
+        </ul></div>
+    </div>
   </section>
 
   <section class="part" id="try">
@@ -201,7 +248,7 @@ footer { margin-top: clamp(56px, 8vw, 92px); padding: 20px 0 40px; border-top: 3
     <div class="intro">
       <h2>Install</h2>
       <div>
-        <p>You need Docker and a computer that's on when you want to read: a home server, a Raspberry Pi, or the one you're using now. Reddit blocks some data centers, so home is best. Want it on a rented server? <a href="{{REPO}}/blob/main/docs/vps.md">Here is how</a>.</p>
+        <p>You need Docker and a computer that's on when you read, best at home. Want it on a rented server? <a href="{{REPO}}/blob/main/docs/vps.md">Here is how</a>.</p>
         <p>Never used Docker? Get <a href="https://docs.docker.com/get-started/get-docker/">Docker Desktop</a> for Windows or a Mac, or <a href="https://docs.docker.com/engine/install/">Docker Engine</a> for Linux and the Pi (64-bit), and start it.</p>
       </div>
     </div>
@@ -224,9 +271,8 @@ docker compose up -d</pre><button type="button" data-copy hidden>Copy</button></
     <dl>
       <div><dt>What does it cost?</dt><dd>Nothing, for personal and other noncommercial use. See the <a href="{{REPO}}/blob/main/LICENSE.md">license</a>.</dd></div>
       <div><dt>Do I need a Reddit account?</dt><dd>No. Now and then Reddit wants a login for a while. Then Langosta tells you, and you can connect an account.</dd></div>
-      <div><dt>Where does my data go?</dt><dd>It stays on your machine. Reddit, the sites of the articles and sometimes the Wayback Machine see requests from your home, like when you visit them yourself.</dd></div>
+      <div><dt>Where does my data go?</dt><dd>It stays on your machine. Reddit, the article sites and sometimes the Wayback Machine see your address, like in any browser.</dd></div>
       <div><dt>Can I vote or comment?</dt><dd>No, it only reads.</dd></div>
-      <div><dt>Can I read on my phone?</dt><dd>Yes, on your home network. <a href="{{REPO}}#on-your-phone-and-other-devices">Here is how</a>.</dd></div>
     </dl>
   </section>
 
@@ -235,7 +281,7 @@ docker compose up -d</pre><button type="button" data-copy hidden>Copy</button></
     <div class="intro">
       <h2>Did you get to the last page?</h2>
       <div>
-        <p>I can't see who reads with Langosta, or if anyone ever gets to the end. If you did, and it was good, buy me a coffee. It tells me somebody made it.</p>
+        <p>I can't see who uses this. If you got to the end and liked it, buy me a coffee.</p>
         <p>No coffee? <a href="{{REPO}}/issues">Write me a line</a>, that works too.</p>
         {{CARDS}}
       </div>

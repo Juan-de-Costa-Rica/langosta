@@ -54,6 +54,8 @@ class Demo(unittest.TestCase):
                 build.save_front(Path(folder))
                 text = (Path(folder) / "index.html").read_text()
                 self.assertEqual("https://github.com/sponsors/x" in text, shown)
+                for anchor in set(re.findall(r'href="/?#([\w-]+)"', text)):
+                    self.assertIn(f'id="{anchor}"', text, "a link of the menu that leads nowhere")
                 self.assertNotIn("{{", text)
 
     def test_the_guides_have_the_front_pages_looks(self):

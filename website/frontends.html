@@ -72,10 +72,10 @@ article th, article td { text-align: left; vertical-align: top; padding: 8px 6px
 </tbody>
 </table></div>
 <h2>How I tested</h2>
-<p>I ran each one with Docker on a clean machine at home, one at a time, with no Reddit login and no API key of my own. In each I tried r/selfhosted, a search for "backup" and the RSS feed. Where posts showed, I opened one and loaded a picture. I tried the ones that failed or half failed a second time later, except Troddit. This is one afternoon on one home connection. Yours may do better or worse.</p>
+<p>I ran each one with Docker on a clean machine at home, one at a time, with no Reddit login and no API key of my own. In each I tried r/selfhosted, a search for "backup" and the RSS feed. Where posts showed, I opened one and loaded a picture. What failed I tried again later, except Troddit. One afternoon, one home connection.</p>
 <h2 id="nachtalb">Redlib, Nachtalb's fork</h2>
 <p>Image <code>ghcr.io/nachtalb/redlib:2026.1210.1</code>. Released December 10, 2026. AGPL-3.0.</p>
-<p>The list, the comments, the picture and the search all worked. The pictures come through your own server, so your browser doesn't ask Reddit for them. RSS is off until you set <code>REDLIB_ENABLE_RSS</code> to <code>on</code>. Then the feed had 25 posts.</p>
+<p>The list, the comments, the picture and the search all worked. Pictures come through your own server. RSS is off until you set <code>REDLIB_ENABLE_RSS</code> to <code>on</code>. Then the feed had 25 posts.</p>
 <h2 id="eddrit">Eddrit</h2>
 <p>Image <code>ghcr.io/corenting/eddrit:latest</code>, version 0.20.0, released December 6, 2026. Last commit December 13. MIT.</p>
 <p>It looks like old Reddit, and it needs a <a href="https://valkey.io/">Valkey</a> database beside it. Posts and comments worked. The pictures load straight from <code>preview.redd.it</code>, so Reddit sees your browser. Both my searches got "429, too many requests", while Redlib's search worked a minute or so before the second one. The subreddit's RSS feed came back empty, with the title "Not Found", and a post's feed answered 404.</p>
@@ -103,7 +103,7 @@ article th, article td { text-align: left; vertical-align: top; padding: 8px 6px
 <h2>What I didn't test</h2>
 <p>Logins and Reddit accounts, video, a server in a data center, a phone, public instances, and more than a few pages each. I didn't run <a href="https://github.com/kzarist/kddit">kddit</a>, which is still getting commits but where I found no Docker image. There may be others I missed.</p>
 <h2>Where mine fits</h2>
-<p><a href="/">Langosta</a> is mine, and it is not one of these. It is a reader that runs on top of Redlib: it picks the posts that stand out in the subs you follow and puts them on one list that ends. When Redlib is blocked, Langosta gets nothing new. It is free for noncommercial use and you can read the code, but it is not open source. There is a <a href="/demo/">demo</a> with made-up posts.</p>
+<p><a href="/">Langosta</a> is mine. It runs on top of Redlib and puts what your subs talk about most on one list that ends. When Redlib is blocked, Langosta gets nothing new. It is free for noncommercial use and you can read the code, but it is not open source. There is a <a href="/demo/">demo</a> with made-up posts.</p>
 </article>
 </main>
 <footer><span>Langosta is not connected to Reddit.</span><a href="{{REPO}}">Code on GitHub</a></footer>

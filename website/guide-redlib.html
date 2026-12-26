@@ -54,7 +54,7 @@ article code { font: .92em ui-monospace, "SF Mono", Menlo, Consolas, monospace; 
 <article>
 <h1>Redlib not working? How to run your own</h1>
 <p>Updated December 24, 2026. This changes fast, so check the links.</p>
-<p>The short answer: run the <a href="https://github.com/Nachtalb/redlib">Nachtalb fork of Redlib</a> on a computer at home, and keep it updated. When it fails, it is often because Reddit refused the request, and you can't always fix that.</p>
+<p>The short answer: run the <a href="https://github.com/Nachtalb/redlib">Nachtalb fork of Redlib</a> on a computer at home, and keep it updated. When it fails, it's often Reddit refusing, and you can't always fix that.</p>
 <p><a href="https://github.com/redlib-org/redlib">Redlib</a> is a plain, fast front end for Reddit with no ads. Thank you to the people who make it and the people who keep it going. I use it every day.</p>
 <h2>Set it up with Docker Compose</h2>
 <p>You need <a href="https://docs.docker.com/get-started/get-docker/">Docker</a>. Make a folder, and put this in a file named <code>compose.yaml</code> inside it:</p>
@@ -72,7 +72,7 @@ article code { font: .92em ui-monospace, "SF Mono", Menlo, Consolas, monospace; 
 <p>Then, in that folder:</p>
 <pre><code>docker compose up -d</code></pre>
 <p>Open <code>http://localhost:8080</code>. Other devices on your network can use the computer's address with <code>:8080</code> on the end. There is no password. For this computer only, change the port line to <code>"127.0.0.1:8080:8080"</code>.</p>
-<p>To update, run these two, one after the other. To see what it is complaining about, run the third.</p>
+<p>The first two update it. The third shows its log.</p>
 <pre><code>docker compose pull
 docker compose up -d
 docker compose logs -f redlib</code></pre>
@@ -88,7 +88,7 @@ docker compose logs -f redlib</code></pre>
 </ul>
 <p>I tried all three on December 24, on a clean machine at home and without a login. Each gave about 25 posts. Don't skip the second line: without it the links in the feed have no address in front, and they won't open.</p>
 <p><b>FreshRSS and Miniflux</b> refuse feeds from your own network until you allow it. In FreshRSS, give its container <code>INTERNAL_HOST_ALLOWLIST: "192.168.1.20:8080"</code>. In Miniflux it's <code>FETCHER_ALLOW_PRIVATE_NETWORKS: "1"</code>, which opens your whole network to it. With that, both took the feeds.</p>
-<p>Your feed reader has to be able to reach that computer, so one that runs at home or on your own device works, and one in the cloud doesn't. Let it look once an hour or so, not every minute. And a feed only works while Redlib itself gets through to Reddit.</p>
+<p>Your feed reader has to run at home or on your own device, not in the cloud. Let it look once an hour or so, not every minute.</p>
 <h2>When it fails</h2>
 <p>Update first. Then find your message.</p>
 <h3>Failed to create OAuth client, or Failed to parse page JSON data</h3>
@@ -110,9 +110,9 @@ docker compose logs -f redlib</code></pre>
 <p><b>A public instance</b> needs no setup. Pick one from <a href="https://github.com/redlib-org/redlib-instances/blob/main/instances.md">the list</a>. Some will be down or refused, so try another. Whoever runs it can see what you read.</p>
 <p><b>Something else:</b> feed services, a phone app and Lemmy are in <a href="/guide/">how to read Reddit now that RSS is gone</a>. I also ran <a href="/guide/frontends/">the other front ends</a> to see which still work.</p>
 <h2>If the problem is that the list never ends</h2>
-<p><a href="/">Langosta</a> is mine. It runs on top of Redlib, picks the posts that stand out in the subs you follow, and puts them on one list with a last page. It can't get past anything Redlib can't: when Reddit refuses Redlib, Langosta gets nothing new. It is free for noncommercial use and you can read the code, but it is not open source. You can <a href="/demo/">try the demo</a> with made-up posts first. It brings its own Redlib, but it can use the one you have: <a href="https://github.com/Juan-de-Costa-Rica/langosta/blob/main/docs/guide.md#if-you-already-run-redlib">two lines in a file</a>.</p>
+<p><a href="/">Langosta</a> is mine. It runs on top of Redlib, picks the posts that stand out in the subs you follow, and puts them on one list with a last page. When Redlib is blocked, Langosta gets nothing new. It is free for noncommercial use and you can read the code, but it is not open source. You can <a href="/demo/">try the demo</a> with made-up posts first. It brings its own Redlib, but it can use the one you have: <a href="https://github.com/Juan-de-Costa-Rica/langosta/blob/main/docs/guide.md#if-you-already-run-redlib">two lines in a file</a>.</p>
 <h2>What may stop working</h2>
-<p>Any of this, with little warning. Reddit has said it wants people logged in, and more closes in 2027. The <a href="/guide/#2027">dates are in the first guide</a>. Keep a second way in mind.</p>
+<p>Any of this. Reddit has said it wants people logged in, and more closes in 2027. The <a href="/guide/#2027">dates are in the first guide</a>.</p>
 </article>
 </main>
 <footer><span>Langosta is not connected to Reddit.</span><a href="{{REPO}}">Code on GitHub</a></footer>
