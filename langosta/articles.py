@@ -58,8 +58,8 @@ class Articles:
         if known is not None and not (is_opened and self.is_outdated(url)):
             return known
         at = None
-        article = self._read(url, with_copies=known is None or _worth(known) < 2)
-        if known is not None and _worth(article) < _worth(known):
+        article = self._read(url, with_copies=known is None or worth(known) < 2)
+        if known is not None and worth(article) < worth(known):
             article, at = known, self.store.article(url)[0]
         self.store.save_article(url, article, at)
         return article
@@ -134,7 +134,7 @@ class Articles:
         return whole or (start_of(archived) if archived else None), answered
 
 
-def _worth(article):
+def worth(article):
     """How much an answer shows: nothing, the start or the whole text."""
     return 0 if "error" in article else 1 if article.get("start_only") else 2
 

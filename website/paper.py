@@ -28,7 +28,7 @@ from langosta import feed as app_feed
 from langosta import ranking
 from langosta.app import App
 from langosta.config import Config
-from langosta.pages import STATIC, VERSION
+from langosta.pages import FEED_LINK, STATIC, VERSION
 from langosta.server import make_server
 from langosta.settings import Settings, Topic
 from tests.fake_redlib import Comment, FakeRedlib, Post
@@ -70,7 +70,7 @@ WORDS = {
                    "const next = data.frees ? `The next place frees up in ${until(data.frees)}.` : \"Places fill as posts that stand out come in.\";":
                    "const next = \"\";",  # the foot of the paper says it, and asks for the coffee
                    "isAskingDay(data.today) ?": "false ?"},
-    "js/list-row.js": {"undo, post.popular ? \"\" : mute);": "undo);", "\"r/\" + sub": "sub"},
+    "js/list-row.js": {"\"r/\" + sub": "sub"},
     "js/source-content.js": {" && !/(^|\\.)reddit\\.com|redd\\.it/.test(url)": "", "`r/${post.sub} · text`": "\"text\""},
     "js/source-switch.js": {": posts[0].sub;": ": \"\";", "\"r/\" + sub": "sub"},
     "js/story-comments.js": {"`r/${sub}, ${total": "`${sub}, ${total"},
@@ -371,7 +371,7 @@ def save_paper(out, posts, now):
         def save_page(path, unscripted):
             page = page_in_place(get(path).replace(f"/assets/{VERSION}/", f"/assets/{own_version()}/")).replace('<script type="module"', f'<script src="{BASE}/paper.js?v={script_version}"></script>\n<script type="module"')
             page = page.replace('<script id="data"', f'<noscript>{unscripted}</noscript>\n<script id="data"', 1)
-            page = page.replace("</head>", head_of(day, path == "/") + "\n</head>")
+            page = page.replace(FEED_LINK, "").replace("</head>", head_of(day, path == "/") + "\n</head>")
             if path == "/":
                 title = f"Hacker News daily: most discussed stories, {time.strftime('%B %-d, %Y', time.gmtime(now))} | {NAME}"
                 page = re.sub("<title>.*?</title>", lambda _: f"<title>{title}</title>", page, count=1)

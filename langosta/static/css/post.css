@@ -225,6 +225,9 @@ body:not(.m-col) .open-src, body:not(.m-col) .col-only { display: none; }
 @media (max-width: 700px) { .pp-facts { order: 1; flex-basis: 100%; } .pp-facts:first-child { order: 0; flex: 1 1 0; } }
 .cm-body.clamp { max-height: calc(var(--lh-body) * 1em * 10); overflow: hidden; -webkit-mask-image: linear-gradient(#000 65%, transparent); mask-image: linear-gradient(#000 65%, transparent); }
 .more { display: flex; align-items: center; gap: 4px; font: inherit; font-size: var(--fs-ui); font-weight: 600; color: var(--accent); background: none; border: 0; padding: var(--sp-1) 0 0; cursor: pointer; }
+.pp-body:not(.clamp) + .more { position: sticky; bottom: 0; width: 100%; padding-block: 8px; background: var(--card); color: var(--muted); }
+.pp-body:not(.clamp) + .more .sign { transform: rotate(180deg); }
+.pp-body:not(.clamp) + .more:hover { color: var(--ink); }
 .folded-n { display: none; }
 .cm.folded > .cm-main > .cm-body, .cm.folded > .cm-main > .cm-kids, .cm.folded > .cm-main > .more { display: none; }
 .cm.folded > .cm-main > .cm-head .folded-n { display: flex; align-items: baseline; gap: var(--sp-2); }
@@ -363,6 +366,10 @@ body:not(:has(.cm-list > .cm.d0:nth-of-type(4))) .fab { display: none; }
 .m-stack .open-src, .m-stack .col-only { display: none; }
 .inline-head { position: sticky; top: 0; z-index: 3; display: flex; justify-content: space-between; align-items: center; gap: var(--sp-3); margin: 0 calc(-1 * var(--sp-5)) var(--sp-3); padding: 6px var(--sp-5); background: var(--card); border-bottom: 1px solid var(--hair); border-radius: 10px 10px 0 0; }
 .inline-head .k { font-size: var(--fs-xs); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.fold-btn { flex: 1; padding: 6px 0; border: 0; background: none; font-family: inherit; text-align: left; cursor: pointer; }
+.fold-btn::after { content: ""; position: absolute; inset: 0; }
+.inline-head:hover .fold-btn { color: var(--ink); }
+.inline-head .apart-btn { position: relative; z-index: 1; }
 .inline-src.folded > :not(.inline-head) { display: none; }
 .inline-src.folded { padding-bottom: 0; }
 .inline-src.folded .inline-head { margin-bottom: 0; border-bottom: 0; border-radius: 10px; }

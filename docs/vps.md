@@ -35,17 +35,17 @@ try it: if there's no list after two minutes, that address is out of luck, or it
 
     ssh -N -L 8080:localhost:8080 you@your-server
 
-**From your phone and everything else**, with [Tailscale](https://tailscale.com/kb/1017/install), a private network
-between your own devices. Install it on the server and on your phone, then run this on the server:
+**From your phone and any browser**, with your own domain and a password. The guide has
+[the steps](guide.md#your-own-domain-with-a-password), and nothing to install on your phone.
+
+**Without a domain**, with [Tailscale](https://tailscale.com/kb/1017/install), a private network between your own devices.
+Install it on the server and on your phone, then run this on the server:
 
     tailscale serve --bg 8080
 
 It answers with an address that ends in `.ts.net`. Only your devices can open it.
 
-**With your own domain**, put a reverse proxy with a login in front of it. See
-[Behind a reverse proxy](guide.md#behind-a-reverse-proxy).
-
 ## Or keep it at home
 
-If you only want a VPS to read on the road, you don't need one. Run Langosta at home, put Tailscale on that computer and on
-your phone, and Reddit sees a normal home connection.
+If you only want a VPS to read on the road, you don't need one. Run Langosta at home, where Reddit sees a normal home
+connection, and [get in from anywhere](guide.md#away-from-home).

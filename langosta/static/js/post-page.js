@@ -9,6 +9,7 @@ import { storyComments } from "./story-comments.js";
 import { createSplit } from "./split.js";
 import { ownSource } from "./sources.js";
 import { sourceSwitch } from "./source-switch.js";
+import { keepButton } from "./keep.js";
 import { local } from "./storage.js";
 import { goBackToList } from "./way-back.js";
 
@@ -24,6 +25,7 @@ export function postPage() {
   // What the parts of the page share.
   const page = { thread, bar, source, talk };
   page.split = createSplit(page);
+  if ("kept" in data) bar.append(keepButton(Object.assign(post, { kept: data.kept }), { className: "tool pic" }));
   bar.append(page.split.buttons, nextLink());
   document.body.append(bar, page.split.element);
 
@@ -48,6 +50,9 @@ export function postPage() {
   const takeKeys = () => { if (document.activeElement === document.body) talk.focus({ preventScroll: true }); };
   takeKeys(); // so Space and the arrow keys scroll the comments, from the start and after a click elsewhere
   document.addEventListener("keydown", takeKeys, { capture: true });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "k" && !e.ctrlKey && !e.metaKey && !e.altKey && e.target.tagName !== "INPUT" && !document.querySelector(".lb")) bar.querySelector(".keep")?.click();
+  });
   document.documentElement.style.setProperty("--map-top", (talk.getBoundingClientRect().top + 6) + "px");
   threadMap(talk);
 }
@@ -63,7 +68,7 @@ function columnParts(page, own, sources, comments) {
     sources?.inline,
     own.card,
     own.columnPicture,
-    data.saved_at ? savedNote() : "",
+    data.kept_copy ? keptNote() : data.saved_at ? savedNote() : "",
     comments,
   ].filter(Boolean);
 }
@@ -73,12 +78,22 @@ function savedNote() {
     `This is the copy saved ${ago(data.saved_at)}. The post did not load just now: ${data.saved_because}.`);
 }
 
+function keptNote() {
+  const { at, is_gone } = data.kept_copy;
+  const day = new Date(at).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
+  return el("div", { class: "saved-note" }, is_gone ? `Reddit no longer has this post. This is your copy of ${day}.` : `Your copy of ${day}.`);
+}
+
+/** Whether the reader came from the page of kept posts, and goes back there. */
+const cameFromKept = () => document.referrer !== "" && new URL(document.referrer).pathname === "/kept";
+
 function backLink() {
+  if (cameFromKept()) return el("a", { class: "th-back", href: "/kept", onclick: goBackToList }, "‹ Kept");
   return el("a", { class: "th-back", href: "/", onclick: goBackToList }, data.left === undefined ? "‹ All posts" : `‹ All posts · ${data.left} left`);
 }
 
 function nextLink() {
-  if (!data.next) return "";
+  if (!data.next || cameFromKept()) return "";
   return el("a", { class: "tool next-post", href: "/posts/" + data.next.id, title: data.next.title },
     el("span", { class: "np-title" }, data.next.title), " ›");
 }

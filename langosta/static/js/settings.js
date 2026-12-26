@@ -1,6 +1,7 @@
 // The Settings page. Each change saves at once.
 
 import { data, el, mastMark, renew, topics } from "./dom.js";
+import { feedAddress, feedHelp } from "./settings-feed.js";
 import { sessionPart } from "./session.js";
 import { backupControl, hiddenWords, paperMeter, segmented, stepper, tabCountSwitch, themePicker, toggle } from "./settings-controls.js";
 import { readPicker } from "./read-picker.js";
@@ -136,7 +137,8 @@ function listSection(places, saving, count) {
   return part("Your list", "The best of the last day that you have not seen.",
     count,
     setting("Top stories", segmented([["both", "Big news + For you"], ["big", "Big news"], ["off", "None"]], places.top, saving("top")),
-      "Big news is what several subs are talking about. For you is the one post that stands out most in your subs."));
+      "Big news is what several subs are talking about. For you is the one post that stands out most in your subs."),
+    data.has_feed ? setting("RSS feed", feedAddress(), feedHelp()) : "");
 }
 
 function readSection(places, saving) {

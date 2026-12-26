@@ -33,6 +33,63 @@ There's no password. Anyone on your network can see your list and change the set
 it, it only reads. If you want it on that one computer only, put `LISTEN_ON=127.0.0.1` in `.env` and run
 `docker compose up -d`.
 
+## Away from home
+
+Langosta has no password, so don't open its port to the internet. Any of these three gets you in from anywhere:
+
+- **A VPN into your home.** Many routers can do it: look for "VPN" or "WireGuard" in the settings of yours. Turn it on, add your
+  phone, and the same `http://192.168.1.20:8080` works on the road.
+- **Your own domain, with a password.** Nothing to install on your phone, and it works in any browser. The steps are
+  [below](#your-own-domain-with-a-password).
+- **A private network app**, like [Tailscale](https://tailscale.com/kb/1017/install), if your router has no VPN. Put it on the
+  computer and on your phone, and open `http://` + the address it gives the computer + `:8080`.
+
+## Your own domain, with a password
+
+This puts [Caddy](https://caddyserver.com/) in front of Langosta. It asks for a name and a password, and gets the HTTPS
+certificate by itself. You need a domain, and ports 80 and 443 have to reach the computer: at home, forward both to it in your
+router, and on a rented server, open them in its firewall. Some home connections can't be reached from outside at all. Then a
+private network app is the way.
+
+1. Point a name at your public address with your domain's DNS. That's the one a "what is my IP" page shows you. If it changes
+   now and then, as many at home do, turn on dynamic DNS in your router. I use `reddit.example.org` here.
+2. Pick a password. This asks for it and prints a long code that starts with `$2a$`:
+
+       docker run --rm -it caddy:2 caddy hash-password
+
+3. In your `langosta` folder, make a file named `Caddyfile`, with your own name, user and code. The 8080 stays, even if you use
+   another port. In Notepad, pick "All files" when you save, or it adds `.txt`. In TextEdit, pick Format, Make Plain Text first.
+
+       reddit.example.org {
+           basic_auth {
+               me PUT-THE-CODE-HERE
+           }
+           reverse_proxy langosta:8080
+       }
+
+4. Next to it, make `compose.override.yaml`. Updates leave this file alone:
+
+       services:
+         caddy:
+           image: caddy:2
+           restart: unless-stopped
+           ports: ["80:80", "443:443"]
+           volumes:
+             - ./Caddyfile:/etc/caddy/Caddyfile:ro
+             - caddy:/data
+       volumes:
+         caddy:
+
+5. Put these two lines in `.env`. The second one closes the way around the password:
+
+       ALLOWED_HOSTS=reddit.example.org
+       LISTEN_ON=127.0.0.1
+
+6. Run `docker compose up -d` and open `https://reddit.example.org`. If you change the `Caddyfile` later, run
+   `docker compose restart caddy`, or nothing happens.
+
+At home, leave `LISTEN_ON` out if you also want to open it on your own network without the password.
+
 ## Another port
 
 Port 8080 already taken? Put `PORT=8090` (or whatever is free) in a file named `.env` next to `compose.yaml` and start it
@@ -63,6 +120,31 @@ Want articles read out loud? Put these two lines in `.env` and run `docker compo
 
 If a site won't give up an article, Langosta also checks the Wayback Machine for a copy.
 
+## Keeping a post
+
+The bookmark at the top of a post keeps it. With a mouse there's one next to the ✕ on the list too. Click it again to let the
+post go.
+
+What you keep is a copy on your own computer: the post, its comments, the article and the post's own pictures. For two days it
+keeps up with the new comments, then it stays as it is. If Reddit removes the post, your copy stays. Videos aren't copied, so
+those play only as long as they're online.
+
+Your kept posts are behind the bookmark next to the cog, which shows up with the first one. They live in the `data` volume, not
+in the settings backup.
+
+## In a feed reader
+
+Langosta makes an RSS feed of your list, so its posts show up in FreshRSS, Miniflux or whatever you use. The address is on the
+Settings page, under "Your list": `/feed.xml` for the whole list, or one topic.
+
+- Subscribe with the same address you open Langosta with, like `http://192.168.1.20:8080/feed.xml`. With `localhost` the links
+  work only on that computer.
+- The feed reader has to reach Langosta. One on your own computer, server or phone can, on the same network. One that runs on
+  the web only can if you have [your own domain](#your-own-domain-with-a-password), and if it lets you put in the name and
+  password.
+- FreshRSS and Miniflux block feeds from your own network until you allow them. FreshRSS needs
+  `INTERNAL_HOST_ALLOWLIST: "192.168.1.20:8080"`, Miniflux needs `FETCHER_ALLOW_PRIVATE_NETWORKS: "1"`.
+
 ## When Reddit asks for a login
 
 You don't need a Reddit account. But every now and then Reddit stops showing posts to people who aren't logged in. When
@@ -91,10 +173,11 @@ Redlib, not to Langosta's Settings.
 
 ## Behind a reverse proxy
 
-Point it at port 8080 and put the name you use in `ALLOWED_HOSTS`. The proxy has to pass the `Host` header on. Caddy and
+No proxy yet? [These steps](#your-own-domain-with-a-password) set one up. If you have one, point it at port 8080 and put the name you use in `ALLOWED_HOSTS`. The proxy has to pass the `Host` header on. Caddy and
 Traefik do that already, nginx needs `proxy_set_header Host $host;`. Give it a name of its own, like
 `reddit.example.org`. A path like `example.org/reddit` doesn't work. If people can reach it from the internet, put a login
-in front of it, because Langosta doesn't have one.
+in front of it, because Langosta doesn't have one, and make sure nobody gets around it by port 8080. If the proxy runs on the
+same computer and not in Docker, `LISTEN_ON=127.0.0.1` in `.env` does that.
 
 ## Keys
 
@@ -104,6 +187,7 @@ On a post, if you like the keyboard:
 |---|---|
 | `n` and `p` | Next and previous answer |
 | `x` | Fold this answer and go to the next one |
+| `k` | Keep this post, or let it go |
 | `s` | Side by side, or stacked |
 | `[` and `]` | More room for the article, or for the comments |
 | `l` | Read the article out loud, if you added the voice |

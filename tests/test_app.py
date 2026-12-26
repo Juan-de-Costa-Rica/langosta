@@ -16,6 +16,7 @@ import urllib.request
 from collections import Counter
 from pathlib import Path
 from unittest import mock
+from xml.etree import ElementTree
 
 from langosta import articles, pages, posts, reddit_session, redlib, store, web_client
 from langosta.app import App
@@ -24,7 +25,7 @@ from langosta.server import make_server
 from langosta.settings import Settings
 from langosta.store import Store
 
-from .fake_redlib import GIF_STILL, VIDEO, FakeRedlib, Post
+from .fake_redlib import GIF_STILL, VIDEO, Comment, FakeRedlib, Post, listed_before
 
 PROSE = "<p>" + "Plain words about the harbor and its new bridge. " * 12 + "</p>"
 ARTICLE = f"<title>The bridge</title><article>{PROSE * 4}</article>"
@@ -244,9 +245,29 @@ class TheList(AppTest):
         self.assertNotIn("text1", self.rows())
 
     def test_skip(self):
-        self.assertEqual(self.call("/posts/text2/skip", method="POST")[0], 204)
+        self.assertEqual(self.call("/posts/text2/skip", method="POST")[0], 200)
         self.assertEqual(self.rows()["text2"]["how"], "skip")
-        self.assertEqual(self.call("/posts/unknown1/skip", method="POST")[0], 204)
+        self.assertEqual(self.call("/posts/unknown1/skip", method="POST")[0], 200)
+
+    def test_only_a_sub_skipped_again_and_again_offers_mute(self):
+        def earlier(how, *names):
+            for name in names:
+                listed_before(self.app, "text2", name, how)
+
+        def offered():
+            offer = json.loads(self.call("/posts/text2/skip", method="POST")[2])["offer_mute"]
+            self.call("/posts/text2/unskip", method="POST")
+            return offer
+        earlier("skip", "old1")
+        self.assertFalse(offered(), "the second skip")
+        earlier("skip", "old2")
+        self.assertTrue(offered(), "the third")
+        earlier("open", "old3", "old4", "old5")
+        self.assertFalse(offered(), "opened as often")
+        earlier("skip", "old6")
+        self.assertTrue(offered())
+        self.call("/subs/books/remove", method="POST")
+        self.assertFalse(offered(), "not followed")
 
     def test_a_skip_can_be_undone(self):
         before = self.page("/")["posts"]
@@ -911,6 +932,200 @@ class SettingsPage(AppTest):
         self.assertIn("text1", self.rows())
         self.call("/subs/selfhosted/off", method="POST")
         self.assertNotIn("text1", self.rows())
+
+
+class Kept(AppTest):
+    LINK = "https://example.com/harbor-bridge"
+
+    def setUp(self):
+        super().setUp()
+        self.web[self.LINK] = ARTICLE
+        self.app.refresher.refresh()
+
+    def keep(self, pid):
+        self.assertEqual(self.call(f"/posts/{pid}/keep", {})[0], 204)
+        self.app.keeper.complete(pid)
+
+    def reddit_changes(self, pid, **facts):
+        self.fake.posts = [dataclasses.replace(post, **facts) if post.id == pid else post for post in self.fake.posts]
+        self.app.library._recent.clear()
+
+    def test_a_kept_post_is_on_its_page_and_marked(self):
+        self.assertEqual((self.page("/")["kept_n"], self.page("/posts/bridge1")["kept"]), (0, False))
+        self.keep("bridge1")
+        self.assertEqual((self.page("/")["kept_n"], self.page("/posts/bridge1")["kept"]), (1, True))
+        self.assertTrue(self.rows()["bridge1"]["kept"])
+        row, = self.page("/kept")["posts"]
+        self.assertEqual((row["id"], row["sub"], row["excerpt"][:11]), ("bridge1", "news", "Plain words"))
+
+    def test_letting_go_can_be_undone_for_a_day(self):
+        self.keep("text1")
+        at = self.page("/kept")["posts"][0]["kept_at"]
+        self.call("/posts/text1/drop", {})
+        self.assertEqual(self.page("/kept")["posts"], [])
+        self.app.keeper.tidy()
+        self.ahead = 60
+        self.keep("text1")
+        self.assertEqual(self.page("/kept")["posts"][0]["kept_at"], at)
+        self.call("/posts/text1/drop", {})
+        self.ahead = 2 * 86400
+        self.app.keeper.tidy()
+        self.assertEqual([self.app.store._rows(f"SELECT COUNT(*) FROM {table}")[0][0] for table in ("kept", "kept_copies", "kept_files")], [0, 0, 0])
+
+    def test_the_copy_outlives_reddit_the_site_and_the_other_copies(self):
+        self.keep("bridge1")
+        self.keep("picture1")
+        comments = len(self.page("/posts/bridge1")["comments"])
+        self.fake.errors["/"] = (404, "Error: Reddit blocked this request (403 Forbidden)")
+        self.web.clear()
+        self.ahead = 40 * 86400
+        self.app.library._recent.clear()
+        self.app.store.prune(time.time() + self.ahead)
+        asked = len(self.fake.asked)
+        page = self.page("/posts/bridge1")
+        self.assertEqual((len(page["comments"]), page["article_state"], page["kept_copy"]["is_gone"], page["post"]["age"]), (comments, "ok", False, "40d ago"))
+        self.assertEqual([other["id"] for other in page["story"]], ["bridge2"])
+        self.assertEqual(self.call("/posts/bridge2/comments.json")[0], 200)
+        self.assertIn("Plain words", json.loads(self.call("/posts/bridge1/article.json")[2])["paragraphs"][0])
+        picture = self.page("/posts/picture1")["post"]["image"]
+        status, headers, body = self.call(picture)
+        self.assertEqual((status, headers["Content-Type"].split(";")[0], bool(body)), (200, "image/svg+xml", True))
+        self.assertEqual(len(self.fake.asked), asked, "nothing of it is asked from Reddit again")
+
+    def test_a_young_copy_grows_and_a_removal_does_not_reach_it(self):
+        self.keep("text1")
+        self.reddit_changes("text1", body="<p>And now it says more.</p>")
+        self.assertIn("says more", self.page("/posts/text1")["post"]["body"])
+        for body in ("<p>[removed]</p>", "<p>[deleted]</p>"):
+            self.reddit_changes("text1", body=body)
+            page = self.page("/posts/text1")
+            self.assertIn("says more", page["post"]["body"])
+            self.assertTrue(page["kept_copy"]["is_gone"])
+
+    def test_a_kept_post_is_safe_before_anything_is_asked(self):
+        self.fake.errors["/"] = (404, "Error: Reddit blocked this request (403 Forbidden)")
+        with mock.patch("langosta.keeper.log"):
+            self.keep("bridge1")
+        row, = self.page("/kept")["posts"]
+        self.assertEqual((row["excerpt"][:11], self.app.store.is_copied("bridge1"), self.app.store.is_copied("bridge2")), ("Plain words", True, True))
+
+    def test_the_copy_follows_the_thread_until_it_is_over(self):
+        self.keep("text1")
+        post = next(post for post in self.fake.posts if post.id == "text1")
+        post.comments = [*post.comments, Comment("<p>Late, on the second day.</p>")]
+        self.app.library._recent.clear()
+        self.ahead = 49 * 3600
+        self.app.keeper.tidy()
+        self.assertIn("Late, on the second day.", json.dumps(self.page("/posts/text1")["comments"]))
+        self.assertTrue(self.app.store.kept_post("text1")["settled"])
+        asked = len(self.fake.asked)
+        self.app.keeper.tidy()
+        self.assertEqual(len(self.fake.asked), asked)
+
+    def test_an_old_post_can_be_let_go_and_taken_back(self):
+        self.keep("text1")
+        self.ahead = 40 * 86400
+        self.app.store.prune(time.time() + self.ahead)
+        self.call("/posts/text1/drop", {})
+        self.keep("text1")
+        self.assertEqual(len(self.page("/kept")["posts"]), 1)
+        self.assertTrue(self.page("/posts/text1")["kept_copy"])
+
+    def test_removed_words_and_pictures_stay_in_the_copy(self):
+        self.keep("text1")
+        self.keep("picture1")
+        first = next(post for post in self.fake.posts if post.id == "text1").comments[0]
+        self.reddit_changes("text1", comments=[dataclasses.replace(first, body="<p>[removed]</p>")])
+        self.assertIn("The first answer", self.page("/posts/text1")["comments"][0]["body"])
+        self.reddit_changes("text1", comments=[])
+        self.assertIn("The first answer", self.page("/posts/text1")["comments"][0]["body"])
+        self.reddit_changes("picture1", image="")
+        post = self.page("/posts/picture1")["post"]
+        self.assertEqual((post["kind"], bool(post["image"])), ("image", True))
+
+    def test_pictures_in_the_text_and_missing_parts_come_later(self):
+        self.reddit_changes("text1", body='<p>Look: <img src="/img/dance.gif"></p>')
+        self.page("/posts/text1")
+        self.fake.errors["/img/"] = (503, "busy")
+        self.keep("text1")
+        self.assertIsNone(self.app.store.file("/img/dance.gif"))
+        self.fake.errors.clear()
+        self.app.keeper.tidy()
+        self.assertEqual(self.app.store.file("/img/dance.gif")[0], "image/gif")
+        self.fake.errors["/img/"] = (404, "gone")
+        self.assertEqual(self.call("/still/img/dance.gif")[2], GIF_STILL + b";")
+
+    def test_what_could_not_be_copied_is_tried_again(self):
+        self.app.store._write("DELETE FROM threads")
+        self.app.library._recent.clear()
+        self.fake.errors["/comments/"] = (404, "Error: Reddit blocked this request (403 Forbidden)")
+        with mock.patch("langosta.keeper.log"):
+            self.keep("text1")
+        self.assertFalse(self.app.store.is_copied("text1"))
+        self.fake.errors.clear()
+        self.app.keeper.tidy()
+        self.assertTrue(self.app.store.is_copied("text1"))
+
+    def test_only_a_known_post_can_be_kept(self):
+        self.assertEqual(self.call("/posts/nobody1/keep", {})[0], 404)
+        self.assertEqual(self.call("/posts/text1/keep", {}, headers={"Sec-Fetch-Site": "cross-site"})[0], 403)
+
+    def test_an_older_version_still_opens_the_file(self):
+        self.assertEqual(self.app.store._rows("PRAGMA user_version")[0][0], 1)
+
+
+class RssFeed(AppTest):
+    def feed(self, path="/feed.xml", **headers):
+        status, got, body = self.call(path, headers=headers)
+        self.assertEqual((status, got["Content-Type"]), (200, "application/rss+xml; charset=utf-8"))
+        return {item.findtext("guid").removeprefix("reddit-"): item for item in ElementTree.fromstring(body).iter("item")}
+
+    def setUp(self):
+        super().setUp()
+        self.app.refresher.refresh()
+
+    def test_it_holds_the_list_with_full_addresses(self):
+        items = self.feed()
+        self.assertEqual(items.keys(), self.rows().keys())
+        self.assertEqual(items["text1"].findtext("link"), f"{self.base}/posts/text1")
+        self.assertIn("Mine is the calendar", items["text1"].findtext("description"))
+        self.assertIn(f'src="{self.base}/', items["picture1"].findtext("description"))
+        self.assertTrue(self.feed(**{"X-Forwarded-Proto": "https"})["text1"].findtext("link").startswith("https://"))
+
+    def test_reading_a_post_leaves_it_in_and_a_skip_takes_it_out(self):
+        self.feed()
+        self.page("/posts/text1")
+        self.call("/posts/text2/skip", {})
+        items = self.feed()
+        self.assertIn("text1", items)
+        self.assertNotIn("text2", items)
+
+    def test_a_day_brings_no_more_than_the_list_has_places(self):
+        before = self.feed()
+        better = [Post(f"better{n}", "space", f"Rocket number {n} lands on barge {n * 7}", 9000 + n, 1) for n in range(9)]
+        self.fake.posts += better
+        self.app.refresher.refresh()
+        self.assertTrue({post.id for post in better} & self.rows().keys(), "the list takes them")
+        places = sum(self.app.settings_data()["places"]["slots"].values()) + 2 + self.app.store.settings().popular
+        self.assertLessEqual(len(self.feed()), places)
+        self.assertLessEqual(before.keys(), self.feed().keys(), "what is in the feed stays")
+
+    def test_one_story_comes_once(self):
+        self.assertEqual(len({"bridge1", "bridge2"} & self.feed().keys()), 1)
+        busy = next(post for post in self.fake.posts if post.id == "bridge2")
+        busy.comments_n = 90000
+        self.app.refresher.refresh()
+        self.assertEqual(len({"bridge1", "bridge2"} & self.feed().keys()), 1)
+
+    def test_a_topic_has_its_own(self):
+        topic = self.app.store.settings().topic_of("space")
+        self.assertEqual({item.findtext("category") for item in self.feed(f"/feed/{topic}.xml").values()} - set(self.app.store.settings().topics[[t.key for t in self.app.store.settings().topics].index(topic)].subs), set())
+        self.assertEqual(self.call("/feed/nothing.xml")[0], 404)
+
+    def test_odd_titles_stay_valid(self):
+        self.fake.posts.append(Post("odd1", "space", "Fish & <b>chips</b> \x07 ]]>", 5000))
+        self.app.refresher.refresh()
+        self.assertIn("Fish & <b>chips</b>", self.feed()["odd1"].findtext("title"))
 
 
 class Safety(AppTest):

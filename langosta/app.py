@@ -5,9 +5,10 @@ import threading
 import time
 from datetime import datetime, timezone
 
-from . import __version__, ranking, speech
+from . import __version__, ranking, rss, speech
 from .articles import Articles
 from .feed import HABITS_DAYS, MORE_POSTS, TOP_PLACES, Feed, learned_habits
+from .keeper import Keeper, excerpt
 from .library import Library
 from .posts import age_text, is_media
 from .reddit_session import RedditSession
@@ -18,6 +19,7 @@ from .store import DAY, Store
 from .stories import source_row
 
 SUB_ADDRESS = re.compile(r"(?:https?://)?(?:\w+\.)?reddit\.com/r/(\w+)(?=[/?#]|$)", re.I)
+TIRED_SKIPS = 3  # of a sub in HABITS_DAYS, before a skip offers to mute it
 MEDIA = ("image", "gallery", "video", "gif", "hls", "poster", "width", "height")
 
 
@@ -35,11 +37,13 @@ class App:
         self.feed = Feed(self.store, clock)
         self.library = Library(self.store, self.redlib, clock)
         self.articles = Articles(self.store, config.use_removepaywall, clock)
+        self.keeper = Keeper(self.store, self.library, self.articles, self.feed, self.redlib, clock)
         self.voice = speech.Voice(config.kokoro_url, os.path.join(config.data_dir, "speech")) if config.kokoro_url else None
         self.refresher = Refresher(self.store, self.feed, self.library, self.articles, self.redlib, self.voice, clock)
 
     def start(self):
         threading.Thread(target=self.refresher.run_forever, name="refresher", daemon=True).start()
+        threading.Thread(target=self.keeper.run_forever, name="keeper", daemon=True).start()
 
     def shared_data(self, topics=None):
         topics = [{"key": t.key, "name": t.name, "color": t.color, "subs": t.subs} for t in topics or self.store.settings().topics]
@@ -50,7 +54,8 @@ class App:
     def list_data(self):
         today = datetime.now().strftime("%Y-%m-%d") if self.config.time_zone else ""
         data = dict(self.shared_data(), today=today, posts=[], order=[], top_ids=[], frees="", error="",
-                    note="", is_fetching=self.refresher.owes_posts, no_subs=not self.store.settings().active_subs, more=0, read_style=self.store.settings().read_style)
+                    note="", is_fetching=self.refresher.owes_posts, no_subs=not self.store.settings().active_subs, more=0, read_style=self.store.settings().read_style,
+                    kept_n=len(self.store.kept_ids()))
         feed_list = self.feed.current()
         if feed_list is None:
             return dict(data, loading=True, error=self.refresher.last_error)
@@ -59,7 +64,8 @@ class App:
             data["note"] = f"No new posts are coming in: {self.refresher.last_error}."
         elif self.redlib.refuses_posts:
             data["note"] = "Reddit does not open posts right now. Those with a saved copy still open."
-        rows = [self._row(post, feed_list) for post in feed_list.posts]
+        kept = self.store.kept_ids()
+        rows = [dict(self._row(post, feed_list), kept=post["id"] in kept) for post in feed_list.posts]
         return dict(data, loading=False, posts=rows, order=feed_list.order, top_ids=feed_list.top_ids, frees=iso(feed_list.next_free_at),
                     more=min(MORE_POSTS, len(feed_list.near_misses)))
 
@@ -84,6 +90,32 @@ class App:
         article = self.articles.known(post["link"]) if post.get("link") else None
         return (article or {}).get("image") or ""
 
+    def rss(self, base, topic_key=""):
+        """The list as RSS, without what was skipped. None for an unknown topic."""
+        settings = self.store.settings()
+        topic = next((t for t in settings.topics if t.key == topic_key), None)
+        if topic_key and topic is None:
+            return None
+        now = self.clock()
+        places = {**ranking.topic_places(settings, learned_habits(self.store, self.store.pool(), now)),
+                  "top": 0 if settings.top == "off" else TOP_PLACES, "popular": settings.popular}
+        entries = rss.choose(self.store, self.feed, places, now)
+        skipped = {pid for pid, _, how in self.store.reads_since(now - rss.KEEP_DAYS * DAY) if how == "skip"}
+        posts = [post for pid in sorted(entries, key=entries.get, reverse=True) if pid not in skipped and (post := self.store.shown_post(pid))]
+        posts = [post for post in posts if not settings.hides(post) and (not topic or settings.topic_of(post["sub"]) == topic.key)]
+        name = f"{self.config.name}, {topic.name}" if topic else self.config.name
+        return rss.feed(name, [dict(post, pic=self._picture(post), excerpt=self._excerpt(post)) for post in posts], base, now)
+
+    def _excerpt(self, post):
+        saved = self.store.thread(post["id"])
+        article = self.articles.known(post["link"]) if post.get("link") else None
+        return excerpt(article or {}, saved[1]["post"] if saved else {})
+
+    # Kept posts
+
+    def kept_data(self):
+        return dict(self.shared_data(), posts=[dict(post, kept_at=iso(post["kept_at"])) for post in self.keeper.rows()])
+
     # A post
 
     def post_data(self, pid):
@@ -95,15 +127,21 @@ class App:
         self.library.mark_open(pid, post)
         feed_list = self.feed.current()
         mix = self.store.settings().mix
+        kept = pid in self.store.kept_ids()
         others = self._story_rows(post)
-        facts = {"id": pid, "sub": thread["post"]["sub"] or post["sub"], "comments_total": post["comments_n"], "thumb": post.get("thumb", ""), "domain": post.get("domain", "")}
+        if kept and "kept_at" in thread:
+            others = [other for other in self.store.kept_others(pid) if self.store.is_copied(other["id"])]
+        facts = {"id": pid, "sub": thread["post"]["sub"] or post["sub"], "comments_total": post["comments_n"], "thumb": post.get("thumb", ""), "domain": post.get("domain", ""),
+                 "age": age_text(thread["post"], self.clock())}
         return dict(
             self.shared_data(),
             post={**thread["post"], **facts},
             comments=thread["comments"],
             saved_at=iso(thread.get("saved_at")),
             saved_because=thread.get("saved_because", ""),
-            article_state=self._article_state(thread["post"]),
+            kept=kept,
+            kept_copy={"at": iso(thread["kept_at"]), "is_gone": thread.get("is_gone", False)} if "kept_at" in thread else None,
+            article_state="ok" if self._kept_article(pid) else self._article_state(thread["post"]),
             left=len(feed_list.unread) if feed_list else 0,
             next={"id": following["id"], "title": following["title"]} if following else None,
             tts=self.voice is not None,
@@ -136,8 +174,16 @@ class App:
         return {name: thread["post"][name] for name in ("kind", "link", *MEDIA) if name in thread["post"]}
 
     def article_data(self, pid):
+        copied = self._kept_article(pid)
+        if copied:
+            return copied
         link = self.library.link_of(pid)
-        return self.articles.get(link, is_opened=True) if link else None
+        article = self.articles.get(link, is_opened=True) if link else None
+        return (self.store.copied_article(pid) or article) if article and "error" in article else article
+
+    def _kept_article(self, pid):
+        """The article of a kept post whose thread is over."""
+        return self.store.copied_article(pid) if self.library.is_from_copy(pid) else None
 
     # Read aloud
 
@@ -174,7 +220,7 @@ class App:
                   "cap": sum(slots.values()) + tops + settings.popular, "extra_min": MIN_DISCUSSION_COMMENTS}
         choices = {name: getattr(settings, name) for name in CHOICES}
         feed_list = self.feed.current()
-        return dict(self.shared_data(ranking.topic_order(settings, learned)), subs=subs, places={**places, **choices}, sizes=feed_list.sizes if feed_list else {}, version=__version__)
+        return dict(self.shared_data(ranking.topic_order(settings, learned)), subs=subs, places={**places, **choices}, sizes=feed_list.sizes if feed_list else {}, version=__version__, has_feed=True)
 
     def edit_settings(self, data):
         """Change some settings; returns the counts that follow from them."""
@@ -229,6 +275,14 @@ class App:
         if action == "on":
             self.refresher.ask()
         return True
+
+    def is_tired_of(self, pid):
+        """Whether the reader keeps skipping the sub of this post: often, and more than they open it."""
+        post = self.store.shown_post(pid)
+        if not post or not self.store.settings().follows(post["sub"]):
+            return False
+        opened, skipped = self.store.habits(self.clock() - HABITS_DAYS * DAY).subs.get(post["sub"].lower(), (0, 0))
+        return skipped >= TIRED_SKIPS and skipped > opened
 
     # Health
 

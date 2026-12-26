@@ -1,6 +1,7 @@
 """The HTTP server: routes, answers, and the pass-through of Reddit's pictures and videos."""
 import gzip
 import http.client
+import io
 import ipaddress
 import json
 import re
@@ -36,6 +37,10 @@ class Handler(BaseHTTPRequestHandler):
         (r"/posts/([a-z0-9]+)", "show_post"),
         (r"/posts/([a-z0-9]+)/(comments|media|article|speech)\.json", "send_part"),
         (r"/posts/([a-z0-9]+)/speech/(\d{1,4})\.mp3", "send_speech"),
+        (r"/kept", "show_kept"),
+        (r"/kept\.json", "send_kept"),
+        (r"/feed\.xml", "send_feed"),
+        (r"/feed/(\w+)\.xml", "send_feed"),
         (r"/settings", "show_settings"),
         (r"/settings\.json", "send_settings"),
         (r"/settings/backup\.json", "send_backup"),
@@ -49,6 +54,8 @@ class Handler(BaseHTTPRequestHandler):
         (r"/posts/([a-z0-9]+)/skip", "skip_post"),
         (r"/posts/([a-z0-9]+)/unskip", "unskip_post"),
         (r"/posts/([a-z0-9]+)/split", "split_post"),
+        (r"/posts/([a-z0-9]+)/keep", "keep_post"),
+        (r"/posts/([a-z0-9]+)/drop", "drop_post"),
         (r"/more", "bring_more"),
         (r"/settings", "save_settings"),
         (r"/settings/restore", "restore_backup"),
@@ -78,7 +85,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.headers.get(redlib.ASKING):  # or a post's address would redirect to itself for ever
             return self.send_text(404, "REDLIB_URL points at Langosta")
         if not self._is_known_host():
-            return self.send_text(403, "Langosta does not know this name. Add it to ALLOWED_HOSTS.")
+            return self.send_text(403, "Langosta does not know this name. Add it to ALLOWED_HOSTS in the file .env, then run: docker compose up -d")
         try:
             for pattern, name in routes:
                 match = re.fullmatch(pattern, self.route)
@@ -119,7 +126,7 @@ class Handler(BaseHTTPRequestHandler):
     # Pages
 
     def show_list(self):
-        self.send_page(200, "list", self.app.config.name, self.app.list_data())
+        self.send_page(200, "list", self.app.config.name, self.app.list_data(), head=pages.FEED_LINK)
 
     def send_list(self):
         self.send_json(200, self.app.list_data())
@@ -132,6 +139,20 @@ class Handler(BaseHTTPRequestHandler):
         except RedditError as error:
             return self.show_failure(str(error), isinstance(error, Refused))
         self.send_page(200, "post", data["post"]["title"], data)
+
+    def show_kept(self):
+        self.send_page(200, "kept", "Kept", self.app.kept_data())
+
+    def send_kept(self):
+        self.send_json(200, self.app.kept_data())
+
+    def send_feed(self, topic=""):
+        scheme = "https" if self.headers.get("X-Forwarded-Proto") == "https" else "http"
+        feed = self.app.rss(f"{scheme}://{self.headers['Host']}", topic)
+        if feed is None:
+            return self.send_text(404, "There is no such topic.")
+        body = feed.encode()
+        self.send(200, body, "application/rss+xml; charset=utf-8", cache="no-cache", compressed=gzip.compress(body, 5))
 
     def show_settings(self):
         self.send_page(200, "settings", "Settings", self.app.settings_data())
@@ -180,6 +201,9 @@ class Handler(BaseHTTPRequestHandler):
         self.send(200, audio, "audio/mpeg", cache="private, max-age=86400")
 
     def pass_media(self):
+        kept = self.app.store.file(self.path)
+        if kept:
+            return self.send(200, kept[1], kept[0], cache="private, max-age=604800")
         headers = {"Range": self.headers["Range"]} if self.headers.get("Range") else {}
         try:
             response = self.app.redlib.open(self.path, headers)
@@ -204,7 +228,10 @@ class Handler(BaseHTTPRequestHandler):
         if not path.startswith(redlib.MEDIA_PATHS):
             return self.send_text(404, "There is nothing here.")
         whole = self.path.removeprefix("/still")
+        kept = self.app.store.file(whole)
         try:
+            if kept:
+                return self.send(200, stills.first_picture(io.BytesIO(kept[1]).read), "image/gif", cache="private, max-age=604800")
             with self.app.redlib.open(whole) as response:
                 picture = stills.first_picture(response.read)
         except urllib.error.HTTPError as error:
@@ -232,10 +259,20 @@ class Handler(BaseHTTPRequestHandler):
 
     def skip_post(self, pid):
         self.app.library.mark_skipped(pid)
-        self.send(204)
+        self.send_json(200, {"offer_mute": self.app.is_tired_of(pid)})
 
     def unskip_post(self, pid):
         self.app.feed.unskip(pid)
+        self.send(204)
+
+    def keep_post(self, pid):
+        if self.app.keeper.keep(pid):
+            self.send(204)
+        else:
+            self.send_text(404, "Open this post once before you keep it.")
+
+    def drop_post(self, pid):
+        self.app.keeper.drop(pid)
         self.send(204)
 
     def bring_more(self):
@@ -298,8 +335,8 @@ class Handler(BaseHTTPRequestHandler):
 
     # Answers
 
-    def send_page(self, status, kind, title, data):
-        body = pages.page(kind, title, data).encode()
+    def send_page(self, status, kind, title, data, head=""):
+        body = pages.page(kind, title, data, head).encode()
         # With "no-store" a browser would drop the page, and going back would load it again. Old settings must not come back.
         self.send(status, body, "text/html; charset=utf-8", cache="no-store" if kind == "settings" else "private, no-cache", compressed=gzip.compress(body, 5),
                   headers={"Content-Security-Policy": pages.SECURITY_POLICY})

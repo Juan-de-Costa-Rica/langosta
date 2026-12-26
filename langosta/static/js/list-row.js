@@ -3,6 +3,7 @@
 import { chip, data, el, pictureStyle, until } from "./dom.js";
 import { sign } from "./icons.js";
 import { picture } from "./gif.js";
+import { keepButton } from "./keep.js";
 import { local } from "./storage.js";
 import { closePlayers, videoPlayer } from "./video.js";
 import { leadsToFile, outsideFrame, outsidePlayer } from "./outside-players.js";
@@ -24,12 +25,16 @@ export function postRow(post, big) {
     thumb = el("a", { class: "th", href: "/posts/" + post.id, style: pictureStyle(post.pic) });
   }
   const hero = big && post.pic ? heroPicture(post, () => toggleMedia(post, row, expando)) : "";
-  const classes = ["row", post.how && "read", post.how && data.read_style === "gray" && "gray", big && "big", big && post.title.length > 120 && "long", hero && "has-hero"];
+  const classes = ["row", post.how && "read", post.how && data.read_style === "gray" && "gray", big && "big", big && post.title.length > 120 && "long", hero && "has-hero", post.kept && "is-kept"];
   const row = el("div", { class: classes.filter(Boolean).join(" "), "data-id": post.id },
     hero,
     rowLink(post),
     thumb,
     skipButton(post, () => skip(post, row)),
+    data.kept_n === undefined ? "" : keepButton(post, { onchange: (isKept) => {
+      row.classList.toggle("is-kept", isKept);
+      row.dispatchEvent(new CustomEvent("postkept", { bubbles: true, detail: { id: post.id, isKept } }));
+    } }),
     expando);
   return row;
 }
@@ -55,6 +60,7 @@ function thinRow(post) {
     el("a", { class: "thin-link", href: "/posts/" + post.id, title: leavesTitle(post) },
       el("span", { class: "thin-mark", role: "img", "aria-label": isSkip ? "Skipped" : "Read" }, sign(isSkip ? "close" : "check")),
       el("span", { class: "row-title" }, post.title),
+      post.kept ? keptMark() : "",
       chip(post, post.t)),
     isSkip ? undoButton(post) : "");
 }
@@ -85,11 +91,16 @@ function rowLink(post) {
     : `${post.comments || 0} comments`;
   return el("a", { class: "row-link", href: "/posts/" + post.id },
     el("span", { class: "row-title" }, post.title),
-    el("span", { class: "row-meta" }, label, el("span", { title: leavesTitle(post) }, post.age.replace(" ago", "")),
+    el("span", { class: "row-meta" }, keptMark(), label, el("span", { title: leavesTitle(post) }, post.age.replace(" ago", "")),
       leavesSoon(post),
       post.domain && !/^(self\.|gallery$)/.test(post.domain) ? el("span", { class: "site", title: sites.size ? `Also on ${[...sites].join(", ")}` : null }, post.domain + (sites.size ? ` +${sites.size}` : "")) : "",
       post.flair ? el("span", { class: "pp-flair" }, post.flair) : "",
       el("span", { class: "talk" }, post.why?.endsWith("comments") ? "" : el("span", {}, comments), post.why ? el("span", { class: "why" }, post.why) : "")));
+}
+
+/** On a row that is kept. */
+function keptMark() {
+  return el("span", { class: "kept-mark", role: "img", "aria-label": "Kept" }, sign("keep"));
 }
 
 /** A countdown to when the post leaves the list, or a read one frees its place; "" if it does not. */
@@ -113,11 +124,12 @@ async function skip(post, row) {
   row.classList.add("leaving");
   const response = await fetch(`/posts/${post.id}/skip`, { method: "POST" }).catch(() => null);
   if (!response?.ok) return row.classList.remove("leaving");
+  const { offer_mute: offersMute } = await response.json().catch(() => ({}));
   const before = row.classList.contains("seen") ? "open" : "";
   tellRead(post, row, before || "skip");
   // No reload, so the offers to undo it and to turn the sub off stay put.
   setTimeout(() => {
-    const line = skippedLine(post, row, before);
+    const line = skippedLine(post, row, before, offersMute);
     row.replaceWith(line);
     if (!row.classList.contains("open")) return;
     row.classList.remove("open");
@@ -125,8 +137,8 @@ async function skip(post, row) {
   }, 180);
 }
 
-/** What a skipped row becomes: a slim line that offers to bring `row` back, or to turn the sub off. */
-function skippedLine(post, row, before) {
+/** What a skipped row becomes: a slim line that offers to bring `row` back, and to turn off a sub that is skipped again and again. */
+function skippedLine(post, row, before, offersMute) {
   const line = el("div", { class: "row skipped-line" });
   const mute = el("button", { class: "tool", onclick: async () => {
     const response = await fetch(`/subs/${post.sub}/off`, { method: "POST" });
@@ -141,7 +153,7 @@ function skippedLine(post, row, before) {
     row.querySelector(".skip").focus();
   } }, "Undo");
   const title = post.title.length > 70 ? `${post.title.slice(0, 70)}…` : post.title;
-  line.append(el("span", { class: "muted" }, `Skipped: ${title}`), undo, post.popular ? "" : mute);
+  line.append(el("span", { class: "muted" }, `Skipped: ${title}`), undo, offersMute ? mute : "");
   return line;
 }
 

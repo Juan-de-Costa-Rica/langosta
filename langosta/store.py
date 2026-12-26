@@ -31,6 +31,12 @@ CREATE INDEX shown_at ON shown (at);
 CREATE INDEX reads_at ON reads (at);
 """
 SCHEMA_VERSION = 1
+# Added later, and nothing an older version trips over: it can still open the file.
+KEPT_SCHEMA = """
+CREATE TABLE IF NOT EXISTS kept (id TEXT PRIMARY KEY, at REAL NOT NULL, dropped REAL, post TEXT NOT NULL, others TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS kept_copies (id TEXT NOT NULL, kept_id TEXT NOT NULL, at REAL NOT NULL, thread TEXT, article TEXT, PRIMARY KEY (id, kept_id));
+CREATE TABLE IF NOT EXISTS kept_files (path TEXT NOT NULL, kept_id TEXT NOT NULL, kind TEXT NOT NULL, body BLOB NOT NULL, PRIMARY KEY (path, kept_id));
+"""
 
 
 @dataclass(frozen=True)
@@ -78,6 +84,7 @@ class Store:
             raise RuntimeError(f"the database is from a newer Langosta (schema {version}, this one knows {SCHEMA_VERSION})")
         if version == 0:
             self._db.executescript(f"BEGIN; {SCHEMA} PRAGMA user_version = {SCHEMA_VERSION}; COMMIT;")
+        self._db.executescript(KEPT_SCHEMA)
 
     def _rows(self, sql, *params):
         with self._lock:
@@ -218,6 +225,82 @@ class Store:
     @_if_possible
     def save_article(self, url, article, now=None):
         self._write("INSERT OR REPLACE INTO articles VALUES (?, ?, ?)", url, now or time.time(), json.dumps(dict(article, read_by=__version__)), changes_list=True)
+
+    # Kept posts. A dropped one stays a day, so that letting it go can be undone.
+
+    def keep(self, pid, post, others, now):
+        self._write("INSERT OR IGNORE INTO kept VALUES (?, ?, NULL, ?, ?)", pid, now, json.dumps(post), json.dumps(others))
+
+    def take_back(self, pid):
+        """Keep a post again that was let go; False when there is none."""
+        self._write("UPDATE kept SET dropped = NULL WHERE id = ?", pid)
+        return bool(self._rows("SELECT 1 FROM kept WHERE id = ?", pid))
+
+    def drop_kept(self, pid, now):
+        self._write("UPDATE kept SET dropped = ? WHERE id = ? AND dropped IS NULL", now, pid)
+
+    def describe_kept(self, pid, **facts):
+        with self._lock:
+            rows = self._rows("SELECT post FROM kept WHERE id = ?", pid)
+            if rows:
+                self._write("UPDATE kept SET post = ? WHERE id = ?", json.dumps({**json.loads(rows[0][0]), **facts}), pid)
+
+    def kept(self):
+        """The kept posts with "kept_at", the last kept first."""
+        return [dict(json.loads(post), id=pid, kept_at=at) for pid, at, post in self._rows("SELECT id, at, post FROM kept WHERE dropped IS NULL ORDER BY at DESC")]
+
+    def kept_ids(self):
+        return {pid for pid, in self._rows("SELECT id FROM kept WHERE dropped IS NULL")}
+
+    def kept_post(self, pid):
+        rows = self._rows("SELECT at, post FROM kept WHERE id = ? AND dropped IS NULL", pid)
+        return dict(json.loads(rows[0][1]), id=pid, kept_at=rows[0][0]) if rows else None
+
+    def kept_others(self, pid):
+        """The other posts of its story, as they were when it was kept."""
+        rows = self._rows("SELECT others FROM kept WHERE id = ?", pid)
+        return json.loads(rows[0][0]) if rows else []
+
+    def save_copy(self, pid, kept_id, thread=None, article=None, at=0):
+        """The thread as it was at `at`, or the article, of a kept post or of one in its story."""
+        with self._lock:
+            self._write("INSERT OR IGNORE INTO kept_copies (id, kept_id, at) VALUES (?, ?, 0)", pid, kept_id)
+            if thread is not None:
+                self._write("UPDATE kept_copies SET thread = ?, at = ? WHERE id = ? AND kept_id = ?", json.dumps(thread), at, pid, kept_id)
+            if article is not None:
+                self._write("UPDATE kept_copies SET article = ? WHERE id = ? AND kept_id = ?", json.dumps(article), pid, kept_id)
+
+    def update_copies(self, pid, thread, now):
+        self._write("UPDATE kept_copies SET thread = ?, at = ? WHERE id = ?", json.dumps(thread), now, pid)
+
+    def copy(self, pid, kept_id=None):
+        """(copied at, thread) of a kept post or of one in a kept story, or None."""
+        rows = self._rows("""SELECT at, thread FROM kept_copies WHERE id = ? AND kept_id = ifnull(?, kept_id) AND thread IS NOT NULL
+                             AND kept_id IN (SELECT id FROM kept WHERE dropped IS NULL) ORDER BY at DESC LIMIT 1""", pid, kept_id)
+        return (rows[0][0], json.loads(rows[0][1])) if rows else None
+
+    def is_copied(self, pid):
+        return self.copy(pid) is not None
+
+    def copied_article(self, pid):
+        rows = self._rows("SELECT article FROM kept_copies WHERE id = ? AND article IS NOT NULL AND kept_id IN (SELECT id FROM kept WHERE dropped IS NULL) LIMIT 1", pid)
+        return json.loads(rows[0][0]) if rows else None
+
+    def has_file(self, path, kept_id):
+        return bool(self._rows("SELECT 1 FROM kept_files WHERE path = ? AND kept_id = ?", path, kept_id))
+
+    def save_file(self, path, kept_id, kind, body):
+        self._write("INSERT OR IGNORE INTO kept_files VALUES (?, ?, ?, ?)", path, kept_id, kind, body)
+
+    def file(self, path):
+        """(content type, bytes) of a kept picture, or None."""
+        rows = self._rows("SELECT kind, body FROM kept_files WHERE path = ? LIMIT 1", path)
+        return rows[0] if rows else None
+
+    def forget_dropped(self, now):
+        self._write("DELETE FROM kept WHERE dropped < ?", now - DAY)
+        for table in ("kept_copies", "kept_files"):
+            self._write(f"DELETE FROM {table} WHERE kept_id NOT IN (SELECT id FROM kept)")
 
     def prune(self, now=None):
         now = now or time.time()

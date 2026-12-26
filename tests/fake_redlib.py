@@ -179,6 +179,14 @@ def popular_posts():
         ("cooking", "Rice, three ways, one pot"), ("hiking", "Above the clouds at six in the morning")))]
 
 
+
+def listed_before(app, like, name, how):
+    """Give the app a post of two days ago that its reader opened or skipped, from the sub of the listed post `like`."""
+    when = time.strftime("%b %d %Y, %H:%M:%S UTC", time.gmtime(time.time() - 2 * 86400))
+    app.store.save_shown([("culture", dict(app.library.listed(like), id=name, title=name, when=when))])
+    app.store.mark(name, how)
+
+
 class FakeRedlib:
     """The server, on a free port. Tests change `posts`, `popular` and `errors` (path: (status, title))."""
 

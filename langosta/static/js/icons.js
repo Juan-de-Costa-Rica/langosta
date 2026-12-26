@@ -22,10 +22,11 @@ const SIGNS = {
   pause: [bar(3.6), bar(9.4)],
   expand: [["path", { d: "M9.6 3H13v3.4M13 3L9.2 6.8M6.4 13H3V9.6M3 13l3.8-3.8", ...pen }]],
   down: [["path", { d: "M4 6.2l4 4 4-4", ...pen }]],
+  keep: [["path", { d: "M4.6 2.6h6.8c.5 0 .9.4.9.9v10L8 10.6l-4.3 2.9v-10c0-.5.4-.9.9-.9z", ...pen }]],
   find: [["path", { d: "M8 13V6M4.8 9L8 5.8 11.2 9M4 2.8h8", ...pen }]],
 };
 
-/** A sign as tall as a line's letters, in the color of the words beside it: "close", "check", "play", "pause", "expand", "down" or "find". */
+/** A sign as tall as a line's letters, in the color of the words beside it: "close", "check", "play", "pause", "expand", "down", "keep" or "find". */
 export function sign(name) {
   const svg = drawing(16, 16, SIGNS[name]);
   svg.setAttribute("class", `sign sign-${name}`);

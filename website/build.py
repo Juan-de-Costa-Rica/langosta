@@ -26,7 +26,7 @@ from unittest import mock
 from langosta import articles, stills
 from langosta.app import App
 from langosta.config import Config
-from langosta.pages import STATIC
+from langosta.pages import FEED_LINK, STATIC
 from langosta.redlib import Redlib
 from langosta.server import make_server
 from langosta.web_client import Page
@@ -121,7 +121,7 @@ def save_demo(out):
                 return in_demo(response.read().decode())
 
         def save_page(path):
-            page = get(path).replace('<script type="module"', '<script src="/demo/demo.js"></script>\n<script type="module"')
+            page = get(path).replace(FEED_LINK, "").replace('<script type="module"', '<script src="/demo/demo.js"></script>\n<script type="module"')
             save(out / path.strip("/") / "index.html", page)
             return page
 

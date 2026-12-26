@@ -33,7 +33,7 @@ export function ownSource(page) {
   if (post.kind === "image") {
     const urls = post.gallery && post.gallery.length ? post.gallery : [post.image];
     pane.append(paneHead, el("h2", { class: "ar-title pic-title" }, post.title), ...pictures(urls), urls.every(isGif) ? "" : el("div", { class: "hint" }, "Click a picture to zoom to full size."));
-    own.inline.append(...pictures(urls));
+    own.inline.append(foldHead(urls.length > 1 ? `${urls.length} pictures` : "Picture", own.inline, () => own.onFold()), ...pictures(urls));
     // One GIF plays where it stands; a still that opens a second picture would ask for two taps.
     own.columnPicture = urls.length === 1 && isGif(urls[0]) ? picture(urls[0], "pp-gif col-only") : el("figure", { class: "pp-image col-only", onclick: () => split.setOpen(true) },
       el("img", { src: stillOf(post.image || (post.gallery || [])[0]), alt: "" }), el("figcaption", {}, "Open the picture →"));
@@ -114,17 +114,16 @@ function failCard(post, reason) {
       reason === "not an article" ? "" : copy()));
 }
 
-/** The head of an inline source: what it is, and a button that folds it away. */
+/** The head of an inline source: what it is, with an arrow. A click anywhere on the line folds the source away or opens it. */
 export function foldHead(label, section, onFold, extra = "") {
-  const button = el("button", { class: "tool fold-btn", onclick: () => setFolded(section, !section.classList.contains("folded"), onFold) },
-    section.classList.contains("folded") ? "Show" : "Fold");
-  return el("div", { class: "inline-head" }, el("span", { class: "k" }, label), extra, button);
+  const button = el("button", { class: "fold-btn k", "aria-expanded": String(!section.classList.contains("folded")),
+    onclick: () => setFolded(section, !section.classList.contains("folded"), onFold) }, label);
+  return el("div", { class: "inline-head" }, button, extra);
 }
 
 export function setFolded(section, folded, onFold) {
   section.classList.toggle("folded", folded);
-  const button = section.querySelector(".fold-btn");
-  if (button) button.textContent = folded ? "Show" : "Fold";
+  section.querySelector(".fold-btn")?.setAttribute("aria-expanded", String(!folded));
   if (folded) {
     pausePlayers(section);
     section.scrollIntoView({ block: "nearest" });

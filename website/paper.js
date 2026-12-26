@@ -28,6 +28,7 @@
     return hours < 1 ? "now" : hours < 48 ? `${Math.floor(hours)}h ago` : `${Math.floor(hours / 24)}d ago`;
   };
   const markRead = (list) => {
+    delete list.kept_n;  // the paper keeps nothing
     list.more = 0;
     list.today = DAY;
     list.session = { ...list.session, missing: false, failing: false };
@@ -40,6 +41,7 @@
   };
   if (data.posts) markRead(data);
   if (data.post) {
+    delete data.kept;
     mark(data.post.id, "open");
     if (data.post.when) data.post.age = age(data.post.when);
     const at = LISTED.findIndex((post) => post.id === data.post.id);

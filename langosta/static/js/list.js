@@ -1,7 +1,7 @@
 // The list page: the top stories, a section per topic and Popular, with what the reader chose to happen to read posts.
 
 import { data, el, mastMark, pictureStyle, renew, setTabIcon, topicOf, topics, until } from "./dom.js";
-import { cogIcon } from "./icons.js";
+import { cogIcon, sign } from "./icons.js";
 import { isAskingDay, lastLine } from "./last-line.js";
 import { COFFEE } from "./links.js";
 import { postRow } from "./list-row.js";
@@ -50,7 +50,7 @@ async function update() {
   const justRead = fresh.posts.filter((post) => post.how && rowOf(post));
   const staysInPlace = ["thin", "gray", "same"].includes(fresh.read_style);
   if (!staysInPlace) await Promise.all(justRead.map((post) => fold(rowOf(post))));
-  if (data.loading || !staysInPlace || !same((list) => [list.read_style, list.topics, list.note, list.is_fetching, list.posts.map((post) => post.id)])) return redraw(fresh);
+  if (data.loading || !staysInPlace || !same((list) => [list.read_style, list.topics, list.note, list.is_fetching, !list.kept_n, list.posts.map((post) => [post.id, post.kept])])) return redraw(fresh);
   justRead.forEach(shrink);
   renew(fresh);
   showLeft();
@@ -120,6 +120,12 @@ function draw() {
     }
     showLeft();
     if (end.childElementCount) renewEnd(end);
+  });
+  wrap.addEventListener("postkept", ({ detail: { id, isKept } }) => {
+    data.kept_n += isKept ? 1 : -1;
+    const post = data.posts.find((other) => other.id === id);
+    if (post) post.kept = isKept;
+    wrap.querySelector(".kept-link").hidden = !data.kept_n;
   });
   if (data.note) end.before(troubleNote());
   if (data.is_fetching) {
@@ -215,9 +221,14 @@ function masthead() {
   return el("div", { class: "masthead" }, el("div", { class: "kicker" }, date), el("h1", {}, el("a", { href: "/", title: "Load the list again" }, mastMark(), data.name)));
 }
 
+/** The way to the kept posts. It is there from the first one on. */
+function keptLink() {
+  return el("a", { class: "cog kept-link", href: "/kept", title: "Kept posts", "aria-label": "Kept posts", hidden: data.kept_n ? null : "" }, sign("keep"));
+}
+
 function head() {
   return el("header", { class: "home-head" }, masthead(),
-    el("div", { class: "head-right" }, el("a", { class: "cog", href: "/settings", title: "Settings", "aria-label": "Settings" }, cogIcon())));
+    el("div", { class: "head-right" }, keptLink(), el("a", { class: "cog", href: "/settings", title: "Settings", "aria-label": "Settings" }, cogIcon())));
 }
 
 /** What the end says as of now: the page may be hours old when its last post is read. */

@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 
 STATIC = Path(__file__).parent / "static"
-STYLES = ("base", "list", "post", "settings", "read-picker")
+STYLES = ("base", "list", "post", "settings", "read-picker", "kept")
 MODULES = sorted(p.stem for p in (STATIC / "js").glob("*.js") if p.stem not in ("main", "theme"))
 CONTENT_TYPES = {
     ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".svg": "image/svg+xml",
@@ -38,7 +38,10 @@ def _version():
 VERSION = _version()
 
 
-def page(kind, title, data):
+FEED_LINK = '<link rel="alternate" type="application/rss+xml" title="Your list" href="/feed.xml">\n'
+
+
+def page(kind, title, data, head=""):
     # Without any "<" a title from Reddit can neither close the data block nor open a comment in it.
     blob = json.dumps(data).replace("<", "\\u003c")
     base = f"/assets/{VERSION}"
@@ -56,7 +59,7 @@ def page(kind, title, data):
 <script src="{base}/js/theme.js"></script>
 {styles}
 {modules}
-</head>
+{head}</head>
 <body class="{kind}">
 <script id="data" type="application/json">{blob}</script>
 <script type="module" src="{base}/js/main.js"></script>

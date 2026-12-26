@@ -163,7 +163,7 @@
 }
 
 /* Small movements under the pointer */
-.skip .sign { transition: transform .2s; }
+.skip .sign { display: block; transition: transform .2s; }
 .row .th, .hero-pic { transition: filter .2s; }
 @media (hover: hover) { .skip:hover .sign { transform: rotate(90deg); } .row:not(.gray) :is(.th, .hero-pic):hover { filter: brightness(1.07); } }
 @media (prefers-reduced-motion: reduce) { .skip .sign { transition: none; } }

@@ -24,7 +24,7 @@ from langosta.config import Config
 from langosta.store import Store
 from langosta.web_client import Page
 
-from .fake_redlib import Comment, FakeRedlib, Post
+from .fake_redlib import Comment, FakeRedlib, Post, listed_before
 
 PROBES = Path(__file__).parent / "probes"
 SPEECH = Path(__file__).parent / "speech_1s.mp3"
@@ -54,6 +54,7 @@ class Check:
     budget: int = 9000  # virtual milliseconds the page may use
     session_file: str = ""
     no_storage: bool = False  # the browser refuses to store anything
+    mouse: bool = False  # without one Chromium matches no (hover: hover)
 
 
 def link_bridge2_to(link):
@@ -98,6 +99,17 @@ def text_story(app, fake):
     app.refresher.refresh()
 
 
+def long_text(app, fake):
+    next(post for post in fake.posts if post.id == "text2").body = f"<p>{'A long story about the harbor. ' * 12}</p>" * 20
+    app.library._recent.clear()
+
+
+def ten_kept(app, fake):
+    for post in app.feed.current().posts[:10]:
+        app.keeper.keep(post["id"])
+        app.keeper.complete(post["id"])
+
+
 def marked_comments(app, fake):
     source = "<p>It is <a href='https://en.wikipedia.org/wiki/Tide'>written here</a>.</p>"
     next(post for post in fake.posts if post.id == "text2").comments = [
@@ -128,6 +140,17 @@ def all_read_on(day):
         usual = app.list_data
         app.list_data = lambda: dict(usual(), today=day)
     return prepare
+
+
+def some_read(app, fake):
+    app.store.change_settings(lambda settings: dataclasses.replace(settings, read_style="gray"))
+    for post in app.feed.current().posts[::2]:
+        app.store.mark(post["id"], "open")
+
+
+def tired_of_books(app, fake):
+    for name in ("old1", "old2"):
+        listed_before(app, "text2", name, "skip")
 
 
 def many_answers(app, fake):
@@ -221,6 +244,9 @@ PAGES = [
     Check("tab count switch", "/settings", "tab-count-switch"),
     Check("settings imprint", "/settings", want=f"Langosta {__version__} ·"),
     Check("settings on a phone", "/settings", want='class="tp-tile on"', size="390,844"),
+    Check("nothing kept", "/kept", want="Nothing kept yet"),
+    Check("feed address", "/settings", want="Address of the feed"),
+    Check("feed address on localhost", "/settings", want="put this computer's address in place of 127.0.0.1"),
     Check("missing post", "/posts/nothing1", want="Reddit has no post"),
     Check("list without storage", want='class="row-link"', no_storage=True),
     Check("post without storage", "/posts/bridge1", want='class="cm-list"', no_storage=True),
@@ -241,6 +267,14 @@ PROBED = [
     Check("post gif from a link stacked", "/posts/gif2", "post-gif", prepare=gifs, storage={"layout": "stack"}),
     Check("post gif on a phone", "/posts/gif2", "post-gif", prepare=gifs, size="390,844"),
     Check("fold replies", "/posts/bridge1", "fold-replies"),
+    Check("keep a post", "/posts/text1", "keep-post"),
+    Check("reach the bookmark", "/", "reach-keep", prepare=some_read, mouse=True),
+    Check("kept posts", "/kept", "kept-page", prepare=ten_kept),
+    Check("kept posts on a phone", "/kept", "kept-page", prepare=ten_kept, size="500,844"),
+    Check("names on the kept posts", "/kept", "names", prepare=ten_kept),
+    Check("fold the article", "/posts/bridge1", "fold-source", storage={"layout": "stack"}),
+    Check("fold the picture", "/posts/picture1", "fold-source", storage={"layout": "stack"}),
+    Check("fold a long text", "/posts/text2", "fold-text", prepare=long_text),
     Check("find in comments", "/posts/bridge1", "find-comments", prepare=bot_with_reply),
     Check("not the same news", "/posts/bridge1", "not-same-news", prepare=link_bridge2_to("https://unreachable.example/bridge")),
     Check("next answer", "/posts/text2", "next-answer", prepare=many_answers),
@@ -265,6 +299,7 @@ PROBED = [
     Check("sunday ask", "/", "sunday-ask", prepare=all_read_on("2026-12-27")),
     Check("monday does not ask", "/", "sunday-ask", prepare=all_read_on("2026-12-28")),
     Check("list in step", "/", "list-in-step"),
+    Check("mute offer", "/", "mute-offer", prepare=tired_of_books),
     Check("first posts", "/", "first-posts", prepare=empty_pool),
     Check("top story on a phone", "/", "lead-row", prepare=lead_clip, size="390,844"),
     Check("two layouts", "/posts/bridge1", "layouts"),
@@ -344,10 +379,11 @@ def handler_for(app, check):
 
 def chromium(url, check, folder, *options):
     timing = [] if check.real_time else [f"--virtual-time-budget={check.budget}"]
+    mouse = ["--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4"] if check.mouse else []
     # Animations can stall Chromium's simulated clock.
     command = [CHROMIUM, "--headless=new", "--force-prefers-reduced-motion", "--no-sandbox", "--disable-gpu", "--no-proxy-server", "--hide-scrollbars",
                "--autoplay-policy=no-user-gesture-required", f"--user-data-dir={folder}", f"--window-size={check.size}",
-               *timing, *options, url]
+               *timing, *mouse, *options, url]
     return subprocess.run(command, capture_output=True, text=True, timeout=PAGE_SECONDS).stdout
 
 

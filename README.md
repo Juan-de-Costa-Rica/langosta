@@ -18,6 +18,7 @@ from Hacker News every morning.
   one.
 - **One story, every sub's comments.** Five subs post the same news, you get one page with their comments and the
   article. Read it once, and the other posts about it are gone from your list too.
+- **Keep a post.** You get a copy with its comments, and it stays when Reddit removes the post.
 - **It's yours.** It runs on your own machine, and you pick the topics, the subs and how picky it is. No account, no ads,
   no tracking.
 
@@ -44,6 +45,8 @@ Put in your own on the Settings page, the cog at the top right.
 
 **Good to know:**
 
+- **On your phone**, on the same network, open `http://` + your computer's address + `:8080`. The guide says
+  [how to find it](docs/guide.md#on-your-phone-and-other-devices), and how to read [away from home](docs/guide.md#away-from-home).
 - There's no password, so keep it on your own network. It only reads: nobody can post or vote with it.
 - Port 8080 already taken? Put `PORT=8090`, or whatever is free, in a file named `.env` next to `compose.yaml`.
 - Now and then Reddit wants a login to show posts. Then Langosta tells you, and you can
@@ -56,8 +59,8 @@ you've read stay.
 
 ## More
 
-- [Everyday use](docs/guide.md): your phone, another port, all the settings, reading out loud, a reverse proxy, a Redlib
-  you already run, and what Langosta connects to
+- [Everyday use](docs/guide.md): your phone, away from home, all the settings, an RSS feed, reading out loud, your own domain, a
+  Redlib you already run, and what Langosta connects to
 - [On a VPS](docs/vps.md), like a DigitalOcean droplet: how to install it there, keep it closed and open it from your phone
 - [How it works](docs/how-it-works.md), if you want to look at the code or run your own version
 

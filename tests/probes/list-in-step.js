@@ -21,6 +21,7 @@ window.fetch = send;
 document.querySelector(".row .skip").click();
 await until(() => document.querySelector(".skipped-line"));
 same("after a skip", left(), `${unread - 1} to read`);
+same("buttons after one skip", [...document.querySelectorAll(".skipped-line .tool")].map((one) => one.textContent).join(), "Undo");
 document.querySelector(".skipped-line .tool").click();
 await until(() => !document.querySelector(".skipped-line"));
 same("after Undo", `${left()}, first ${document.querySelector(".row[data-id]").dataset.id}`, `${unread} to read, first ${first}`);

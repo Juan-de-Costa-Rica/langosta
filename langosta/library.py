@@ -7,11 +7,31 @@ from collections import OrderedDict
 from .articles import video_file
 from .feed import listed_extras
 from .log import log
-from .posts import can_be_listed, is_gif, is_outside
+from .parse import text
+from .posts import age_hours, can_be_listed, is_gif, is_outside
 
 FRESH_SECONDS = 600  # comments are asked again after this
 KEEP_IN_MEMORY = 200
+LIVE_HOURS = 48  # a kept post older than this opens from its copy
 REMOVED = re.compile(r"\[ ?removed by .*\]", re.I)  # in place of a headline. What the author deleted stays deleted
+GONE = re.compile(r"\[ ?(removed|deleted)\b.*\]", re.I)  # the headline or the text of a post that is no more
+
+
+def is_gone(post):
+    """Whether Reddit still has the post's page but no longer what it said."""
+    return post.get("gone") or bool(GONE.fullmatch(text(post.get("body", "")).strip()))
+
+
+def joined(copy, thread):
+    """`thread` with what Reddit has taken off it since `copy`: words that were removed, and the post's own link and pictures."""
+    if copy["comments"] and not thread["comments"]:
+        thread = dict(thread, comments=copy["comments"])
+    before = {comment["id"]: comment for comment in copy["comments"]}
+    comments = [dict(comment, body=before[comment["id"]]["body"], author=before[comment["id"]]["author"])
+                if comment["id"] in before and GONE.fullmatch(text(comment["body"]).strip()) else comment for comment in thread["comments"]]
+    old, new = copy["post"], thread["post"]
+    lost = {name: old[name] for name in ("link", "image", "gallery", "video", "poster", "body") if old.get(name) and not new.get(name)}
+    return dict(thread, comments=comments, post=dict(new, **lost, **({"kind": old["kind"]} if lost.keys() - {"body"} else {})))
 
 
 class Library:
@@ -22,28 +42,53 @@ class Library:
         self._recent = OrderedDict()  # id: (loaded at, thread)
 
     def thread(self, pid, calmly=False):
-        """The post with its comments: live, or the saved copy with "saved_at" and "saved_because" when that fails."""
+        """The post with its comments: live, or the saved copy with "saved_at" and "saved_because" when that fails.
+
+        A kept post whose thread is over, or that Reddit no longer has, is its kept copy, with "kept_at".
+        """
+        copy = self.store.copy(pid)
+        if copy and self._is_over(copy[1]):
+            return dict(copy[1], kept_at=copy[0])
         loaded_at, thread = self._recent.get(pid, (0, None))
         if thread and self.clock() - loaded_at < FRESH_SECONDS:
             return thread
         try:
-            thread = self._load(pid, calmly)
+            return self.load(pid, calmly)
         except Exception as error:
-            saved = self.store.thread(pid)
+            saved = self.store.thread(pid) or copy
             if saved is None:
                 raise
             log("post", pid, "from its saved copy:", error)
             return dict(saved[1], saved_at=saved[0], saved_because=str(error).rstrip("."))
+
+    def load(self, pid, calmly=False):
+        """The post as Reddit has it now, joined with the kept copy when there is one. Raises RedditError."""
+        thread = self._load(pid, calmly)
+        copy = self.store.copy(pid)
+        if copy:
+            if is_gone(thread["post"]):
+                self.store.update_copies(pid, copy[1], self.clock())
+                return dict(copy[1], kept_at=copy[0], is_gone=True)
+            thread = joined(copy[1], thread)
+            self.store.update_copies(pid, thread, self.clock())
         self._recent[pid] = (self.clock(), thread)
         while len(self._recent) > KEEP_IN_MEMORY:
             self._recent.popitem(last=False)
         self.store.save_thread(pid, thread)
         return thread
 
+    def _is_over(self, thread):
+        return age_hours(thread["post"], self.clock()) > LIVE_HOURS
+
+    def is_from_copy(self, pid):
+        copy = self.store.copy(pid)
+        return copy is not None and self._is_over(copy[1])
+
     def _load(self, pid, calmly):
         thread = self.redlib.thread(pid, calmly)
         post = thread["post"]
         listed = self.listed(pid) or {}
+        post["gone"] = bool(GONE.fullmatch(post["title"]))
         if REMOVED.fullmatch(post["title"]):
             self._keep_what_was_removed(post, listed)
         post["gif"] = post["kind"] == "image" and is_gif(post["image"])

@@ -54,10 +54,18 @@ function cardMedia(post) {
     el("img", { src: post.image, alt: "" }), el("figcaption", {}, sign("expand"), "Full size"));
 }
 
-/** A long text shows its first lines and "Read more". */
+/** A long text shows its first lines and "Read more". Opened, it can be folded again from any place in it. */
 function cardText(html) {
   const body = richText("md pp-body", html);
   if (plainText(html).length <= 700) return [body];
-  body.classList.add("clamp");
-  return [body, el("button", { class: "more", onclick: (e) => { body.classList.remove("clamp"); e.target.remove(); } }, "Read more", sign("down"))];
+  const button = el("button", { class: "more", onclick: () => setOpen(body.classList.contains("clamp")) });
+  function setOpen(open) {
+    body.classList.toggle("clamp", !open);
+    button.setAttribute("aria-expanded", String(open));
+    button.setAttribute("aria-label", open ? "Fold" : "Read more");
+    button.replaceChildren(open ? "" : "Read more", sign("down"));
+    if (!open) button.closest(".pp")?.scrollIntoView({ block: "nearest" });
+  }
+  setOpen(false);
+  return [body, button];
 }

@@ -38,6 +38,7 @@
   const markPaused = (settings) => settings.subs.forEach((sub) => { sub.off = isPaused(sub); });
 
   const markRead = (list) => {
+    delete list.kept_n;  // the demo keeps nothing
     list.posts = list.posts.filter((post) => !isPaused(post));
     withStyle(list);
     list.more = 0;  // the demo has no other posts to bring
@@ -52,10 +53,12 @@
   if (picture === "topics") Object.assign(data.places.slots, { tech: 8, science: 3, news: 5, money: 2 });
   if (data.posts) markRead(data);
   if (data.places) {
+    delete data.has_feed;
     withStyle(data.places);
     markPaused(data);
   }
   if (data.post) {
+    delete data.kept;
     remember(data.post.id, "open");
     const at = LISTED.findIndex((post) => post.id === data.post.id);
     const isLeft = (post) => !read[post.id] && !isPaused(post);
@@ -73,6 +76,7 @@
     if (path === SETTINGS) {
       const settings = await (await send(path)).json();
       withStyle(settings.places);
+      delete settings.has_feed;
       markPaused(settings);
       return Response.json(settings);
     }
