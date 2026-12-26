@@ -101,11 +101,10 @@ ul { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; color: var(--muted
 dl { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 28px 48px; }
 dt { font-weight: 650; margin-bottom: 4px; }
 dd { margin: 0; color: var(--muted); }
-h3 { margin: 0 0 12px; font: 700 1.4rem/1.2 "Newsreader", "Newsreader early", Georgia, serif; }
-.all { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 40px 48px; }
-.all ul { list-style: none; padding: 0; gap: 0; }
-.all li { padding: 9px 0; border-top: 1px solid var(--line); }
-.all b { color: var(--ink); font-weight: 650; }
+.three { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 32px 36px; }
+h3 { margin: 20px 0 6px; font: 700 1.4rem/1.2 "Newsreader", "Newsreader early", Georgia, serif; }
+.also { list-style: none; padding: 0; display: block; columns: 3 290px; column-gap: 36px; }
+.also li { break-inside: avoid; padding: 9px 0; border-top: 1px solid var(--line); }
 .ways dt { font: 700 1.4rem/1.2 "Newsreader", "Newsreader early", Georgia, serif; }
 .ways dd + dd { margin-top: 10px; font-weight: 600; }
 dl.coins { grid-template-columns: 1fr; gap: 16px; }
@@ -120,6 +119,7 @@ footer { margin-top: clamp(56px, 8vw, 92px); padding: 20px 0 40px; border-top: 3
 @media (max-width: 760px) {
   .intro { grid-template-columns: 1fr; }
   nav a.wide { display: none; }
+  .three img { height: 215px; object-fit: cover; }
   nav { gap: clamp(10px, 4vw, 20px); }
   .hero p { font-size: 1.125rem; }
   .play span { padding: 12px 18px 12px 15px; font-size: 1rem; }
@@ -157,7 +157,6 @@ footer { margin-top: clamp(56px, 8vw, 92px); padding: 20px 0 40px; border-top: 3
       <div>
         <p>Five subs post the same news. You get one page with their comments, each sub in its own color.</p>
         <ul>
-          <li>Read it once, and the other posts about it are gone from your list too.</li>
           <li>Turn subs on and off, or read just one.</li>
           <li>Switch between the articles they linked to.</li>
           <li>Your subs only, or all of Reddit.</li>
@@ -188,50 +187,49 @@ footer { margin-top: clamp(56px, 8vw, 92px); padding: 20px 0 40px; border-top: 3
     <div class="intro">
       <h2>The article and the comments, together</h2>
       <div>
-        <p>Above the comments or beside them, you choose.</p>
+        <p>The text opens right here, above the comments or beside them. No cookie banners, no new tab. Some sites refuse.</p>
       </div>
     </div>
     <picture class="shot"><source srcset="/shots/post-dark-1860.webp 1860w, /shots/post-dark-1200.webp 1200w, /shots/post-dark-800.webp 800w" sizes="(max-width: 1120px) calc(100vw - 40px), 1080px" media="(prefers-color-scheme: dark)"><img src="/shots/post-800.webp" srcset="/shots/post-1860.webp 1860w, /shots/post-1200.webp 1200w, /shots/post-800.webp 800w" sizes="(max-width: 1120px) calc(100vw - 40px), 1080px" width="1860" height="1200" loading="lazy" alt="A post: the article on the left, the comments of five subs on the right"></picture>
   </section>
 
   <section class="part" id="features">
-    <h2>And all the small things</h2>
-    <div class="all">
-      <div><h3>Your list</h3>
-        <ul>
-          <li><b>Skip</b> what you don't care about, and undo it if you change your mind.</li>
-          <li><b>Read posts your way:</b> leave them, fade them, shrink them, or sink them to the end.</li>
-          <li><b>Three more</b> posts at the end, if you're not done yet.</li>
-          <li><b>Hidden words:</b> posts with them in the title stay off.</li>
-          <li><b>Topics</b> with your own subs. Drag them around, pause a sub for a while.</li>
-          <li><b>It learns.</b> What you keep skipping gets less room.</li>
-          <li><b>Videos and GIFs</b> play right on the list.</li>
-        </ul></div>
-      <div><h3>Articles</h3>
-        <ul>
-          <li><b>The article itself,</b> without cookie banners or another tab. A few sites refuse.</li>
-          <li><b>A second try</b> at the Wayback Machine when a site says no.</li>
-          <li><b>Read out loud,</b> in English and Spanish, if you add the voice.</li>
-          <li><b>Posts on X</b> show their words.</li>
-          <li><b>Easier on the eyes:</b> light, dark, or like your system.</li>
-        </ul></div>
-      <div><h3>Comments</h3>
-        <ul>
-          <li><b>Next answer:</b> one button, or one key, past all the replies.</li>
-          <li><b>Find a word,</b> also in folded comments.</li>
-          <li><b>Marks</b> on sources, long reads, and experts in subs like r/science.</li>
-          <li><b>Bots</b> are folded away.</li>
-          <li><b>Best first,</b> or in order.</li>
-        </ul></div>
-      <div><h3>At home</h3>
-        <ul>
-          <li><b>When Reddit blocks you,</b> posts with a saved copy still open.</li>
-          <li><b>On your phone too,</b> and anything else on your network. <a href="{{REPO}}/blob/main/docs/guide.md#on-your-phone-and-other-devices">Here is how</a>.</li>
-          <li><b>Already run Redlib?</b> Use yours, if it's Nachtalb's fork.</li>
-          <li><b>Backup:</b> topics, subs and settings in one file.</li>
-          <li><b>Small:</b> about 100 MB of memory, on a PC or 64-bit ARM.</li>
-        </ul></div>
+    <h2>What else it does</h2>
+    <div class="three">
+      <div>
+        <picture class="shot"><source srcset="/shots/read-dark-585.webp" media="(prefers-color-scheme: dark)"><img style="object-position: top" src="/shots/read-585.webp" width="585" height="510" loading="lazy" alt="The list on a phone: a post that was read is one thin line between two others"></picture>
+        <h3>Read it once</h3>
+        <p>The post shrinks to a line, and the other posts about the same story leave your list.</p>
+      </div>
+      <div>
+        <picture class="shot"><source srcset="/shots/answers-dark-585.webp" media="(prefers-color-scheme: dark)"><img style="object-position: bottom" src="/shots/answers-585.webp" width="585" height="510" loading="lazy" alt="A long thread with a button that says Next answer"></picture>
+        <h3>Skip the replies</h3>
+        <p>One tap, or the n key, takes you to the next answer.</p>
+      </div>
+      <div>
+        <picture class="shot"><source srcset="/shots/saved-dark-585.webp" media="(prefers-color-scheme: dark)"><img style="object-position: 50% 40%" src="/shots/saved-585.webp" width="585" height="510" loading="lazy" alt="A post with a note: this is a saved copy, because Reddit blocked the request"></picture>
+        <h3>Read on when Reddit blocks you</h3>
+        <p>It saves the posts on your list with their comments, so you can still open them.</p>
+      </div>
     </div>
+    <ul class="also">
+      <li>Articles read out loud, in English or Spanish, if you add the voice (1.5 GB download, about 2 GB of memory).</li>
+      <li>Skip a post with ✕. You can undo it, or mute the sub.</li>
+      <li>What you keep skipping gets less room.</li>
+      <li>Hide posts with words you're sick of in the title.</li>
+      <li>Your own topics, in your order, as long or short as you like.</li>
+      <li>Read posts shrink, fade, sink to the end or stay. You pick.</li>
+      <li>When a site says no, it looks for a copy at the Wayback Machine.</li>
+      <li>Posts on X show their words.</li>
+      <li>Videos and GIFs play on the list.</li>
+      <li>Not done at the end? Get three more.</li>
+      <li>Find a word in the comments, folded ones too.</li>
+      <li>Marks on sources, long reads, and experts in subs like r/science.</li>
+      <li>Bots folded away. Best comments first, or in order.</li>
+      <li>Light or dark, or like your system.</li>
+      <li>Works on your phone at home. <a href="{{REPO}}/blob/main/docs/guide.md#on-your-phone-and-other-devices">Here is how</a>.</li>
+      <li>Settings back up to one file.</li>
+    </ul>
   </section>
 
   <section class="part" id="try">
@@ -248,7 +246,7 @@ footer { margin-top: clamp(56px, 8vw, 92px); padding: 20px 0 40px; border-top: 3
     <div class="intro">
       <h2>Install</h2>
       <div>
-        <p>You need Docker and a computer that's on when you read, best at home. Want it on a rented server? <a href="{{REPO}}/blob/main/docs/vps.md">Here is how</a>.</p>
+        <p>You need Docker and a computer that's on when you read, best at home. It takes about 100 MB of memory, on a PC or 64-bit ARM. You can also use <a href="{{REPO}}/blob/main/docs/vps.md">a rented server</a>, or <a href="{{REPO}}/blob/main/docs/guide.md#if-you-already-run-redlib">your own Redlib</a>, if it's Nachtalb's fork.</p>
         <p>Never used Docker? Get <a href="https://docs.docker.com/get-started/get-docker/">Docker Desktop</a> for Windows or a Mac, or <a href="https://docs.docker.com/engine/install/">Docker Engine</a> for Linux and the Pi (64-bit), and start it.</p>
       </div>
     </div>

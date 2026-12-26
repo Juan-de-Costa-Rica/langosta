@@ -48,6 +48,8 @@
     }
     return list;
   };
+  if (picture === "read") read.lines1 = "open";
+  if (picture === "saved") Object.assign(data, { saved_at: new Date(Date.now() - 2 * 3600e3).toISOString(), saved_because: "Reddit blocked this request (403 Forbidden)" });
   if (data.posts) markRead(data);
   if (data.places) {
     withStyle(data.places);
@@ -117,6 +119,21 @@
       clearInterval(fold);
       button.click();
     }, 50);
+  }
+  const views = {  // small pictures: what stands at the top, and what is out of the way
+    read: ["", ".home-head, .topic.lead, .sec-label { display: none !important; } .home-wrap { padding-top: 0 !important; margin-top: -4px !important; }"],
+    answers: [".cm.d0 .cm .cm", ".bar, .outline { display: none !important; } .fab { width: auto !important; height: auto !important; padding: 8px 14px !important; font-size: 14px !important; } .fab span { display: inline !important; }"],
+    saved: ["", ".bar, .outline, .fab, .post-row, .open-src, .inline-src { display: none !important; }"],
+  };
+  if (views[picture]) {
+    const [top, looks] = views[picture];
+    localStorage.setItem("layout", "stack");
+    document.head.append(Object.assign(document.createElement("style"), { textContent: looks }));
+    let moved = 0;  // not scrolled: Chromium's screenshots do not follow
+    if (top) setInterval(() => {
+      const off = (document.querySelector(top)?.getBoundingClientRect().top ?? 14) - 14;
+      if (Math.abs(off) > 1) document.querySelector(".talk-inner").style.marginTop = `${moved -= off}px`;
+    }, 200);
   }
   if (picture !== null) return;
   const note = document.createElement("a");

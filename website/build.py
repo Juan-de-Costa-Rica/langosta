@@ -18,6 +18,7 @@ import tempfile
 import threading
 import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from unittest import mock
@@ -45,8 +46,9 @@ OWN_PATH = re.compile(r"""(?<=["'`(])/(?=(?:posts|assets|settings|subs|session|i
 GIF_ADDRESSES = {r"/^\/(img|preview)\/": r"/^\/demo\/(img|preview)\/", '"/demo/still" + pathname': '"/demo/still" + pathname.slice(5)'}  # in gif.js
 STORY = "/demo/posts/bridge1/"
 PAGE_PICTURES = (("list", "/demo/?picture", "1240,1000"), ("post", f"{STORY}?picture", "1240,800"), ("phone", "/demo/?picture", "390,800"),
-                 ("story", f"{STORY}?picture=comments", "960,800"), ("story-phone", f"{STORY}?picture=comments", "420,960"))
-PICTURE_WIDTHS = {"list": (1860, 1200, 800), "post": (1860, 1200, 800), "story": (1440, 800), "story-phone": (630,), "phone": (585, 390)}
+                 ("story", f"{STORY}?picture=comments", "960,800"), ("story-phone", f"{STORY}?picture=comments", "420,960"),
+                 ("read", "/demo/?picture=read", "390,340"), ("answers", f"{STORY}?picture=answers", "390,340"), ("saved", f"{STORY}?picture=saved", "390,340"))
+PICTURE_WIDTHS = {"list": (1860, 1200, 800), "post": (1860, 1200, 800), "story": (1440, 800), "story-phone": (630,), "phone": (585, 390), "read": (585,), "answers": (585,), "saved": (585,)}
 README_PICTURES = ("list", "post")  # these stay as PNG too
 CHROMIUM = os.environ.get("CHROMIUM", "chromium")
 LIGHTER = """<!doctype html>IMAGES<pre></pre><script>
@@ -209,11 +211,8 @@ def take_pictures(out):
         chromium(address + path, "--force-device-scale-factor=1.5", f"--window-size={size}", f"--screenshot={shots / name}{'-dark' if dark else ''}.png",
                  *(["--blink-settings=preferredColorScheme=0"] if dark else []))
 
-    jobs = [threading.Thread(target=take, args=(*picture, dark)) for picture in PAGE_PICTURES for dark in (False, True)]
-    for job in jobs:
-        job.start()
-    for job in jobs:
-        job.join()
+    with ThreadPoolExecutor(4) as pool:
+        list(pool.map(lambda job: take(*job), [(*picture, dark) for picture in PAGE_PICTURES for dark in (False, True)]))
     save_lighter_pictures(shots, address)
     server.shutdown()
 
