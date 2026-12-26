@@ -131,6 +131,7 @@ class Paper(unittest.TestCase):
             self.assertFalse(thread["comments"][0]["bot"], "a name, not one of Reddit's bots")
             shown = {post["id"]: post for post in json.loads((out / "list.json").read_text())["posts"]}
             self.assertTrue(any("x=1&copy=2" in post["link"] for post in shown.values()))
+            self.assertEqual(next(iter(shown)), max(shown, key=lambda pid: shown[pid]["rank"]), "the story on top is the one talked about most, also when it is yesterday's")
             self.assertIn('"For you" (/settings) <b>x</b>', shown["139"]["title"], "a story's words stay as they are")
             self.assertFalse(any(post.get(reason, "").startswith("For you") for post in shown.values() for reason in ("why", "top_why")))
             front = (out / "index.html").read_text()
@@ -171,7 +172,7 @@ class Paper(unittest.TestCase):
             self.assertIn(paper.long_date(self.NOW), plain)
             self.assertIn("&quot;For you&quot; (/settings) &lt;b&gt;x&lt;/b&gt;", plain, "a story's words, not as markup")
             self.assertIn("<title>Hacker News daily", front)
-            self.assertIn("on one list that ends", next(out.glob("assets/*/js/list.js")).read_text(), "the paper says at its top what it is")
+            self.assertIn("by comments, not points", next(out.glob("assets/*/js/list.js")).read_text(), "the paper says at its top what it is")
             kept = (out / day / "index.html").read_text()
             self.assertEqual(kept.count('<li><a href="https://news.ycombinator.com/item?id='), count)
             self.assertIn(f"/hn/{day}/</link>", (out / "feed.xml").read_text())

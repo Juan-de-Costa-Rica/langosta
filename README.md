@@ -14,8 +14,9 @@ follow and puts them on one list. You read it, and then you're done.
 The [demo](https://langosta.online/demo/) shows the whole app with made-up posts. For something real, read
 [The HN Paper](https://langosta.online/hn/): Langosta makes it from Hacker News every morning, and you can read it on the web.
 
-- **The list ends.** A post has to do better than what its own sub usually gets, so a small sub can beat a huge one. If
-  nothing good happened today, a spot stays empty.
+- **The list ends.** Every topic has a few spots. If nothing good happened today, a spot stays empty.
+- **Comments, not upvotes.** A post gets in when people talk about it more than its own sub usually does, so a small sub
+  can beat a huge one.
 - **One story, every sub's comments.** When five subs are talking about the same thing, you get one page with all their
   comments, each sub in its own color, next to the article.
 - **It's yours.** It runs on your own machine, and you pick the topics, the subs and how picky it is. No account, no ads,

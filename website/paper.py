@@ -24,6 +24,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from unittest import mock
 
+from langosta import feed as app_feed
 from langosta import ranking
 from langosta.app import App
 from langosta.config import Config
@@ -43,6 +44,7 @@ SEARCH = "https://hn.algolia.com/api/v1/search_by_date?"
 ITEM = "https://hn.algolia.com/api/v1/items/"
 RANKED = "https://hacker-news.firebaseio.com/v0/item/{}.json"  # only this one gives the answers in the site's own order
 HOURS = 24
+LEAD_HOURS = 48  # so any story of the day can be the top one; in the app only a young post can
 FADE_HOURS = 72  # a paper is of a whole day, so this morning's stories do not beat last night's by much
 MIN_COMMENTS = 10
 MIN_STORIES = 8  # with fewer, something is wrong with the source, and yesterday's paper stays
@@ -64,7 +66,7 @@ WORDS = {
         "`u/${post.author} · ${post.age}": "`${post.author} · ${post.age}",
         " toComments),": " el(\"a\", { class: \"on-hn\", href: `https://news.ycombinator.com/item?id=${post.id}`, target: \"_blank\", rel: \"noopener\" }, \"On Hacker News ↗\"), toComments),",
         "{ href: path }": "{ href: link, target: \"_blank\", rel: \"noopener\" }"},
-    "js/list.js": {"mastMark(), data.name)));": "mastMark(), data.name)), el(\"p\", { class: \"lead\" }, \"What Hacker News talked about most in the last day, on one list that ends. A new one every morning.\"));",
+    "js/list.js": {"mastMark(), data.name)));": "mastMark(), data.name)), el(\"p\", { class: \"lead\" }, \"What Hacker News talked about most in the last day, by comments, not points. One list that ends, new every morning.\"));",
                    "const next = data.frees ? `The next place frees up in ${until(data.frees)}.` : \"Places fill as posts that stand out come in.\";":
                    "const next = \"\";",  # the foot of the paper says it, and asks for the coffee
                    "isAskingDay(data.today) ?": "false ?"},
@@ -341,7 +343,7 @@ def save_paper(out, posts, now):
     earlier = day_links(earlier_days(now))
     script_version = f"{day}-{hashlib.sha256((HERE / 'paper.js').read_bytes()).hexdigest()[:6]}"
     source = HackerNews(posts, []).start()
-    with tempfile.TemporaryDirectory() as folder, mock.patch.object(ranking, "FADE_HOURS", FADE_HOURS):
+    with tempfile.TemporaryDirectory() as folder, mock.patch.object(ranking, "FADE_HOURS", FADE_HOURS), mock.patch.object(app_feed, "LEAD_HOURS", LEAD_HOURS):
         app = App(Config(redlib_url=source.url, data_dir=folder, name=NAME), clock=lambda: time.time())  # looked up at each call, so a test can set it
         app.redlib.pause = 0
         app.store.change_settings(lambda settings: dataclasses.replace(settings, **{field.name: getattr(SETTINGS, field.name) for field in dataclasses.fields(SETTINGS)}))
