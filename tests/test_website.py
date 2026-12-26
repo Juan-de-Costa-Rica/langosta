@@ -171,6 +171,7 @@ class Paper(unittest.TestCase):
             self.assertIn(paper.long_date(self.NOW), plain)
             self.assertIn("&quot;For you&quot; (/settings) &lt;b&gt;x&lt;/b&gt;", plain, "a story's words, not as markup")
             self.assertIn("<title>Hacker News daily", front)
+            self.assertIn("on one list that ends", next(out.glob("assets/*/js/list.js")).read_text(), "the paper says at its top what it is")
             kept = (out / day / "index.html").read_text()
             self.assertEqual(kept.count('<li><a href="https://news.ycombinator.com/item?id='), count)
             self.assertIn(f"/hn/{day}/</link>", (out / "feed.xml").read_text())

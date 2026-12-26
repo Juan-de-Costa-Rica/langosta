@@ -101,6 +101,8 @@ ul { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; color: var(--muted
 dl { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 28px 48px; }
 dt { font-weight: 650; margin-bottom: 4px; }
 dd { margin: 0; color: var(--muted); }
+.ways dt { font: 700 1.4rem/1.2 "Newsreader", "Newsreader early", Georgia, serif; }
+.ways dd + dd { margin-top: 10px; font-weight: 600; }
 dl.coins { grid-template-columns: 1fr; gap: 16px; }
 .coins dd { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .coins code { font: 1rem/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: var(--ink); overflow-wrap: anywhere; min-width: 0; }
@@ -125,7 +127,7 @@ footer { margin-top: clamp(56px, 8vw, 92px); padding: 20px 0 40px; border-top: 3
 <body>
 <header>
   <a class="name" href="/"><img src="/img/lobster-mark.svg" width="49" height="61" alt="">Langosta</a>
-  <nav><a href="/demo/">Demo</a><a class="wide" href="#install">Install</a><a href="{{REPO}}">GitHub</a><!-- coffee --><a class="cup" href="#coffee" title="Buy me a coffee" aria-label="Buy me a coffee"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <nav><a href="/demo/">Demo</a><a class="wide" href="/hn/">HN Paper</a><a class="wide" href="#install">Install</a><a href="{{REPO}}">GitHub</a><!-- coffee --><a class="cup" href="#coffee" title="Buy me a coffee" aria-label="Buy me a coffee"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     <g class="steam"><path d="M7.5 7.5c-1.2-1.4 1.2-2.4 0-4"/><path d="M11 7.5c-1.2-1.4 1.2-2.4 0-4"/><path d="M14.5 7.5c-1.2-1.4 1.2-2.4 0-4"/></g>
     <path class="mug" d="M4 10.5h14v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM18 12h1a2.4 2.4 0 0 1 0 4.8h-1.3"/></svg></a><!-- /coffee --></nav>
 </header>
@@ -134,7 +136,7 @@ footer { margin-top: clamp(56px, 8vw, 92px); padding: 20px 0 40px; border-top: 3
     <h1>Read Reddit like a morning paper.</h1>
     <p>A newspaper has a last page. Reddit doesn't, so I made a reader that has one. Langosta picks the posts that stand out in the subs you follow and puts them on one list. You read it, and then you're done. It runs on your own machine, with no account, no ads and no tracking.</p>
     <div class="actions"><a class="button first" href="/demo/">Try the demo</a><a class="button" href="#install">Install it</a></div>
-    <p class="small">Nothing to install: <a href="/hn/">read today's Hacker News this way</a>, a new paper every morning.</p>
+    <p class="small">Want to read something real right now? <a href="/hn/">Today's Hacker News, made with Langosta</a>.</p>
     <p class="small">Free for personal use. With Docker running, it's one small file and about a minute to your first list.</p>
   </section>
   <div class="shot trailer">
@@ -183,6 +185,19 @@ footer { margin-top: clamp(56px, 8vw, 92px); padding: 20px 0 40px; border-top: 3
       <picture class="shot"><source srcset="/shots/list-dark-1860.webp 1860w, /shots/list-dark-1200.webp 1200w, /shots/list-dark-800.webp 800w" sizes="(max-width: 1120px) calc(100vw - 166px), 954px" media="(prefers-color-scheme: dark)"><img src="/shots/list-800.webp" srcset="/shots/list-1860.webp 1860w, /shots/list-1200.webp 1200w, /shots/list-800.webp 800w" sizes="(max-width: 1120px) calc(100vw - 166px), 954px" width="1860" height="1500" loading="lazy" alt="The list: two top stories, then a section for each topic"></picture>
       <picture class="shot"><source srcset="/shots/phone-dark-585.webp 585w, /shots/phone-dark-390.webp 390w" sizes="(max-width: 760px) 300px, 236px" media="(prefers-color-scheme: dark)"><img src="/shots/phone-390.webp" srcset="/shots/phone-585.webp 585w, /shots/phone-390.webp 390w" sizes="(max-width: 760px) 300px, 236px" width="585" height="1200" loading="lazy" alt="The same list on a phone"></picture>
     </div>
+  </section>
+
+  <section class="part" id="try">
+    <div class="intro">
+      <h2>Two ways to try it, nothing to install</h2>
+      <div>
+        <p>One shows you the app. The other is something you can read every day.</p>
+      </div>
+    </div>
+    <dl class="ways">
+      <div><dt>The demo</dt><dd>All of Langosta with a day of made-up Reddit posts. Open stories, switch subs, change the settings. It's what you get when you install it, only the posts never change.</dd><dd><a href="/demo/">Try the demo</a></dd></div>
+      <div><dt>The HN Paper</dt><dd>Real news. Every morning Langosta picks the Hacker News stories people talked about most and puts them on one list, with their comments. Hacker News lets anyone show its stories, so this one can be a web page. Reddit doesn't, so for your subs you run Langosta at home.</dd><dd><a href="/hn/">Read today's paper</a></dd></div>
+    </dl>
   </section>
 
   <section class="part" id="install">
