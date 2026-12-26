@@ -9,11 +9,15 @@ async function check() {
   if (!pill) return "no second source";
   pill.click();
   await until(isOpen);
-  await wait(800);
-  const button = [...document.querySelectorAll(".src .src-head button")].find((one) => one.offsetParent);
-  if (!button) return "no way back";
-  const place = button.getBoundingClientRect();
-  if (!button.contains(document.elementFromPoint(place.left + place.width / 2, place.top + place.height / 2))) return "something covers the way back";
+  let button, cover;
+  const isFree = () => {
+    button = [...document.querySelectorAll(".src .src-head button")].find((one) => one.offsetParent);
+    if (!button) return false;
+    const place = button.getBoundingClientRect();
+    cover = document.elementFromPoint(place.left + place.width / 2, place.top + place.height / 2);
+    return button.contains(cover);
+  };
+  if (!await until(isFree)) return button ? `the way back is covered by ${cover ? `${cover.tagName}.${cover.className}` : "nothing on screen"}` : "no way back";
   button.click();
   await wait(300);
   return isOpen() ? "it stays open" : "ok";

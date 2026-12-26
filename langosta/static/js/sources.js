@@ -1,6 +1,6 @@
 // The post's own source: its article or pictures, in the pane and inline, and the cards that stand for them.
 
-import { data, el, pictureStyle } from "./dom.js";
+import { data, el, pictureStyle, pressable } from "./dom.js";
 import { articleView, copyNote, readTime } from "./article.js";
 import { isGif, picture, stillOf } from "./gif.js";
 import { drawMini } from "./listen.js";
@@ -31,11 +31,12 @@ export function ownSource(page) {
   const paneHead = backToComments(split);
   if (post.kind === "image") {
     const urls = post.gallery && post.gallery.length ? post.gallery : [post.image];
+    const opens = urls.length > 1 ? `Open the ${urls.length} pictures` : "Open the picture";
     pane.append(paneHead, el("h2", { class: "ar-title pic-title" }, post.title), ...pictures(urls), urls.every(isGif) ? "" : el("div", { class: "hint" }, "Click a picture to zoom to full size."));
     own.inline.append(foldHead(urls.length > 1 ? `${urls.length} pictures` : "Picture", own.inline, () => own.onFold()), ...pictures(urls));
     // One GIF plays where it stands; a still that opens a second picture would ask for two taps.
-    own.columnPicture = urls.length === 1 && isGif(urls[0]) ? picture(urls[0], "pp-gif col-only") : el("figure", { class: "pp-image col-only", onclick: () => split.setOpen(true) },
-      el("img", { src: stillOf(post.image || (post.gallery || [])[0]), alt: "" }), el("figcaption", {}, "Open the picture →"));
+    own.columnPicture = urls.length === 1 && isGif(urls[0]) ? picture(urls[0], "pp-gif col-only") : el("figure", { class: "pp-image col-only", ...pressable(opens, () => split.setOpen(true)) },
+      el("img", { src: stillOf(post.image || (post.gallery || [])[0]), alt: "" }), el("figcaption", {}, `${opens} →`));
   } else if (own.present) {
     const loading = () => el("div", { class: "ar-loading muted" }, `Loading the article from ${post.domain || "the site"}…`);
     pane.append(paneHead, loading());
@@ -120,10 +121,10 @@ function failCard(post, reason) {
 }
 
 /** The head of an inline source: what it is, with an arrow. A click anywhere on the line folds the source away or opens it. */
-export function foldHead(label, section, onFold, extra = "") {
+export function foldHead(label, section, onFold) {
   const button = el("button", { class: "fold-btn k", "aria-expanded": String(!section.classList.contains("folded")),
     onclick: () => setFolded(section, !section.classList.contains("folded"), onFold) }, label);
-  return el("div", { class: "inline-head" }, button, extra);
+  return el("div", { class: "inline-head" }, button);
 }
 
 export function setFolded(section, folded, onFold) {

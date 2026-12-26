@@ -76,7 +76,7 @@ class Library:
         if copy and self._is_over(copy[1]):
             return dict(copy[1], kept_at=copy[0])
         loaded_at, thread = self._recent.get(pid, (0, None))
-        if thread and self.clock() - loaded_at < FRESH_SECONDS:
+        if thread and 0 <= self.clock() - loaded_at < FRESH_SECONDS:
             return thread
         try:
             return self.load(pid, calmly)

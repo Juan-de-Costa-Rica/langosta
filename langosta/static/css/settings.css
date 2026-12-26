@@ -172,6 +172,7 @@
 /* Hidden words and the backup buttons */
 .words, .backup { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .words .set-form { flex: 1 1 100%; }
+.word { max-width: 100%; overflow-wrap: anywhere; }
 .word:hover { color: var(--accent); }
 
 @media (max-width: 700px) {

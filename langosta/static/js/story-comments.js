@@ -80,13 +80,6 @@ export function storyComments(thread) {
   draw();
   // This thread shows at once; the others mix in once loaded, unless the reader has picked by then.
   Promise.allSettled(data.story.map(load)).then(() => { if (!hasChosen) choose(addAll); });
-  document.addEventListener("storychanged", () => {
-    fillRow();
-    [...on].filter((sub) => !subs.some((group) => group.sub === sub)).forEach((sub) => on.delete(sub));
-    if (!on.size) addAll();
-    paint();
-    draw();
-  });
   return el("section", { class: "story-cms" }, row, list);
 }
 

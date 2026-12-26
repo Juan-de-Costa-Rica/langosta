@@ -3,7 +3,7 @@
 import { data, el, reveal, topics } from "./dom.js";
 import { stepper } from "./settings-controls.js";
 import { post } from "./requests.js";
-import { change, renewCounts } from "./settings-save.js";
+import { change, renewCounts, saveAfterClick } from "./settings-save.js";
 import { topicGrip } from "./settings-order.js";
 import { celebrate } from "./settings-toast.js";
 import { session } from "./storage.js";
@@ -191,7 +191,7 @@ function renameButton(topic, label, rename) {
     });
     input.addEventListener("blur", () => {
       const name = input.value.trim();
-      if (name && name !== topic.name) rename(name);
+      if (name && name !== topic.name) saveAfterClick(() => rename(name));
       else input.replaceWith(label);
     });
     label.replaceWith(input);

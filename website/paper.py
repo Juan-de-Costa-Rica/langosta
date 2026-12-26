@@ -77,7 +77,7 @@ WORDS = {
 }
 STYLE = """
 /* The paper: it has no settings, and its stories are all from one site. */
-.cog, .apart-btn, .chip, .modes { display: none !important; }
+.cog, .chip, .modes { display: none !important; }
 .ar .ar-img { width: auto; max-width: 100%; max-height: min(70vh, 560px); object-fit: contain !important; }
 .on-hn { font-size: 13px; }
 .paper-says { margin: var(--sp-2) 0 0; color: var(--muted); font-size: var(--fs-ui); line-height: 1.5; }

@@ -329,8 +329,6 @@ class TheList(AppTest):
         story = self.page(f"/posts/{lead}")["story"]
         self.assertEqual([o["id"] for o in story], [other])
         self.assertNotIn(other, self.rows())
-        self.call(f"/posts/{other}/split", method="POST")
-        self.assertEqual(self.rows()[other]["how"], "", "split off, it is a post of its own")
 
     def test_the_same_page_in_a_sub_nobody_follows_joins_the_story(self):
         link = "https://example.net/kernel"
@@ -823,6 +821,59 @@ class SettingsPage(AppTest):
             for owed in (True, True, True, False):
                 refresher.refresh()
                 self.assertEqual((refresher.owes_posts, refresher.is_due()), (owed, False), "a sub that stays closed is not asked for ever")
+
+    def silent(self, *paths):
+        """Redlib gives no answer to addresses that start with one of `paths`. Returns the list of those asked."""
+        ask, asked = self.app.redlib._get, []
+
+        def answer(path, *args, **kwargs):
+            if path.startswith(paths):
+                asked.append(path)
+                raise redlib.RedlibDown("no answer")
+            return ask(path, *args, **kwargs)
+        patch = mock.patch.object(self.app.redlib, "_get", answer)
+        patch.start()
+        self.addCleanup(patch.stop)
+        return asked
+
+    def test_one_topic_without_an_answer_does_not_keep_the_others_old(self):
+        self.app.refresher.refresh()
+        before = {p["id"] for p in self.app.store.pool().posts if p["sub"] == "technology"}
+        self.fake.posts.append(Post("fresh1", "books", "A new story by the sea", 900, 1))
+        self.silent("/r/technology+")
+        self.app.refresher.refresh()
+        after = {p["id"] for p in self.app.store.pool().posts}
+        self.assertIn("fresh1", after)
+        self.assertTrue(before and before <= after, "the silent topic keeps its earlier posts")
+
+    def test_a_silent_redlib_is_asked_twice_and_then_left_alone(self):
+        asked = self.silent("/r/")
+        with self.assertRaises(redlib.RedlibDown):
+            self.app.redlib.hot_posts(self.app.store.settings())
+        self.assertEqual(len(asked), 2)
+
+    def test_a_restart_of_redlib_leaves_no_bad_health(self):
+        self.app.refresher.refresh()
+        self.app.store._write("DELETE FROM threads")
+        self.app.library._recent.clear()
+        asked = self.silent("/comments/")
+        for pid in ("text1", "text2", "linux1", "bridge1"):
+            self.call(f"/posts/{pid}")
+        self.assertEqual((len(asked) >= 4, self.call("/healthz")[0]), (True, 200))
+
+    def test_a_clock_that_was_ahead_freezes_nothing(self):
+        self.app.refresher.refresh()
+        self.ahead = 86400
+        self.page("/posts/text1")
+        self.app.feed.current()
+        self.ahead = 0
+        next(post for post in self.fake.posts if post.id == "text1").comments = [Comment("<p>The newest one.</p>")]
+        self.assertIn("The newest one.", json.dumps(self.page("/posts/text1")["comments"]))
+
+    def test_a_program_that_checks_links_reads_nothing(self):
+        self.app.refresher.refresh()
+        self.assertEqual(self.call("/posts/text1", method="HEAD")[0], 200)
+        self.assertEqual(self.rows()["text1"]["how"], "")
 
     def test_a_redlib_that_is_down_is_not_asked_for_ever(self):
         refresher = self.app.refresher

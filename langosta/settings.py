@@ -13,6 +13,7 @@ COLORS = ("#2563eb", "#d97706", "#7c3aed", "#e11d48", "#16a34a", "#0d9488", "#db
 MAX_TOPICS = 12
 MAX_HIDDEN_WORDS = 100
 CHOICES = ("per_sub", "popular", "bar", "mix", "top", "read_style", "own_order", "adult", "hidden_words")
+NO_SPACES = r"\u0e00-\u0eff\u1000-\u109f\u1780-\u17ff\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af"  # Thai, Chinese, Japanese, Korean and the like
 SUB_NAME = re.compile(r"[A-Za-z0-9_]{2,21}")
 NOT_SUBS = ("all", "popular", "home")  # Reddit's own mixes, whose posts belong to other subs
 
@@ -96,7 +97,8 @@ class Settings:
         return self.is_off(post["sub"]) or bool(post.get("nsfw") and not self.adult) or self._has_hidden_word(post.get("title", ""))
 
     def _has_hidden_word(self, title):
-        return any(re.search(rf"(?<!\w){re.escape(word)}(?!\w)", title, re.I) for word in self.hidden_words)
+        """Whole words only, but in a script that puts no space around a word, anywhere."""
+        return any(re.search(rf"(?:(?<!\w)|(?=[{NO_SPACES}])){re.escape(word)}(?:(?!\w)|(?<=[{NO_SPACES}]))", title, re.I) for word in self.hidden_words)
 
     def with_sub(self, sub, topic_key):
         topics = tuple(dataclasses.replace(t, subs=(*t.subs, sub)) if t.key == topic_key else t for t in self.topics)

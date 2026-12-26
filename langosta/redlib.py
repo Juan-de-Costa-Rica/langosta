@@ -21,6 +21,7 @@ ASKING = "X-Langosta-Asks"  # on every request to redlib, so a Langosta that get
 PAGES = 3  # listing pages read per topic
 PAUSE = 2.0  # seconds between background requests, so Reddit sees a calm reader
 SUBS_PER_FEED = 50  # a longer combined feed shows little but its loudest subs
+MAX_SILENCE = 2  # listings in a row without an answer, before a fetch leaves the rest for later
 MAX_REFUSALS = 5  # in a row, before a fetch stops asking for each sub by itself
 MAX_FAILURES = 3  # posts that did not load, with none that did in between, before it counts as trouble
 SHARE_LINK = re.compile(r"/r/[A-Za-z0-9_-]+/s/[A-Za-z0-9]+")
@@ -168,16 +169,29 @@ class Redlib:
         A listing per topic, or more for a long one, keeps loud subs from drowning quiet ones.
         """
         posts, missed = {}, []
+        silence, trouble = 0, None
         self._refusals = 0
         for topic in settings.topics:
             subs = [sub for sub in topic.subs if not settings.is_off(sub)]
             for start in range(0, len(subs), SUBS_PER_FEED):
-                found, unread = self._hot_group(topic.name, subs[start:start + SUBS_PER_FEED], settings.adult)
+                group = subs[start:start + SUBS_PER_FEED]
+                if silence >= MAX_SILENCE:
+                    missed += group
+                    continue
+                try:
+                    found, unread = self._hot_group(topic.name, group, settings.adult)
+                    silence = 0
+                except RedditError as error:  # one topic in trouble must not keep the others old
+                    log(f"{topic.name}: {error}")
+                    found, unread, trouble = [], group, error
+                    silence += 1
                 missed += unread
                 for post in found:
                     posts.setdefault(post["id"], post)
         if self._refusals and not posts:
             raise Refused("Reddit does not show your subs")
+        if trouble and not posts:
+            raise trouble
         if not posts and settings.active_subs:
             raise RedditError("Your subs hold no posts")
         return list(posts.values()), missed
@@ -237,8 +251,9 @@ class Redlib:
             for words, reason in UNAVAILABLE:
                 if words in str(error):
                     raise PostUnavailable(reason) from None
-            self.failed.add(pid)
-            self._last_refused = isinstance(error, Refused)
+            if not isinstance(error, RedlibDown):  # that says nothing about Reddit, and passes
+                self.failed.add(pid)
+                self._last_refused = isinstance(error, Refused)
             raise error if isinstance(error, RedditError) else RedditError("redlib sent a page without a post") from error
         finally:
             if calmly:

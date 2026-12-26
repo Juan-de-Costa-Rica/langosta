@@ -7,6 +7,8 @@ import { local } from "./storage.js";
 
 let waiting = null;  // numbers changed while a save was on its way: they go out together
 let sending = null;
+let changing = null;  // the last change that draws the page anew
+let isPressed = false;  // a mouse button or a finger is down
 let tell = () => {};
 let show = () => {};
 
@@ -35,6 +37,11 @@ export async function refresh(word, focused) {
 export async function change(request, word) {
   const page = document.querySelector("main");
   if (page.inert) return {};  // the second of two fast presses
+  changing = changeNow(page, request, word);
+  return changing;
+}
+
+async function changeNow(page, request, word) {
   const focused = document.activeElement;
   page.inert = true;
   const moved = new Promise((resolve) => { setTimeout(resolve, MOVING_MS); });
@@ -60,6 +67,31 @@ export async function save(part) {
   if (answer.error) setTimeout(() => alert(answer.error), 50);  // once the choice went back
   return !answer.error;
 }
+
+/**
+ * Do `save` for a field that lost the focus. When a press took it, the click of that press comes first, for the page
+ * takes none while it saves; a link waits until it is saved.
+ */
+export function saveAfterClick(save) {
+  if (!isPressed) return save();
+  let next = "";
+  const hold = (event) => {
+    const link = event.target.closest?.("a[href]");
+    if (!link || link.target || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    next = link.href;
+  };
+  addEventListener("click", hold, true);
+  addEventListener("mouseup", () => setTimeout(async () => {
+    removeEventListener("click", hold, true);
+    await changing;
+    await save();
+    if (next) location.href = next;
+  }), { once: true });
+}
+
+addEventListener("mousedown", () => { isPressed = true; }, true);
+addEventListener("mouseup", () => { isPressed = false; }, true);
 
 /** Save a number, or the order of the topics, in place. Once nothing waits, the last `saved` is called, with the new counts in `data`. */
 export function saveNumber(part, saved) {

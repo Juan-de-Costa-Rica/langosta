@@ -72,7 +72,7 @@ class Feed:
         with self._lock:
             if self._cached:
                 version, built_at, feed_list, _ = self._cached
-                if version == self.store.version and self.clock() - built_at < CACHE_SECONDS:
+                if version == self.store.version and 0 <= self.clock() - built_at < CACHE_SECONDS:
                     return feed_list
             pool = self.store.pool()
             if pool is None:
@@ -88,16 +88,6 @@ class Feed:
         if self.current() is None:
             return []
         return self._cached[-1].others(pid)
-
-    def split_from_story(self, pid):
-        """The reader says `pid` is not the same news: it becomes a post of its own again."""
-        now = self.clock()
-        with self._lock:  # a build in progress would write back what it read before
-            apart = _recent(self.store.state("apart", {}), now)
-            self.store.set_state("apart", {**apart, pid: now})
-            memory = self.store.state("read_stories", {})
-            if memory.pop(pid, None):
-                self.store.set_state("read_stories", memory)
 
     def bring_more(self):
         """Put the best posts that missed the list on it, from different subs when there are enough."""
@@ -124,10 +114,6 @@ class Feed:
             if not any(other in build.reads for other in story - {pid}):
                 memory = self.store.state("read_stories", {})
                 self.store.set_state("read_stories", {other: post for other, post in memory.items() if other not in story})
-
-
-def _recent(times, now):
-    return {name: at for name, at in times.items() if now - at < STORY_MEMORY}
 
 
 def learned_habits(store, pool, now):
@@ -168,8 +154,7 @@ class _Build:
                 candidates.setdefault(post["id"], post)
         remembered = [dict(post, id=pid) for pid, post in self.memory.items() if pid not in candidates]
         self.members = candidates
-        apart = _recent(self.store.state("apart", {}), self.now)
-        self.groups = stories.group_stories([*candidates.values(), *remembered], apart)
+        self.groups = stories.group_stories([*candidates.values(), *remembered])
         self.group_of = {post["id"]: n for n, group in enumerate(self.groups) for post in group}
 
     def others(self, pid):

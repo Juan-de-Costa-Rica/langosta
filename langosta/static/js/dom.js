@@ -33,6 +33,16 @@ export function el(tag, attrs = {}, ...kids) {
   return element;
 }
 
+/** What makes a picture a button, for a finger, a mouse and the keyboard alike. */
+export function pressable(label, onclick) {
+  const onkeydown = (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    onclick(event);
+  };
+  return { role: "button", tabindex: "0", "aria-label": label, onclick, onkeydown };
+}
+
 /** A colored sub label. `post.topic` overrides the topic looked up from the sub. */
 export function chip(post, topic = topicOf(post.sub)) {
   return el("span", { class: "chip", style: `--c:${topic.color}` }, post.sub);

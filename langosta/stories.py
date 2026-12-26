@@ -1,5 +1,6 @@
 """Finding posts that tell the same news, and the stories that lead the list."""
 import re
+import unicodedata
 import urllib.parse
 from collections import Counter
 
@@ -25,14 +26,31 @@ one two three first last next day year week month time today tonight now ago sti
 like here there get got out off make made way thing people know think want need going see look
 good best big help use using anyone someone everyone every other really actually right left
 que los las con para por una uno del como pero sin mas este esta eso hay muy todo cuando donde
+tambien despues segun estan son fue ser sobre entre desde hasta porque ano sus les nos solo cada
 """.split())
+# Words in so many headlines that they cannot show, alone or with a number, that two titles tell the same news.
+GENERAL_WORDS = frozenset("""
+trump donald president country countrie state national world global american man men woman women guy adult human kid kids
+old young long high low large larger largest small bigger biggest major massive single whole entire half full real free
+take took taking work working worker stop found find feel used keep getting gets show same tell told come came coming
+turn turning run running lost lose let give gave start started starting open leave call called set put happen happened
+understand reveal reportedly report warn claim expect expected likely possible potential finally exactly literally completely
+without down away again never ever already because something else during since until around behind against near between through across far
+cant dont didnt doesnt isnt wont ive youre theyre own company companie study studie research researcher reason cause problem issue number
+days hour minute second night home life level part point end top hand million billion trillion percent
+four five six seven eight nine ten third several less least few update post video photo christma holiday eve
+""".split())
+MIN_TELLING_WORDS = 2
+SHARE_OF_ONE_TITLE = 0.8  # two titles this close are one title, whatever their words
 TRACKING = re.compile(
-    r"utm_.*|__source|ref|ref_src|reflink|st|s|t|smid|cmpid|fbclid|gclid|share|accesstoken|gift|giftcode|guccounter|si|feature", re.I)
+    r"utm_.*|__source|ref|ref_src|reflink|st|smid|cmpid|fbclid|gclid|share|accesstoken|gift|giftcode|guccounter|si|feature", re.I)
+SHARED_FROM = ("youtube.com", "x.com", "twitter.com")  # here "t" and "s" say who shared it or when to start; a forum names its page with them
 
 
 def story_words(title):
-    """The words of a title that tell its news: no common words, years or ordinals, plurals cut."""
-    title = re.sub(r"['’]s\b", "", title.lower()).replace("'", "").replace("’", "")
+    """The words of a title that tell its news: no common words, accents, years or ordinals, plurals cut."""
+    title = "".join(c for c in unicodedata.normalize("NFKD", title.lower()) if not unicodedata.combining(c))
+    title = re.sub(r"['’]s\b", "", title).replace("'", "").replace("’", "")
     words = set()
     for word in re.findall(r"[a-z0-9]+", title):
         if word in COMMON_WORDS or re.fullmatch(r"20\d\d|\d+(st|nd|rd|th)", word) or (len(word) < 3 and not word.isdigit()):
@@ -52,7 +70,8 @@ def page_key(url):
     host = re.sub(r"^(www|m|amp|mobile)\.", "", parts.netloc.lower())
     if host == "youtu.be":
         return page_key(f"https://youtube.com/watch?v={parts.path.strip('/')}")
-    query = urllib.parse.urlencode([(k, v) for k, v in urllib.parse.parse_qsl(parts.query) if not TRACKING.fullmatch(k)])
+    query = urllib.parse.urlencode([(k, v) for k, v in urllib.parse.parse_qsl(parts.query)
+                                    if not TRACKING.fullmatch(k) and not (host in SHARED_FROM and k in ("s", "t"))])
     return host + parts.path.rstrip("/") + ("?" + query if query else "")
 
 
@@ -60,8 +79,8 @@ def outside_page(url):
     return page_key(url) if is_outside(url) else ""
 
 
-def group_stories(posts, apart=frozenset()):
-    """Split `posts` into lists that tell the same news. A post whose id is in `apart` stands alone.
+def group_stories(posts):
+    """Split `posts` into lists that tell the same news.
 
     Two posts belong together when they link the same page or share enough title words.
     """
@@ -73,12 +92,10 @@ def group_stories(posts, apart=frozenset()):
             i = parent[i]
         return i
 
-    words = [set() if p["id"] in apart else story_words(p.get("title", "")) for p in posts]
+    words = [story_words(p.get("title", "")) for p in posts]
     subs = [p.get("sub", "").lower() for p in posts]
     by_link, by_word = {}, {}
     for i, post in enumerate(posts):
-        if post["id"] in apart:
-            continue
         link = page_key(post.get("link", ""))
         if link:
             parent[root(i)] = root(by_link.setdefault(link, i))
@@ -101,7 +118,11 @@ def _same_news(words, other_words, sub, other_sub):
         # Every post of a sub is about the sub, so its name proves nothing.
         shared = {word for word in shared if word not in sub}
         share = SHARE_IN_SUB
-    return len(shared) >= MIN_SHARED_WORDS and len(shared) >= share * min(len(words), len(other_words))
+    shorter, longer = sorted((len(words), len(other_words)))
+    if len(shared) < MIN_SHARED_WORDS or len(shared) < share * shorter:
+        return False
+    telling = [word for word in shared if word not in GENERAL_WORDS and not word.isdigit()]
+    return len(telling) >= MIN_TELLING_WORDS or len(shared) >= SHARE_OF_ONE_TITLE * longer
 
 
 def about_others(post, others):

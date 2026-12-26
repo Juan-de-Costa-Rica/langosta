@@ -1,12 +1,12 @@
 // The row of sources on a story's card, one button for each page, video or text: a click shows it.
 
 import { chip, data, el } from "./dom.js";
-import { splitButton, storyColor, storyThread, subsOf } from "./story.js";
+import { storyColor, storyThread, subsOf } from "./story.js";
 import { backToComments, foldHead, setFolded } from "./sources.js";
 import { sourceFor, sourceLabel } from "./source-content.js";
 import { closePlayers, pausePlayers } from "./video.js";
 
-/** {row, inline, close} for a story with several sources, else null. `own` is the opened post's source (`ownSource`). */
+/** {row, inline} for a story with several sources, else null. `own` is the opened post's source (`ownSource`). */
 export function sourceSwitch(page, own) {
   if (!data.story || !data.story.length) return null;
   const { split, talk, source } = page;
@@ -84,8 +84,8 @@ export function sourceSwitch(page, own) {
     const fill = (make, label) => {
       closePlayers(pane);
       closePlayers(inline);
-      pane.replaceChildren(backToComments(split), paneHead(postsOf(other)), ...make());
-      inline.replaceChildren(foldHead(label, inline, paint, splitButton(...postsOf(other))), ...make());
+      pane.replaceChildren(backToComments(split), paneHead(other), ...make());
+      inline.replaceChildren(foldHead(label, inline, paint), ...make());
     };
     const label = sourceLabel(other);
     fill(() => [el("div", { class: "ar-loading muted" }, `Loading ${label}…`)], label);
@@ -97,18 +97,8 @@ export function sourceSwitch(page, own) {
     }
   }
 
-  /** Show the opened post again and forget the others. */
-  function close() {
-    if (!isOwn(current)) show(first);
-    closePlayers(inline);
-    closePlayers(pane);
-    pane.remove();
-    split.onApply = own.onFold = () => {};
-    split.pickSource = null;
-  }
-
   paint();
-  return { row, inline, close };
+  return { row, inline };
 }
 
 /** Posts that link one page are one source. The opened post's comes first. */
@@ -133,9 +123,8 @@ function sourceButton(posts, onclick) {
 }
 
 /** In the split the card's headline sits in the other column, so the pane names the post. */
-function paneHead(posts) {
-  const post = posts[0];
-  return el("div", { class: "src-from" }, chip(post, { color: storyColor(post.sub) }), el("span", { class: "src-post", title: post.title }, post.title), splitButton(...posts));
+function paneHead(post) {
+  return el("div", { class: "src-from" }, chip(post, { color: storyColor(post.sub) }), el("span", { class: "src-post", title: post.title }, post.title));
 }
 
 function failure(post, error) {

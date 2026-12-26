@@ -101,11 +101,6 @@
   };
 
   addEventListener("click", (event) => {
-    if (event.target.closest?.(".apart-btn")) {
-      event.stopPropagation();
-      alert("The demo keeps this story in one piece. In your own Langosta the post leaves it and gets its own place on the list.");
-      return;
-    }
     const link = event.target.closest?.("a[href]");
     if (!link || !link.hostname.endsWith(".example")) return;
     event.preventDefault();

@@ -290,14 +290,13 @@ class Ranking(unittest.TestCase):
 
 
 class Stories(unittest.TestCase):
-    def groups(self, *rows, apart=()):
-        return [[p["id"] for p in group] for group in stories.group_stories(rows, frozenset(apart))]
+    def groups(self, *rows):
+        return [[p["id"] for p in group] for group in stories.group_stories(rows)]
 
     def test_same_link(self):
         first = row("a", link="https://www.example.com/x?utm_source=reddit")
         second = row("b", link="https://m.example.com/x/")
         self.assertEqual(self.groups(first, second), [["a", "b"]])
-        self.assertEqual(self.groups(first, second, apart=["b"]), [["a"], ["b"]])
 
     def test_links_to_one_page(self):
         page = stories.page_key("https://www.cnbc.com/2026/12/23/pce.html")
@@ -305,12 +304,33 @@ class Stories(unittest.TestCase):
         video = stories.page_key("https://www.youtube.com/watch?v=abc123&feature=shared")
         self.assertEqual(stories.page_key("https://youtu.be/abc123?si=x"), video)
         self.assertNotEqual(stories.page_key("https://youtu.be/other"), video)
+        self.assertEqual(stories.page_key("https://youtu.be/abc123?t=90"), video)
+        self.assertEqual(stories.page_key("https://x.com/a/status/1?s=20&t=Zz"), stories.page_key("https://x.com/a/status/1"))
+        self.assertNotEqual(stories.page_key("https://forum.example/viewtopic.php?t=111"), stories.page_key("https://forum.example/viewtopic.php?t=222"))
+
+    def test_hidden_words(self):
+        def hides(word, title):
+            return STARTER.edited({"hidden_words": [word]}).hides({"sub": "news", "title": title})
+        for word, title in (("war", "The war is over"), ("war", "WAR"), ("C++", "Why C++ wins"), ("地震", "東京で大きな地震が発生"), ("지진", "일본에 지진이 났다"), ("Elon Musk", "What Elon Musk said")):
+            self.assertTrue(hides(word, title), (word, title))
+        for word, title in (("war", "A warm day"), ("war", "Software"), ("地震", "東京の天気")):
+            self.assertFalse(hides(word, title), (word, title))
 
     def test_same_words(self):
         first = row("a", sub="news", title="Old Harbor Bridge Reopens After Nine Years of Repairs")
         second = row("b", sub="worldnews", title="The harbor bridge finally reopens: crowds, bands and a long speech by the mayor")
         self.assertEqual(self.groups(first, second), [["a", "b"]])
         self.assertEqual(self.groups(first, dict(second, sub="news")), [["a"], ["b"]], "one sub needs a closer match")
+
+    def test_numbers_and_general_words_prove_nothing(self):
+        for one, other in (("Lamb now costs 2.9 million, a problem for social security", "Update the proxy to 2.11.9, it fixes a security hole"),
+                           ("Large study finds a cause of poor sleep in adults", "Study of adults finds large gaps in what cities pay"),
+                           ("Trump: the biggest problem is China", "Trump signs a China bill that may cause a problem"),
+                           ("Opus 5.6?", "Opus 5.6 deleted my production database"),
+                           ("También después están los precios según el informe", "Según el fiscal, también están investigando después del incendio")):
+            self.assertEqual(len(self.groups(row("a", sub="news", title=one), row("b", sub="homelab", title=other))), 2, one)
+        same = [row(sub, sub=sub, title="Why don't they all just leave already?") for sub in ("funny", "pets")]
+        self.assertEqual(len(self.groups(*same)), 1, "the same title is the same post, whatever its words")
 
     def test_words_of_the_subs_name_prove_nothing(self):
         rows = [row("a", sub="NewZealandTravel", title="New Zealand trip report"), row("b", sub="NewZealandTravel", title="New Zealand trip plan")]

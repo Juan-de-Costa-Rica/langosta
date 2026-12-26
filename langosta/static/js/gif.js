@@ -1,6 +1,6 @@
 // GIFs. They stand still, as their first picture, until a click plays one; the next click stops it.
 
-import { el } from "./dom.js";
+import { el, pressable } from "./dom.js";
 import { lightbox } from "./lightbox.js";
 
 /** Whether an address is a GIF that comes through our server, which can cut out its first picture. */
@@ -50,5 +50,5 @@ export function gifPicture(src, { className = "", play = false } = {}) {
 
 /** A picture that opens the viewer, or a GIF that plays in place. */
 export function picture(src, className = "", { play = false } = {}) {
-  return isGif(src) ? gifPicture(src, { className, play }) : el("img", { class: className || null, src, alt: "", onclick: () => lightbox(src) });
+  return isGif(src) ? gifPicture(src, { className, play }) : el("img", { class: className || null, src, alt: "", ...pressable("The picture in full size", () => lightbox(src)) });
 }

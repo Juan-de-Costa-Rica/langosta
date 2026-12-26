@@ -370,7 +370,6 @@ body:not(:has(.cm-list > .cm.d0:nth-of-type(4))) .fab { display: none; }
 .fold-btn { flex: 1; padding: 6px 0; border: 0; background: none; font-family: inherit; text-align: left; cursor: pointer; }
 .fold-btn::after { content: ""; position: absolute; inset: 0; }
 .inline-head:hover .fold-btn { color: var(--ink); }
-.inline-head .apart-btn { position: relative; z-index: 1; }
 .inline-src.folded > :not(.inline-head) { display: none; }
 .inline-src.folded { padding-bottom: 0; }
 .inline-src.folded .inline-head { margin-bottom: 0; border-bottom: 0; border-radius: 10px; }
@@ -400,18 +399,12 @@ body:not(:has(.cm-list > .cm.d0:nth-of-type(4))) .fab { display: none; }
 .alt-src .pp > .pp-video, .alt-src .pp > .clip, .alt-src .pp > .gif, .alt-src .pp > .pp-image, .alt-src .pp-image.col-only, .alt-src .gif.col-only { display: none; }
 .src-from { display: flex; gap: 8px; align-items: center; margin: var(--sp-3) 0; font-size: var(--fs-meta); color: var(--muted); }
 .src-post { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } /* the card has it whole */
-/* On a phone the post's title has a line of its own, under its sub. */
-@media (max-width: 700px) { .src-from { flex-wrap: wrap; gap: 6px 8px; margin: 0 0 var(--sp-5); } .src-post { order: 1; flex: 1 0 100%; } }
-
-.apart-btn { margin-left: auto; font-size: 11.5px; padding: 1px 8px; opacity: .6; white-space: nowrap; }
-.apart-btn:hover { opacity: 1; color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
 
 .also-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: var(--sp-3) 0; font-size: var(--fs-meta); }
 .also-item { display: inline-flex; align-items: center; gap: 6px; }
 .also-item a { color: color-mix(in srgb, #fff var(--lift), var(--c)); font-weight: 650; text-decoration: none; }
 .also-item a:hover { text-decoration: underline; }
-.also-item .apart-btn { margin-left: 0; }
 @media (max-width: 700px) { .pp { padding-inline: var(--sp-4); } }
 /* Each level of replies takes less of a phone's width. */
 @media (max-width: 700px) { .cm.d0 { --gut: 38px; } .cm.d1 { --gut: 32px; } .cm.d2 { --gut: 26px; } .cm.d3, .cm.d4 { --gut: 26px; } .cm:not(.d0) .pill { min-width: 0; } .cm:not(.d0, .d1) .gut { padding-right: 6px; } }
-@media (prefers-reduced-motion: reduce) { .mix-bar { animation: none; } .fab i { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .src { transition: none; } .mix-bar { animation: none; } .fab i { transition: none; } }

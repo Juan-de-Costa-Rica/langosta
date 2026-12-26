@@ -32,18 +32,9 @@ export function postPage() {
   const own = ownSource(page);
   const column = el("div", { class: "talk-inner" });
   const comments = data.story?.length ? storyComments(thread) : commentSection(thread);
-  let sources = sourceSwitch(page, own);
+  const sources = sourceSwitch(page, own);
   column.append(...columnParts(page, own, sources, comments));
   talk.append(column);
-  document.addEventListener("storychanged", () => {
-    const listen = column.querySelector(".pp-listen");
-    sources?.close();
-    sources = sourceSwitch(page, own);
-    column.replaceChildren(...columnParts(page, own, sources, comments));
-    if (listen) column.querySelector(".pp-meta").append(listen);
-    page.split.apply();
-  });
-
   page.split.apply();
   talk.addEventListener("scroll", () => bar.classList.toggle("scrolled", talk.scrollTop > 120), { passive: true });
   answerJumper(talk);

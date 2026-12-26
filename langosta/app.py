@@ -118,13 +118,14 @@ class App:
 
     # A post
 
-    def post_data(self, pid):
+    def post_data(self, pid, is_opened=True):
         """Everything a post's page shows; opening it marks it read. Raises RedditError."""
         thread = self.library.thread(pid)
         post = self.library.describe(pid, thread)
         before = self.feed.current()
         following = before.next_after(pid) if before else None
-        self.library.mark_open(pid, post)
+        if is_opened:
+            self.library.mark_open(pid, post)
         feed_list = self.feed.current()
         mix = self.store.settings().mix
         kept = pid in self.store.kept_ids()

@@ -53,7 +53,6 @@ class Handler(BaseHTTPRequestHandler):
     POST = (
         (r"/posts/([a-z0-9]+)/skip", "skip_post"),
         (r"/posts/([a-z0-9]+)/unskip", "unskip_post"),
-        (r"/posts/([a-z0-9]+)/split", "split_post"),
         (r"/posts/([a-z0-9]+)/keep", "keep_post"),
         (r"/posts/([a-z0-9]+)/drop", "drop_post"),
         (r"/more", "bring_more"),
@@ -133,7 +132,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def show_post(self, pid):
         try:
-            data = self.app.post_data(pid)
+            data = self.app.post_data(pid, is_opened=self.command != "HEAD")  # a program that checks links reads nothing
         except PostUnavailable as error:
             return self.send_page(404, "error", "This post does not open", dict(self.app.shared_data(), error=str(error)))
         except RedditError as error:
@@ -278,10 +277,6 @@ class Handler(BaseHTTPRequestHandler):
     def bring_more(self):
         self.app.feed.bring_more()
         self.send_list()
-
-    def split_post(self, pid):
-        self.app.feed.split_from_story(pid)
-        self.send(204)
 
     def save_settings(self):
         self._change(self.app.edit_settings)

@@ -167,7 +167,7 @@ class Paper(unittest.TestCase):
 
     def test_the_papers_own_styles_do_not_reach_the_apps_parts(self):
         app = re.sub(r"(?s)/\*.*?\*/", "", "".join(file.read_text() for file in (*paper.STATIC.glob("css/*.css"), *paper.STATIC.glob("js/*.js"))))
-        meant = {"cog", "apart-btn", "chip", "modes", "ar", "ar-img", "pp-facts"}  # the app's, changed on purpose
+        meant = {"cog", "chip", "modes", "ar", "ar-img", "pp-facts"}  # the app's, changed on purpose
         for name in set(re.findall(r"(?m)(?:^|, )\.([a-z][\w-]*)", paper.STYLE)) - meant:
             self.assertFalse(re.search(rf"(?<![\w-]){name}(?![\w-])", app), f"the app has a part called {name} too")
 
