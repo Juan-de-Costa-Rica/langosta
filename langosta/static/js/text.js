@@ -4,6 +4,9 @@ import { el } from "./dom.js";
 import { gifPicture, isGif } from "./gif.js";
 import { lightbox } from "./lightbox.js";
 
+/** Reddit's own paths that have no page here: a sub, a person, a form. Posts open here. */
+const ONLY_ON_REDDIT = /^\/(?!\w+\/[\w-]+\/(comments|gallery|s)\/)(r|u|user|message|submit|search)([/?]|$)/;
+
 /** A body as an element, with pictures opening the viewer, GIFs standing still and outside links a new tab. */
 export function richText(className, html) {
   const element = el("div", { class: className }, withStills(html));
@@ -12,6 +15,9 @@ export function richText(className, html) {
     lightbox(url);
   });
   element.querySelectorAll("img:not(.gif > img)").forEach((image) => openOnClick(image.closest("a") || image, image.src));
+  element.querySelectorAll("a[href^='/']").forEach((link) => {
+    if (ONLY_ON_REDDIT.test(link.getAttribute("href"))) link.href = "https://www.reddit.com" + link.getAttribute("href");
+  });
   element.querySelectorAll("a[href^='http']").forEach((link) => { link.target = "_blank"; link.rel = "noopener"; });
   element.querySelectorAll("a[href]").forEach((link) => {
     if (/\.(png|jpe?g|gif|webp)(\?|$)/i.test(link.href) && !link.querySelector("img")) openOnClick(link, link.href);

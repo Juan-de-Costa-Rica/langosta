@@ -65,6 +65,14 @@ def link_bridge2_to(link):
     return prepare
 
 
+def links_to_reddit(app, fake):
+    paths = ("/r/books/comments/other1/x/", "/r/books/s/AbC123", "/user/someone/comments/abc123/x/", "/abc123",
+             "/r/books", "/r/books/wiki/faq", "/u/someone", "/message/compose/?to=Bot", "/submit/?title=x")
+    links = " ".join(f'<a href="{path}">link {i}</a>' for i, path in enumerate(paths))
+    next(post for post in fake.posts if post.id == "text2").comments = [Comment(f"<p>{links}</p>", 9)]
+    app.library._recent.clear()
+
+
 def page_built_by_scripts(app, fake):
     fake.posts.append(Post("map1", "space", "A map of the harbor", link="https://example.com/shows-itself"))
 
@@ -310,6 +318,7 @@ PROBED = [
     Check("story player of its own", "/posts/bridge2", "story-player", prepare=link_bridge2_to("https://youtu.be/h77baf0FXPA")),
     Check("story player of its own stacked", "/posts/bridge2", "story-player", prepare=link_bridge2_to("https://youtu.be/h77baf0FXPA"), storage={"layout": "stack"}),
     Check("way back from a second source", "/posts/bridge1", "story-way-back", prepare=link_bridge2_to("https://unreachable.example/bridge"), size="500,844"),
+    Check("links to Reddit in a comment", "/posts/text2", "reddit-links", prepare=links_to_reddit),
     Check("row stays under the pointer", "/", "row-stays", prepare=lambda app, fake: app.store.mark("text2", "skip"), mouse=True),
     Check("story clip", "/posts/bridge1", "story-clip", prepare=link_bridge2_to("https://streamable.com/qa13lp")),
     Check("split pane", "/posts/bridge1", "split-pane", prepare=text_story),

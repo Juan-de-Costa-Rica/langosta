@@ -15,7 +15,7 @@ function allPosts() {
 
 /** A Reddit address with no page here (a sub, a user, a search) is offered on Reddit. */
 export function notFoundPage() {
-  const onReddit = /^\/(r|u|user|search)([/?]|$)/.test(data.path || "");
+  const onReddit = /^\/(r|u|user|message|submit|search)([/?]|$)/.test(data.path || "");
   const redditLink = () => el("a", { class: "th-back", href: "https://www.reddit.com" + data.path, target: "_blank", rel: "noopener noreferrer" }, "Open it on Reddit ↗");
   show(el("h2", {}, "There is no page here."),
     onReddit ? el("p", { class: "muted" }, "Posts open here. Subs, users and search do not yet.") : "",
