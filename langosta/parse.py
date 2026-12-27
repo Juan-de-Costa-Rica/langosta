@@ -249,6 +249,11 @@ def _comments(s, op, max_top=60, max_depth=6, max_total=400):
     return out
 
 
+def is_on_reddit(link):
+    """Whether `link` leads to Reddit itself, so there is no article to read."""
+    return "reddit.com" in link or link.startswith("/")
+
+
 def thread(page):
     """A thread page as {"post", "comments"}. Raises ValueError when the page shows no post."""
     split = page.find('<div id="comments">')
@@ -258,5 +263,5 @@ def thread(page):
     if not post["title"]:
         raise ValueError("not a thread page: " + text(_first(r"<title>(.*?)</title>", page))[:120])
     post["kind"] = ("video" if post["video"] else "image" if post["image"] or post["gallery"]
-                    else "article" if post["link"] and "reddit.com" not in post["link"] and not post["link"].startswith("/") else "text")
+                    else "article" if post["link"] and not is_on_reddit(post["link"]) else "text")
     return {"post": post, "comments": _comments(page[split:], post["author"]) if split >= 0 else []}

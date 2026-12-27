@@ -25,7 +25,7 @@ from pathlib import Path
 from unittest import mock
 
 from langosta import feed as app_feed
-from langosta import ranking
+from langosta import parse, ranking
 from langosta.app import App
 from langosta.config import Config
 from langosta.pages import FEED_LINK, STATIC, VERSION
@@ -64,9 +64,7 @@ SETTINGS = Settings(
 WORDS = {
     "js/post-card.js": {
         "`u/${post.author} · ${post.age}": "`${post.author} · ${post.age}",
-        " toComments),": " el(\"a\", { class: \"on-hn\", href: `https://news.ycombinator.com/item?id=${post.id}`, target: \"_blank\", rel: \"noopener\" }, \"On Hacker News ↗\"), toComments),",
-        "{ href: path }": "{ href: link, target: \"_blank\", rel: \"noopener\" }",
-        "\"What it links to\"} →": "\"What it links to\"} ↗"},
+        " toComments),": " el(\"a\", { class: \"on-hn\", href: `https://news.ycombinator.com/item?id=${post.id}`, target: \"_blank\", rel: \"noopener\" }, \"On Hacker News ↗\"), toComments),"},
     "js/list.js": {"mastMark(), data.name)));": "mastMark(), data.name)), el(\"p\", { class: \"paper-says\" }, \"The last day on Hacker News, by comments, not points. New every morning.\"));",
                    "const next = data.frees ? `The next place frees up in ${until(data.frees)}.` : \"Places fill as posts that stand out come in.\";":
                    "const next = \"\";",  # the foot of the paper says it, and asks for the coffee
@@ -344,7 +342,8 @@ def save_paper(out, posts, now):
     earlier = day_links(earlier_days(now))
     script_version = f"{day}-{hashlib.sha256((HERE / 'paper.js').read_bytes()).hexdigest()[:6]}"
     source = HackerNews(posts, []).start()
-    with tempfile.TemporaryDirectory() as folder, mock.patch.object(ranking, "FADE_HOURS", FADE_HOURS), mock.patch.object(app_feed, "LEAD_HOURS", LEAD_HOURS):
+    with tempfile.TemporaryDirectory() as folder, mock.patch.object(ranking, "FADE_HOURS", FADE_HOURS), mock.patch.object(app_feed, "LEAD_HOURS", LEAD_HOURS), \
+            mock.patch.object(parse, "is_on_reddit", lambda link: False):  # to the paper Reddit is a site like others
         app = App(Config(redlib_url=source.url, data_dir=folder, name=NAME), clock=lambda: time.time())  # looked up at each call, so a test can set it
         app.redlib.pause = 0
         app.store.change_settings(lambda settings: dataclasses.replace(settings, **{field.name: getattr(SETTINGS, field.name) for field in dataclasses.fields(SETTINGS)}))

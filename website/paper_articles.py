@@ -12,7 +12,8 @@ import urllib.error
 import urllib.parse
 
 from langosta.articles import readable_address, wayback_copy, x_post
-from langosta.parse import text
+from langosta.page_text import preformatted
+from langosta.parse import clean, text
 from langosta.reader_view import extract, is_code, is_told, is_wall, meta_tags, summary_of, text_of_code, title_of, view
 from langosta.web_client import MAX_PAGE_BYTES, frame_address, public_opener, read_text, request, time_limit
 
@@ -33,6 +34,9 @@ MIN_PICTURE = (300, 150)
 LARGE, SMALL = (1000, 1000), (260, 260)
 PICTURE = object()  # the link leads to a picture
 REDDIT = ("reddit.com", "redd.it")
+REDDIT_POST = re.compile(r"/(?:r|user)/[\w-]+/comments/\w+")
+REDDIT_QUOTE = "https://embed.reddit.com"  # the page that Reddit gives to sites that quote a post; its others refuse a data center
+MAX_POST_WORDS = 800  # a longer post shows its start
 PLAYERS = ("youtube.com", "youtu.be")  # the app plays these itself
 NO_PICTURES = ("opengraph.githubassets.com", "avatars.githubusercontent.com")  # the title as a picture, and faces
 ATTRIBUTE = re.compile(r"""([\w:-]+)\s*=\s*("[^"]*"|'[^']*'|[^\s"'>]+)""")
@@ -53,7 +57,7 @@ def read(url):
     if host in ("x.com", "twitter.com"):
         return dict(x_post(url), framed="", pictures=[])
     if any(host == site or host.endswith("." + site) for site in REDDIT):
-        return {"error": "Reddit shows this only on its own site", "pictures": []}
+        return {"framed": "", "pictures": [], **_reddit_post(url)}
     address = readable_address(url)
     try:
         try:
@@ -74,6 +78,32 @@ def read(url):
     if not found["paragraphs"] and not framed and not found["pictures"]:
         return {"error": "its page has no text to show", "pictures": found["pictures"]}
     return dict(found, framed=framed)
+
+
+def _reddit_post(url):
+    """A post on Reddit: its own words, or its picture."""
+    path = REDDIT_POST.match(urllib.parse.urlsplit(url).path)
+    try:
+        page = _fetch(REDDIT_QUOTE + path.group() + "/")[0] if path else ""
+    except OSError:
+        page = ""
+    _, _, rest = page.partition("-post-rtjson-content")
+    body = rest.partition(">")[2].partition("-overflow-cover")[0]
+    paragraphs = []
+    for tag, inside in re.findall(r"(?s)<(p|pre|li|h[1-6])\b[^>]*>(.*?)</\1>", body):
+        if tag == "pre":
+            paragraphs += preformatted(inside)
+        elif text(inside):
+            paragraphs.append(("• " if tag == "li" else "") + re.sub(r"</?p>", "", clean(inside, "https://www.reddit.com")))
+    words = len(text(" ".join(paragraphs)).split())
+    title = re.search(r"(?s)<shreddit-embed-title>(.*?)</shreddit-embed-title>", page)
+    picture = re.search(r"https://i\.redd\.it/\w+\.(?:jpe?g|png|webp)", page)
+    if not paragraphs and picture:
+        return dict(view(url, text(title.group(1)) if title else "", [], 0, site="Reddit"), pictures=[picture.group()])
+    if not paragraphs or paragraphs[0] in ("[removed]", "[deleted]"):
+        return {"error": "Reddit shows this only on its own site"}
+    article = view(url, text(title.group(1)) if title else "", paragraphs, words, site="Reddit")
+    return dict(article, paragraphs=_first(paragraphs), start_only=True) if words > MAX_POST_WORDS else article
 
 
 def _fetch(url, name=None):

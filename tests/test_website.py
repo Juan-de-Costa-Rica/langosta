@@ -103,7 +103,7 @@ class Paper(unittest.TestCase):
     def article(self, url):
         if "site39." in url:
             raise ValueError("an odd page")
-        if "site36." in url:
+        if "reddit.com" in url:
             return {"error": "the site refused (401)"}
         return dict(paper_articles.view(url, "A title", ["How it starts."], 900), start_only=True, framed="" if "site38." in url else url, pictures=[])
 
@@ -113,7 +113,7 @@ class Paper(unittest.TestCase):
             kinds = (["story"], ["story", "ask_hn"], ["story", "show_hn"])
             return {"hits": [{
                 "objectID": str(100 + n), "title": ("\"For you\" (/settings) <b>x</b> " if n == 39 else "") + ("Show HN: " if n % 3 == 2 else "") + " ".join(f"{word}{n}" for word in ("harbor", "museum", "winter")), "num_comments": 10 + n * n, "created_at_i": self.NOW - n * 1500,
-                "url": f"https://site{n}.example/a?x=1&copy=2" if n % 3 != 1 else None, "story_text": "Why <i>not</i>?<p>Say it." if n % 3 == 1 else None, "points": n, "author": "ann",
+                "url": "https://www.reddit.com/r/books/comments/abc1/x/" if n == 36 else f"https://site{n}.example/a?x=1&copy=2" if n % 3 != 1 else None, "story_text": "Why <i>not</i>?<p>Say it." if n % 3 == 1 else None, "points": n, "author": "ann",
                 "_tags": kinds[n % 3]} for n in range(40)]}
         if "/109" in address:
             raise OSError("this story does not load")
@@ -146,10 +146,9 @@ class Paper(unittest.TestCase):
             front = (out / "index.html").read_text()
             self.assertIn("Most talked about", front)
             self.assertNotIn('"leaves"', front)
-            scripts = {name: next(out.glob(f"assets/*/js/{name}.js")).read_text() for name in ("source-switch", "source-content", "post-card", "list")}
+            scripts = {name: next(out.glob(f"assets/*/js/{name}.js")).read_text() for name in ("source-switch", "source-content", "list")}
             self.assertNotIn('"r/"', scripts["source-switch"])
             self.assertNotIn("reddit", scripts["source-content"], "a link to Reddit is a link to a site")
-            self.assertNotIn("href: path", scripts["post-card"], "the paper has no pages of Reddit")
             self.assertNotIn("isAskingDay(data", scripts["list"], "the foot asks already")
             self.assertNotIn("<b>x</b>", front)
             self.assertEqual(len(xml.dom.minidom.parse(str(out / "feed.xml")).getElementsByTagName("item")), 1)
@@ -162,6 +161,7 @@ class Paper(unittest.TestCase):
             self.assertEqual(read["138"]["paragraphs"], ["How it starts."])
             self.assertFalse(read["138"]["framed"])
             self.assertIn("401", read["136"]["error"])
+            self.assertIn('"kind": "article"', (out / "posts/136/index.html").read_text(), "to the paper Reddit is a site like others")
             self.assertIn("could not be read", read["139"]["error"], "one odd page does not stop the paper")
             self.assertIn("read-here", next(out.glob("assets/*/js/article.js")).read_text())
 
@@ -260,6 +260,24 @@ class LinkedPages(unittest.TestCase):
                     with mock.patch.object(module, "public_opener", lambda: mock.Mock(open=lambda *args, **more: response)):
                         found = paper_articles._fetch("https://site.example/a") if module is paper_articles else web_client.get_public("https://site.example/a")
                     self.assertEqual((found[0], found[-1]), (page, framed), headers)
+
+    def test_a_post_on_reddit_is_read_on_the_page(self):
+        body = '<div id="t3_abc1-post-rtjson-content" class="md"> <p> The first &amp; <a href="/r/tea">best</a>. </p><ul><li><p>A list</p></li></ul> <p>The end.</p> </div><a id="t3_abc1-overflow-cover"></a><p>Read more</p>'
+        title = "<shreddit-embed-title>My tea</shreddit-embed-title>"
+        link = "https://www.reddit.com/r/books/comments/abc1/my_tea/"
+        pages = {"text": title + body, "picture": '<img src="https://i.redd.it/cup1.jpeg">', "neither": title, "removed": '<div id="t3_abc1-post-rtjson-content"><p>[removed]</p></div>'}
+        read = {}
+        for name, page in pages.items():
+            with mock.patch.object(paper_articles, "_fetch", return_value=(page, "")) as fetch:
+                read[name] = paper_articles.read(link)
+            self.assertEqual(fetch.call_args.args, ("https://embed.reddit.com/r/books/comments/abc1/",))
+        self.assertEqual((read["text"]["title"], read["text"]["paragraphs"]),
+                         ("My tea", ['The first &amp; <a href="https://www.reddit.com/r/tea">best</a>.', "• A list", "The end."]))
+        self.assertEqual(read["picture"]["pictures"], ["https://i.redd.it/cup1.jpeg"])
+        self.assertIn("only on its own site", read["neither"]["error"])
+        self.assertIn("only on its own site", read["removed"]["error"])
+        with mock.patch.object(paper_articles, "_fetch", side_effect=AssertionError("a share link does not name its post")):
+            self.assertIn("only on its own site", paper_articles.read("https://www.reddit.com/r/books/s/AbC1")["error"])
 
     def test_a_site_that_refuses_is_asked_again_by_name(self):
         def fetch(url, name=None):
