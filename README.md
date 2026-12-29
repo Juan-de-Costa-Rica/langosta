@@ -1,5 +1,5 @@
 <h1 align="center"><img src="langosta/static/img/icon.svg" width="64" alt=""><br>Langosta</h1>
-<p align="center"><b>Read Reddit like a morning paper.</b><br>
+<p align="center"><b>You've reached the end of Reddit.</b><br>
 <a href="https://langosta.online/demo/">Try the demo</a> · <a href="https://langosta.online">Website</a> · <a href="#install">Install</a> · <a href="https://langosta.online/#coffee">Buy me a coffee</a></p>
 
 <picture>
@@ -7,8 +7,8 @@
   <img src="https://langosta.online/shots/list.png" alt="The list: two top stories, then a section for each topic">
 </picture>
 
-I was spending too much time on Reddit. There was always one more post. A newspaper has a last page, so I made a Reddit
-reader that has one too.
+Nobody ever does. I was spending too much time on Reddit, and there was always one more post. So I made a Reddit reader that
+has an end.
 
 Try the [demo](https://langosta.online/demo/), with made-up posts, or read [The HN Paper](https://langosta.online/hn/), made
 from Hacker News every morning.

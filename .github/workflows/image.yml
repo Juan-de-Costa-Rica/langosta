@@ -66,5 +66,5 @@ jobs:
             ${{ env.IMAGE }}:${{ github.ref_name }}
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
-            org.opencontainers.image.description=Read Reddit like a morning paper
+            org.opencontainers.image.description=A self-hosted Reddit reader that ends
             org.opencontainers.image.licenses=PolyForm-Strict-1.0.0

@@ -69,6 +69,16 @@ window.onload = () => {
 };
 </script>"""
 
+SHARE = """<!doctype html><meta charset="utf-8"><style>
+@font-face { font-family: "Newsreader"; src: url("/fonts/Newsreader.woff2"); }
+@font-face { font-family: "InterVar"; src: url("/fonts/Inter.woff2"); font-weight: 400 700; }
+body { margin: 0; width: 1200px; height: 630px; box-sizing: border-box; padding: 64px 72px; display: grid; justify-items: center; align-content: space-between;
+  background: #f1e9db; color: #1c1c1e; text-align: center; }
+h1 { margin: 0; font: 700 124px/1.02 "Newsreader"; letter-spacing: -.02em; }
+div { width: 100%; border-top: 9px double; padding-top: 28px; display: flex; justify-content: space-between; font: 600 32px/1 "InterVar"; }
+span { color: #b9301c; }
+</style><img src="/img/lobster-mark.svg" height="104" alt=""><h1>You’ve reached<br>the end of Reddit.</h1><div>A Reddit reader that ends<span>langosta.online</span></div>"""
+
 
 def web_page(url, timeout=20):
     """The made-up article at `url`, as a news site would send it."""
@@ -214,7 +224,16 @@ def take_pictures(out):
     with ThreadPoolExecutor(4) as pool:
         list(pool.map(lambda job: take(*job), [(*picture, dark) for picture in PAGE_PICTURES for dark in (False, True)]))
     save_lighter_pictures(shots, address)
+    take_share_picture(out, address)
     server.shutdown()
+
+
+def take_share_picture(out, address):
+    """The picture that a link to the front page shows elsewhere: its headline, over the double rule of the app's last line."""
+    page = out / "share.html"
+    page.write_text(SHARE)
+    chromium(f"{address}/share.html", "--window-size=1200,630", f"--screenshot={out / 'img/share.png'}")
+    page.unlink()
 
 
 def save_lighter_pictures(shots, address):
