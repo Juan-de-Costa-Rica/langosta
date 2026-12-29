@@ -28,6 +28,9 @@ class Demo(unittest.TestCase):
                 self.assertNotRegex(text, r'"/(posts|assets|settings|img|preview)/', "an address outside the demo")
                 self.assertNotIn("127.0.0.1", text)
                 self.assertNotIn(build.PICTURE_HOST, text)
+            front = (build.HERE / "index.html").read_text() + (build.HERE.parent / "README.md").read_text()
+            for address in re.findall(r"/demo/[\w/]*", front):
+                self.assertTrue((Path(folder) / address.strip("/") / "index.html").exists(), f"{address} on the front page or in the README")
 
     def test_the_day_has_the_shape_of_a_real_one(self):
         with tempfile.TemporaryDirectory() as folder, mock.patch("langosta.refresher.log"):

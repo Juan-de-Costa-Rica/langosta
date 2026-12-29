@@ -2,7 +2,7 @@
 <p align="center"><b>Reddit posts it five times. Read it once.</b></p>
 <p align="center">Langosta is a Reddit reader. When your subs post the same story, you get one page with all their comments.
 The rest is one list, and it ends.</p>
-<p align="center"><a href="https://langosta.online/demo/">Try the demo</a> · <a href="https://langosta.online">Website</a> · <a href="#install">Install</a> · <a href="https://langosta.online/#coffee">Buy me a coffee</a></p>
+<p align="center"><a href="https://langosta.online/demo/posts/bridge1/">Try the demo</a> · <a href="https://langosta.online">Website</a> · <a href="#install">Install</a> · <a href="https://langosta.online/#coffee">Buy me a coffee</a></p>
 
 <picture>
   <source srcset="https://langosta.online/shots/list-dark.png" media="(prefers-color-scheme: dark)">
@@ -11,7 +11,7 @@ The rest is one list, and it ends.</p>
 
 I was spending too much time on Reddit, and there was always one more post. So I made a reader that has a last one.
 
-Try the [demo](https://langosta.online/demo/), with made-up posts, or read [The HN Paper](https://langosta.online/hn/), made
+Try the [demo](https://langosta.online/demo/posts/bridge1/), with made-up posts, or read [The HN Paper](https://langosta.online/hn/), made
 from Hacker News every morning.
 
 - **One story, every sub's comments.** Five subs post the same news, you get one page with their comments and the
