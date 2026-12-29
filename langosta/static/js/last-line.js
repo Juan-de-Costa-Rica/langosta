@@ -1,4 +1,4 @@
-// The small line under "You have read it all", another one each day.
+// The small line under "You’ve reached the end of Reddit.", another one each day.
 
 const LINES = [
   "Go outside. The paper will be here tomorrow.",

@@ -268,7 +268,7 @@ function theEnd() {
     document.querySelector(".topic.extra .row:not(.read) .row-link")?.focus({ preventScroll: true });
   } }, ["", "Bring one more", "Bring two more", "Bring three more"][data.more]);
   return el("section", { class: "finished" }, mastMark(),
-    el("h2", {}, data.posts.length ? "You have read it all." : "Nothing worth reading right now."),
+    el("h2", {}, data.posts.length ? "You’ve reached the end of Reddit." : "Nothing worth reading right now."),
     data.posts.length ? el("p", { class: "last-line" }, lastLine(data.today)) : "",
     el("p", { class: "fin-next" }, next), data.more ? button : "", said,
     data.posts.length && isAskingDay(data.today) ? el("p", { class: "fin-ask muted" }, "Langosta never tells me that you got to the end. You can: ",

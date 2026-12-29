@@ -68,6 +68,7 @@ WORDS = {
     "js/list.js": {"mastMark(), data.name)));": "mastMark(), data.name)), el(\"p\", { class: \"paper-says\" }, \"The last day on Hacker News, by comments, not points. New every morning.\"));",
                    "const next = data.frees ? `The next place frees up in ${until(data.frees)}.` : \"Places fill as posts that stand out come in.\";":
                    "const next = \"\";",  # the foot of the paper says it, and asks for the coffee
+                   "the end of Reddit.": "the end of Hacker News.",
                    "isAskingDay(data.today) ?": "false ?"},
     "js/list-row.js": {"\"r/\" + sub": "sub"},
     "js/source-content.js": {" && !/(^|\\.)reddit\\.com|redd\\.it/.test(url)": "", "`r/${post.sub} · text`": "\"text\""},

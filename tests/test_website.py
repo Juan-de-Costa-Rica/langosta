@@ -150,6 +150,7 @@ class Paper(unittest.TestCase):
             self.assertNotIn('"r/"', scripts["source-switch"])
             self.assertNotIn("reddit", scripts["source-content"], "a link to Reddit is a link to a site")
             self.assertNotIn("isAskingDay(data", scripts["list"], "the foot asks already")
+            self.assertIn("the end of Hacker News.", scripts["list"], "the paper ends its own site, not Reddit")
             self.assertNotIn("<b>x</b>", front)
             self.assertEqual(len(xml.dom.minidom.parse(str(out / "feed.xml")).getElementsByTagName("item")), 1)
 

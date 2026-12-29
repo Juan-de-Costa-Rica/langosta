@@ -73,7 +73,7 @@ dispatchEvent(new StorageEvent("storage", { key: "settings-changed" }));
 same("the top follows the server", await until(() => data.top_ids.includes("a-new-top")), true);
 same("with nothing left", left(), "All read");
 await choose("sink");
-same("the words when all is read", document.querySelector(".finished h2")?.textContent, "You have read it all.");
+same("the words when all is read", document.querySelector(".finished h2")?.textContent, "You’ve reached the end of Reddit.");
 await choose("thin");
 same("all of them thin", document.querySelectorAll(".row.thin").length, posts.length);
 same("the end", document.querySelectorAll(".list-end .finished").length, 1);
