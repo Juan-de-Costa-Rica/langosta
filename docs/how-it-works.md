@@ -2,7 +2,7 @@
 
 It's plain Python with no packages to install, and the browser side has no build step.
 [Redlib](https://github.com/Nachtalb/redlib) (2026.1210.1 or newer) does the talking to Reddit and
-Langosta reads its pages, so big thanks to the people who make it. Videos play with
+Langosta reads its pages. Thanks to the people who make it. Videos play with
 [hls.js](https://github.com/video-dev/hls.js).
 
 | Module | Job |

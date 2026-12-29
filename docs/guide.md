@@ -1,6 +1,6 @@
 # Everyday use
 
-Installed? Good. Here is the rest, in no special order. Run every command in your `langosta` folder.
+This is for after the install. Run every command in your `langosta` folder.
 
 ## Day to day
 
@@ -26,7 +26,7 @@ To find that address, on the computer it runs on:
 - Mac: System Settings, Wi-Fi, then Details next to your network.
 - Linux: run `hostname -I` and take the first one.
 
-Nothing there? Check that your phone is on the same network, that the computer is awake, and that its firewall lets port
+If it doesn't open, check that your phone is on the same network, that the computer is awake, and that its firewall lets port
 8080 in.
 
 There's no password. Anyone on your network can see your list and change the settings, but nobody can post or vote with
@@ -92,7 +92,7 @@ At home, leave `LISTEN_ON` out if you also want to open it on your own network w
 
 ## Another port
 
-Port 8080 already taken? Put `PORT=8090` (or whatever is free) in a file named `.env` next to `compose.yaml` and start it
+If something else uses port 8080, put `PORT=8090` (or whatever is free) in a file named `.env` next to `compose.yaml` and start it
 again. Then use that number wherever I say 8080. This makes the file:
 
 - Windows: `Add-Content .env "PORT=8090"`. Notepad likes to call it `.env.txt`, and then it doesn't work.
@@ -114,7 +114,7 @@ goes in `.env` next to `compose.yaml`, one `NAME=value` per line:
 | `KOKORO_URL` | A [Kokoro](https://github.com/remsky/Kokoro-FastAPI) server that reads articles aloud. |
 | `USE_REMOVEPAYWALL` | `on` asks removepaywall.co for an article its site refuses. It sends that article's address to them. |
 
-Want articles read out loud? Put these two lines in `.env` and run `docker compose up -d`. The voice is a
+To have articles read out loud, put these two lines in `.env` and run `docker compose up -d`. The voice is a
 1.5 GB download and takes about 2 GB of memory.
 
     COMPOSE_PROFILES=voice
