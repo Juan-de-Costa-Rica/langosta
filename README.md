@@ -1,23 +1,24 @@
 <h1 align="center"><img src="langosta/static/img/icon.svg" width="64" alt=""><br>Langosta</h1>
-<p align="center"><b>You've reached the end of Reddit.</b><br>
-<a href="https://langosta.online/demo/">Try the demo</a> · <a href="https://langosta.online">Website</a> · <a href="#install">Install</a> · <a href="https://langosta.online/#coffee">Buy me a coffee</a></p>
+<p align="center"><b>You've reached the end of Reddit.</b></p>
+<p align="center">Nobody ever does. So I made a Reddit reader that has an end: what your subs talk about most, on one list.<br>
+Five subs on the same story? One page, with all their comments.</p>
+<p align="center"><a href="https://langosta.online/demo/">Try the demo</a> · <a href="https://langosta.online">Website</a> · <a href="#install">Install</a> · <a href="https://langosta.online/#coffee">Buy me a coffee</a></p>
 
 <picture>
   <source srcset="https://langosta.online/shots/list-dark.png" media="(prefers-color-scheme: dark)">
   <img src="https://langosta.online/shots/list.png" alt="The list: two top stories, then a section for each topic">
 </picture>
 
-Nobody ever does. I was spending too much time on Reddit, and there was always one more post. So I made a Reddit reader that
-has an end.
+I was spending too much time on Reddit, and there was always one more post. This has a last one.
 
 Try the [demo](https://langosta.online/demo/), with made-up posts, or read [The HN Paper](https://langosta.online/hn/), made
 from Hacker News every morning.
 
+- **One story, every sub's comments.** Five subs post the same news, you get one page with their comments and the
+  article. Read it once, and the other posts about it are gone from your list too.
 - **The list ends.** Every topic has a few spots. If nothing good happened today, a spot stays empty.
 - **Comments, not upvotes.** A post ranks by its comments against what its sub usually gets, so a small sub can beat a huge
   one.
-- **One story, every sub's comments.** Five subs post the same news, you get one page with their comments and the
-  article. Read it once, and the other posts about it are gone from your list too.
 - **Keep a post.** You get a copy with its comments, and it stays when Reddit removes the post.
 - **It's yours.** It runs on your own machine, and you pick the topics, the subs and how picky it is. No account, no ads,
   no tracking.
