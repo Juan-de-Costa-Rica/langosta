@@ -1,6 +1,6 @@
 // The post's card: who and when, the title, its text and media.
 
-import { chip, el, pressable, topicOf } from "./dom.js";
+import { chip, commentsSaid, el, pressable, topicOf } from "./dom.js";
 import { totalOf } from "./comments.js";
 import { sign } from "./icons.js";
 import { richText, plainText } from "./text.js";
@@ -17,7 +17,7 @@ export function postCard(thread, { media = true, story, row } = {}) {
     e.preventDefault();
     const comments = document.querySelector(".cms");
     if (comments) comments.scrollIntoView({ behavior: "smooth", block: "start" });
-  } }, `${(story ? story.comments : totalOf(thread)).toLocaleString()} comments ↓`);
+  } }, `${commentsSaid(story ? story.comments : totalOf(thread))} ↓`);
   const kids = [
     el("div", { class: "pp-meta" }, ...(story ? storyFacts(post, story) : postFacts(post, topic)), toComments),
     el("h1", { class: "pp-title" + (post.title.length > 90 ? " long" : "") }, post.title),

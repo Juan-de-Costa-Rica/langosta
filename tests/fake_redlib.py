@@ -28,6 +28,7 @@ class Comment:
     author: str = "reader"
     replies: list = field(default_factory=list)
     age: str = "1h ago"
+    official: bool = False  # written as a moderator
 
 
 @dataclass
@@ -122,7 +123,7 @@ def listing_page(posts, compact=True):
 def _comment(post, comment, number):
     replies = "".join(_comment(post, reply, f"{number}r{i}") for i, reply in enumerate(comment.replies))
     return f"""<div id="{number}" class="comment"><div class="comment_left"><p class="comment_score" title="{"Hidden" if comment.score is None else comment.score}">{"•" if comment.score is None else short(comment.score)}</p></div>
-        <details class="comment_right" open><summary class="comment_data"><a class="comment_author " href="/user/{comment.author}">u/{html.escape(comment.author)}</a>
+        <details class="comment_right" open><summary class="comment_data"><a class="comment_author {"moderator " if comment.official else ""}" href="/user/{comment.author}">u/{html.escape(comment.author)}</a>
         <a class="created" title="x">{comment.age}</a></summary><div class="comment_body "><div class="md">{comment.body}</div></div>
         <blockquote class="replies">{replies}</blockquote></details></div>"""
 

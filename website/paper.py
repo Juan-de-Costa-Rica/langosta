@@ -73,7 +73,7 @@ WORDS = {
     "js/list-row.js": {"\"r/\" + sub": "sub"},
     "js/source-content.js": {" && !/(^|\\.)reddit\\.com|redd\\.it/.test(url)": "", "`r/${post.sub} · text`": "\"text\""},
     "js/source-switch.js": {": posts[0].sub;": ": \"\";", "\"r/\" + sub": "sub"},
-    "js/story-comments.js": {"`r/${sub}, ${total": "`${sub}, ${total"},
+    "js/story-comments.js": {"`r/${sub}, ${commentsSaid(total)": "`${sub}, ${commentsSaid(total)"},
 }
 STYLE = """
 /* The paper: it has no settings, and its stories are all from one site. */

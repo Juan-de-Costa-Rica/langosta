@@ -72,7 +72,7 @@ def _description(post, base, page):
     if post.get("excerpt"):
         parts.append(f"<p>{html.escape(post['excerpt'])}</p>")
     comments = post.get("comments_n", 0) + post.get("also_n", 0)
-    ways = [f'<a href="{html.escape(page)}">{comments:,} comments</a> in r/{html.escape(post["sub"])}']
+    ways = [f'<a href="{html.escape(page)}">{comments:,} {"comment" if comments == 1 else "comments"}</a> in r/{html.escape(post["sub"])}']
     if is_outside(post.get("link", "")):
         ways.append(f'<a href="{html.escape(post["link"])}">{html.escape(post.get("domain") or "the article")}</a>')
     return "".join(parts) + f"<p>{' · '.join(ways)}</p>"

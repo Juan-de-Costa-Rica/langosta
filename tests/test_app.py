@@ -6,6 +6,7 @@ import http.client
 import http.client
 import json
 import re
+import socket
 import tempfile
 import sqlite3
 import threading
@@ -132,6 +133,9 @@ class FirstVisit(AppTest):
             return data["error"]
 
         self.assertEqual(said(self.base), f"REDLIB_URL leads to Langosta itself ({self.base}); use the address of the computer Redlib runs on")
+        reddit = mock.patch("langosta.redlib.leads_nowhere", return_value=False)
+        reddit.start()
+        self.addCleanup(reddit.stop)
         for url in ("http://127.0.0.1:1", "http://nowhere.invalid"):
             self.assertEqual(said(url), f"redlib did not answer at {url}; it may still be starting")
         with mock.patch.object(self.app.redlib, "open", side_effect=http.client.BadStatusLine("SSH-2.0")):  # another kind of server
@@ -143,6 +147,9 @@ class FirstVisit(AppTest):
         self.assertNotIn("secret", said("http://me:secret@127.0.0.1:1"))
         other = FakeRedlib().start()
         self.addCleanup(other.stop)
+        other.errors["/r/"] = (404, "Error: Couldn&#39;t send request to Reddit")
+        self.assertEqual(said(other.url), "redlib cannot reach Reddit; your network may block it, or be offline")
+        other.errors.clear()
         for answer, words in (((404, "text/html", "<title>404 Not Found</title>"), "answered with error 404, but it is not Redlib"),
                               ((429, "text/html", "<title>Too Many Requests</title>"), "answered with error 429"),
                               ((200, "text/html", "<title>My router</title>"), "answered, but it is not Redlib")):
@@ -150,10 +157,19 @@ class FirstVisit(AppTest):
             other.answer = lambda path, cookie: (status, body, "text/plain")  # text/plain: without Redlib's mark
             self.assertEqual(said(other.url), f"{other.url} {words}" + ("" if status == 429 else "; check REDLIB_URL"))
 
+    def test_a_network_that_blocks_reddit_is_named(self):
+        self.app.redlib.url = "http://127.0.0.1:1"
+        for found, words in (([], "a DNS filter may block"), (["0.0.0.0", "::"], "a DNS filter may block"), (["192.168.1.2"], "a DNS filter may block"),
+                             (["0.0.0.0", "151.101.1.140"], "still be starting")):
+            answer = {"side_effect": socket.gaierror} if not found else {"return_value": [(0, 0, 0, "", (address, 443)) for address in found]}
+            with mock.patch("langosta.web_client.socket.getaddrinfo", **answer), self.assertRaisesRegex(redlib.RedlibDown, words):
+                self.app.redlib.hot_posts(self.app.store.settings())
+
     def test_a_redlib_that_still_starts_is_asked_again_soon(self):
         self.app.redlib.url = "http://127.0.0.1:1"
         self.app.refresher._running.acquire()
-        self.app.refresher._run()
+        with mock.patch("langosta.redlib.leads_nowhere", return_value=False):
+            self.app.refresher._run()
         data = self.page("/")
         self.assertIn("still be starting", data["error"])
         self.assertFalse(data["session"]["failing"], "a login would not help")
@@ -358,6 +374,17 @@ class TheList(AppTest):
         self.assertIs(self.app.feed.current(), first)
         self.app.store.mark("text1", "open")
         self.assertIsNot(self.app.feed.current(), first)
+        read = self.app.feed.current()
+        self.app.store.mark("text1", "open")
+        self.app.store.unmark_skip("text1")
+        self.assertIs(self.app.feed.current(), read, "opened again, and an undo with nothing to undo")
+
+    def test_a_saved_article_gives_its_picture_without_a_new_list(self):
+        first = self.app.feed.current()
+        post = next(p for p in first.posts if p["link"].startswith("http") and not self.app._row(p, first)["pic"])
+        self.app.store.save_article(post["link"], {"title": "A", "image": "https://a.example/new.jpg"})
+        self.assertIs(self.app.feed.current(), first)
+        self.assertIn("new.jpg", self.app._row(post, first)["pic"])
 
     def test_next_post_follows_the_list(self):
         ids = list(self.rows())

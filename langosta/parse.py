@@ -234,15 +234,18 @@ def _comments(s, op, max_top=60, max_depth=6, max_total=400):
             c = c[:cut] if cut >= 0 else c
             body_at = c.find('<div class="comment_body')
             author = _first(r'class="comment_author[^"]*"[^>]*>u/([^<]+)<', c)
+            score = _first(r'class="comment_score" title="([^"]*)"', c)
+            # A pinned comment comes first, and Reddit hides its score. One that a moderator pinned is a notice, whoever's name it has.
+            is_pinned = not out and score == "Hidden" and 'class="comment_author moderator' in c
             out.append({
                 "id": m.group(1),
                 "depth": depth,
                 "author": author,
                 "op": bool(author) and author == op,
-                "bot": author in ("AutoModerator", "VisualMod") or author.lower().endswith("bot"),
+                "bot": is_pinned or author in ("AutoModerator", "VisualMod") or re.search(r"(?<!ro)bot$", author, re.I) is not None,  # "HappyRobot" is a person's kind of name
                 "age": _first(r'class="created"[^>]*>([^<]+)<', c),
                 "score": text(_first(r'class="comment_score"[^>]*>(.*?)</p>', c)),
-                "score_n": int(_first(r'class="comment_score" title="(-?\d+)"', c) or 0),
+                "score_n": int(score) if re.fullmatch(r"-?\d+", score) else 0,
                 "flair": text(_first(r'class="author_flair"[^>]*>(.*?)</', c)),
                 "body": clean(_balanced_div(c, body_at)) if body_at >= 0 else "",
             })

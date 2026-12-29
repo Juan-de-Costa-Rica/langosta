@@ -1,6 +1,6 @@
 // The comment section of a post: the tree, sorting, finding and folding.
 
-import { chip, data, el, reveal, topicOf } from "./dom.js";
+import { chip, commentsSaid, data, el, reveal, topicOf } from "./dom.js";
 import { richText, plainText } from "./text.js";
 import { markOf } from "./comment-marks.js";
 import { sign } from "./icons.js";
@@ -270,7 +270,7 @@ export function commentSection(thread, { mixed = false, view = newView(), color 
   };
   const section = el("section", { class: "cms", style: `--sc:${color}` },
     el("div", { class: "cm-tools" },
-      el("h2", {}, `${total.toLocaleString()} ${total === 1 ? "comment" : "comments"}`, kept < total ? el("small", { class: "muted" }, ` · showing ${kept.toLocaleString()}`) : ""),
+      el("h2", {}, commentsSaid(total), kept < total ? el("small", { class: "muted" }, ` · showing ${kept.toLocaleString()}`) : ""),
       el("div", { class: "seg" }, ...sorts),
       button("Fold replies", foldReplies),
       el("input", { type: "search", placeholder: "Find in comments…", "aria-label": "Find in comments", value: view.query, oninput: find })),

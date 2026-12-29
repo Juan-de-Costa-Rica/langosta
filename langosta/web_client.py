@@ -60,6 +60,15 @@ def _connect_public(*args, **kwargs):
     return sock
 
 
+def leads_nowhere(host):
+    """Whether this network has no public address for `host`. DNS filters answer 0.0.0.0, or nothing, for a site they block."""
+    try:
+        found = socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)
+    except OSError:
+        return True
+    return not any(ipaddress.ip_address(address[0].split("%")[0]).is_global for *_, address in found)
+
+
 @contextmanager
 def time_limit(seconds=MAX_SECONDS):
     """Cuts the connections opened inside it when the time is up, also one whose headers drip in byte by byte."""

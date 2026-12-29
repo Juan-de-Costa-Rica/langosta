@@ -49,8 +49,8 @@ class Refresher:
         return self.is_running and not 0 <= self.clock() - self._started_at < MAX_RUN
 
     def pool_age(self):
-        pool = self.store.pool()
-        return self.clock() - pool.at if pool else None
+        at = self.store.pool_saved_at()
+        return None if at is None else self.clock() - at
 
     def is_due(self, after=REFRESH_EVERY):
         """Whether to fetch now. A list with no free place needs no fresh posts, until all of it is read."""
@@ -64,8 +64,10 @@ class Refresher:
         age = self.pool_age()
         if age is None or age < 0:
             return True
+        if age <= after:
+            return False
         feed_list = self.feed.current()
-        return age > after and (feed_list.free_places > 0 or not feed_list.unread)
+        return feed_list.free_places > 0 or not feed_list.unread
 
     def ask(self):
         """Fetch soon: the reader changed what the list is made of."""

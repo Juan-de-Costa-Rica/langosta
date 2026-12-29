@@ -92,8 +92,8 @@ class Store:
 
     def _write(self, sql, *params, changes_list=False):
         with self._lock:
-            self._db.execute(sql, params)
-            self.version += changes_list
+            changed = self._db.execute(sql, params).rowcount > 0  # opening a read post again changes no row
+            self.version += changes_list and changed
 
     def _write_many(self, sql, rows):
         with self._lock:
@@ -139,6 +139,10 @@ class Store:
     def pool(self):
         rows = self._rows("SELECT at, posts, popular FROM pool")
         return Pool(rows[0][0], json.loads(rows[0][1]), json.loads(rows[0][2])) if rows else None
+
+    def pool_saved_at(self):
+        rows = self._rows("SELECT at FROM pool")
+        return rows[0][0] if rows else None
 
     def save_pool(self, posts, popular, now=None):
         now = now or time.time()
@@ -224,7 +228,7 @@ class Store:
 
     @_if_possible
     def save_article(self, url, article, now=None):
-        self._write("INSERT OR REPLACE INTO articles VALUES (?, ?, ?)", url, now or time.time(), json.dumps(dict(article, read_by=__version__)), changes_list=True)
+        self._write("INSERT OR REPLACE INTO articles VALUES (?, ?, ?)", url, now or time.time(), json.dumps(dict(article, read_by=__version__)))
 
     # Kept posts. A dropped one stays a day, so that letting it go can be undone.
 

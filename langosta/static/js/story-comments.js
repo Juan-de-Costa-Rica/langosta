@@ -1,6 +1,6 @@
 // The comments of a story's threads in one list, with a button per sub to add or take out.
 
-import { ago, data, el, scrollerOf } from "./dom.js";
+import { ago, commentsSaid, data, el, scrollerOf } from "./dom.js";
 import { commentSection, drawTo, newView, totalOf } from "./comments.js";
 import { storyColor, storyThread } from "./story.js";
 
@@ -56,7 +56,7 @@ export function storyComments(thread) {
     subs = groupBySub([here, ...data.story.map((post) => ({ id: post.id, sub: post.sub, total: post.comments_n }))], here);
     row.hidden = subs.length < 2;
     const buttons = subs.map(({ sub, total }) => el("button", { class: "mix-sub", title: "Add or take out this sub's answers",
-      "aria-label": `r/${sub}, ${total.toLocaleString()} comments`,
+      "aria-label": `r/${sub}, ${commentsSaid(total)}`,
       onclick: () => choose(() => (on.has(sub) ? on.delete(sub) : on.add(sub))) }, sub));
     // "only" covers the count on hover, so nothing moves.
     const chips = subs.map(({ sub, total }, i) => el("span", { class: "mix-chip", style: `--c:${storyColor(sub)};` }, buttons[i],

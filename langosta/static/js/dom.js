@@ -33,6 +33,11 @@ export function el(tag, attrs = {}, ...kids) {
   return element;
 }
 
+/** "1 comment", "2,300 comments"; also for a number that Reddit has shortened, such as "1.7k". */
+export function commentsSaid(count) {
+  return `${(count || 0).toLocaleString()} ${String(count) === "1" ? "comment" : "comments"}`;
+}
+
 /** What makes a picture a button, for a finger, a mouse and the keyboard alike. */
 export function pressable(label, onclick) {
   const onkeydown = (event) => {

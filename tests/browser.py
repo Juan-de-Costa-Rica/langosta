@@ -195,6 +195,11 @@ def empty_pool(app, fake):
     app.store._write("DELETE FROM pool", changes_list=True)
 
 
+def reddit_out_of_reach(app, fake):
+    empty_pool(app, fake)
+    refuse(app, fake, "Error: Couldn&#39;t send request to Reddit")
+
+
 def refused_from_the_start(app, fake):
     empty_pool(app, fake)
     refuse(app, fake)
@@ -222,8 +227,8 @@ def refused_since_yesterday(app, fake):
     refuse(app, fake)
 
 
-def refuse(app, fake):
-    fake.errors["/r/"] = (404, "Error: Reddit blocked this request (403 Forbidden)")
+def refuse(app, fake, title="Error: Reddit blocked this request (403 Forbidden)"):
+    fake.errors["/r/"] = (404, title)
     app.refresher.start()
     while app.refresher.is_running:
         time.sleep(0.05)
@@ -236,6 +241,7 @@ PAGES = [
     Check("waiting for posts", want="Getting your first posts", prepare=empty_pool, budget=2000),
     Check("first visit", want="Getting your first posts", prepare=empty_pool, budget=2000, session_file="session.txt"),
     Check("first visit refused", want="Reddit asks for a login", prepare=refused_from_the_start, budget=2000, session_file="session.txt"),
+    Check("first visit on a network that blocks Reddit", want="redlib cannot reach Reddit", prepare=reddit_out_of_reach, budget=2000, session_file="session.txt"),
     Check("list gone stale", want="Add a Reddit login", prepare=refused_since_yesterday, session_file="session.txt"),
     Check("posts refused", want="Those with a saved copy still open", prepare=posts_refused, session_file="session.txt"),
     Check("no subs", want="None of your subs is on", prepare=no_subs),

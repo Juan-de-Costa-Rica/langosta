@@ -1,6 +1,6 @@
 // One post in the list: title and facts, its picture, the media that opens under it, and skip. What a read one looks like is a choice on Settings.
 
-import { chip, data, el, pictureStyle, until } from "./dom.js";
+import { chip, commentsSaid, data, el, pictureStyle, until } from "./dom.js";
 import { sign } from "./icons.js";
 import { picture } from "./gif.js";
 import { keepButton } from "./keep.js";
@@ -87,8 +87,8 @@ function rowLink(post) {
     label.title = "Comments from " + subs.map((sub) => "r/" + sub).join(", ");
   }
   const comments = post.also_threads
-    ? `${((Number(post.comments_n) || 0) + (post.also_n || 0)).toLocaleString()} comments`
-    : `${post.comments || 0} comments`;
+    ? commentsSaid((Number(post.comments_n) || 0) + (post.also_n || 0))
+    : commentsSaid(post.comments);
   return el("a", { class: "row-link", href: "/posts/" + post.id },
     el("span", { class: "row-title" }, post.title),
     el("span", { class: "row-meta" }, keptMark(), label, el("span", { title: leavesTitle(post) }, post.age.replace(" ago", "")),
@@ -186,7 +186,7 @@ async function loadMedia(post, row, expando) {
     if (!row.classList.contains("open")) return; // closed again while it loaded
     const parts = mediaElements(post, media);
     if (!parts.length) throw new Error("nothing to show");
-    expando.replaceChildren(...parts, el("a", { class: "exp-go", href: page }, `${post.comments || 0} comments →`));
+    expando.replaceChildren(...parts, el("a", { class: "exp-go", href: page }, `${commentsSaid(post.comments)} →`));
   } catch {
     expando.replaceChildren(el("div", { class: "muted" }, "Could not load it here. "), el("a", { class: "exp-go", href: page }, "Open the post →"));
   }

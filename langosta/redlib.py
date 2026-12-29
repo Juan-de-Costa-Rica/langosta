@@ -10,7 +10,7 @@ import urllib.request
 from . import parse
 from .log import log
 from .stories import page_key
-from .web_client import HEADERS, read_text, request
+from .web_client import HEADERS, leads_nowhere, read_text, request
 
 # Adult posts open from their own link, and videos come with their stream.
 SHOW_ADULT = "show_nsfw=on"
@@ -31,6 +31,8 @@ MEDIA_PATHS = ("/img/", "/preview/", "/thumb/", "/emoji/", "/packaged/", "/packa
 CLOSED_SUB = re.compile(r"r/\w+ (is|has been) ")
 ABOUT_THE_SUB = re.compile(r"r/\w+ ")  # those, and "r/x does not exist"
 
+NO_WAY_TO_REDDIT = "Couldn't send request to Reddit"  # redlib's title when its own request got no answer
+
 # redlib's other titles when the post or its sub is the cause, and what to tell the reader.
 UNAVAILABLE = (
     ("Reddit error 404", "Reddit has no post at this address."),
@@ -45,6 +47,10 @@ class RedditError(RuntimeError):
 
 class RedlibDown(RedditError):
     """Redlib itself did not answer: it is off, still starting or stuck."""
+
+
+class RedlibSilent(RedlibDown):
+    """Nothing answered at redlib's address."""
 
 
 class Refused(RedditError):
@@ -106,7 +112,7 @@ class Redlib:
         return RedlibDown(f"{self._shown_url} answered{how}, but it is not Redlib; check REDLIB_URL")
 
     def _silent(self):
-        return RedlibDown(f"redlib did not answer at {self._shown_url}; it may still be starting")
+        return RedlibSilent(f"redlib did not answer at {self._shown_url}; it may still be starting")
 
     def _posts(self, page):
         """The posts of a listing. A page with none may come from something else at that address."""
@@ -127,7 +133,10 @@ class Redlib:
                 raise RedlibDown(f"REDLIB_URL leads to Langosta itself ({self._shown_url}); use the address of the computer Redlib runs on") from None
             if _is_redlib(page):
                 title = re.search(r"<title>(?:Error: )?(.*?)</title>", page, re.S)
-                raise Refused(parse.text(title.group(1)) if title else f"redlib answered {error.code}") from None
+                reason = parse.text(title.group(1)) if title else f"redlib answered {error.code}"
+                if NO_WAY_TO_REDDIT in reason:  # no login helps against that
+                    raise RedditError("redlib cannot reach Reddit; your network may block it, or be offline") from None
+                raise Refused(reason) from None
             if error.code in (401, 429):  # a proxy in front of redlib, which wants to be asked less
                 raise RedditError(f"{self._shown_url} answered with error {error.code}") from None
             if error.code < 500:  # 500 and up: perhaps a proxy, while Redlib starts
@@ -190,6 +199,10 @@ class Redlib:
                     posts.setdefault(post["id"], post)
         if self._refusals and not posts:
             raise Refused("Reddit does not show your subs")
+        # redlib opens its port only once it has reached Reddit, so on a network that blocks Reddit it stays silent for good.
+        if isinstance(trouble, RedlibSilent) and not posts and leads_nowhere("www.reddit.com"):
+            raise RedlibDown(f"redlib did not answer at {self._shown_url}, and your network has no address for www.reddit.com; "
+                             "a DNS filter may block Reddit, or you are offline")
         if trouble and not posts:
             raise trouble
         if not posts and settings.active_subs:

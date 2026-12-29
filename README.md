@@ -50,6 +50,8 @@ Put in your own on the Settings page, the cog at the top right.
   [how to find it](docs/guide.md#on-your-phone-and-other-devices), and how to read [away from home](docs/guide.md#away-from-home).
 - There's no password, so keep it on your own network. It only reads: nobody can post or vote with it.
 - Port 8080 already taken? Put `PORT=8090`, or whatever is free, in a file named `.env` next to `compose.yaml`.
+- No posts after a few minutes? The page says why. Often it's an ad blocker like Pi-hole that also
+  [blocks Reddit](docs/guide.md#when-no-posts-come-in).
 - Now and then Reddit wants a login to show posts. Then Langosta tells you, and you can
   [give it one](docs/guide.md#when-reddit-asks-for-a-login).
 - I run it on Linux. I haven't tried Windows, a Mac or a Raspberry Pi yet, so if you do,

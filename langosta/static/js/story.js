@@ -1,6 +1,6 @@
 // A story told in several subs: its colors, the other threads, and what the post card says.
 
-import { data, el, topicOf } from "./dom.js";
+import { commentsSaid, data, el, topicOf } from "./dom.js";
 import { totalOf } from "./comments.js";
 import { storyPalette } from "./story-colors.js";
 
@@ -62,5 +62,5 @@ export function similarLine() {
   return el("div", { class: "also-line" }, el("span", { class: "muted" }, "Similar posts in"),
     ...data.also.map((other) => el("span", { class: "also-item" },
       el("a", { href: "/posts/" + other.id, title: other.title, style: `--c:${storyColor(other.sub)}` }, "r/" + other.sub,
-        el("span", { class: "muted" }, ` · ${other.comments_n.toLocaleString()} comments`)))));
+        el("span", { class: "muted" }, ` · ${commentsSaid(other.comments_n)}`)))));
 }

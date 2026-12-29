@@ -79,6 +79,13 @@ class Parsing(unittest.TestCase):
         with self.assertRaises(ValueError):
             parse.thread("<title>Error</title>")
 
+    def test_what_a_moderator_pinned_is_a_notice(self):
+        said = [Comment("<p>No AI here.</p>", None, "asimovs-auditor", [Comment("<p>I doubt it.</p>", None, official=True)], official=True),
+                Comment("<p>An early answer.</p>", None), Comment("<p>A moderator joins in.</p>", None, official=True), Comment("<p>Beep.</p>", 3, "some-bot"), Comment("<p>My dog.</p>", 4, "NeonRobot")]
+        page = parse.thread(post_page(Post("abc12", "linux", "Title", comments=said)))
+        self.assertEqual([c["bot"] for c in page["comments"]], [True, False, False, False, True, False])
+        self.assertEqual([c["score_n"] for c in page["comments"]], [0, 0, 0, 0, 3, 4])
+
     def test_the_first_picture_of_a_gif(self):
         whole = io.BytesIO(GIF)
         self.assertEqual(stills.first_picture(whole.read), GIF_STILL + b"\x3b")

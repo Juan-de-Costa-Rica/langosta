@@ -160,6 +160,23 @@ your main one: Reddit might ban it, and redlib turns on "I am over eighteen" in 
 
 The login is good for about six months, and Settings shows when it runs out.
 
+## When no posts come in
+
+If the page says your network has no address for www.reddit.com, or that Redlib can't reach Reddit, something at home
+probably blocks Reddit: Pi-hole, AdGuard Home, NextDNS, parental controls in the router, or your provider. Allow
+`reddit.com`, `redd.it`, `redditmedia.com` and `redditstatic.com` there and run `docker compose restart`. Or let only
+Langosta and its Redlib ask another DNS server. For that, make a file named `compose.override.yaml` next to
+`compose.yaml`:
+
+    services:
+      langosta:
+        dns: [1.1.1.1, 9.9.9.9]
+      redlib:
+        dns: [1.1.1.1, 9.9.9.9]
+
+and run `docker compose up -d`. If you already have that file, add the `dns` lines to it. Reddit stays blocked for everything
+else on your network.
+
 ## If you already run Redlib
 
 Langosta brings its own, and that's the easy way. To use yours, it has to be the
@@ -198,7 +215,8 @@ On a post, if you like the keyboard:
 
 Nothing in it reports back to me. It does need the internet to show you things:
 
-- Redlib asks Reddit for posts, comments and pictures.
+- Redlib asks Reddit for posts, comments and pictures. If Redlib doesn't start, Langosta looks up www.reddit.com in your
+  DNS, to tell you if that's why.
 - Langosta gets the articles from their sites, and from the Wayback Machine if a site says no.
 - Your browser loads the pictures of articles from the sites they're on, on the list too, so those sites can see your
   address, like when you visit them. Videos from other sites, like YouTube, load from there when you play them,

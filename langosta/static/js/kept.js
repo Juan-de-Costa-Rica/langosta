@@ -1,6 +1,6 @@
 // The page of kept posts: clippings from the paper, the last one first, by month.
 
-import { chip, data, el, mastMark, renew } from "./dom.js";
+import { chip, commentsSaid, data, el, mastMark, renew } from "./dom.js";
 import { sign } from "./icons.js";
 import { keepButton } from "./keep.js";
 import { getJson } from "./requests.js";
@@ -80,7 +80,7 @@ function cutting(post) {
     post.pic ? cutPicture(post, page) : "",
     el("a", { class: "cut-title", href: page }, post.title),
     post.excerpt ? el("p", { class: "cut-words" }, post.excerpt) : "",
-    el("footer", {}, chip(post), el("span", {}, `${(post.comments_n || 0).toLocaleString()} comments`), keepButton(Object.assign(post, { kept: true }), { says: false, onchange: (isKept) => card.classList.toggle("dropped", !isKept) })));
+    el("footer", {}, chip(post), el("span", {}, commentsSaid(post.comments_n)), keepButton(Object.assign(post, { kept: true }), { says: false, onchange: (isKept) => card.classList.toggle("dropped", !isKept) })));
   card.dataset.find = [post.title, post.excerpt, post.sub, post.domain].join(" ").toLowerCase();
   return card;
 }
