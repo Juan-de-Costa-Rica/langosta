@@ -1,7 +1,7 @@
 <h1 align="center"><img src="langosta/static/img/icon.svg" width="64" alt=""><br>Langosta</h1>
-<p align="center"><b>You've reached the end of Reddit.</b></p>
-<p align="center">Nobody ever does. So I made a Reddit reader that has an end: what your subs talk about most, on one list.
-Five subs on the same story? One page, with all their comments.</p>
+<p align="center"><b>Reddit posts it five times. Read it once.</b></p>
+<p align="center">Langosta is a Reddit reader. When your subs post the same story, you get one page with all their comments.
+The rest is one list, and it ends.</p>
 <p align="center"><a href="https://langosta.online/demo/">Try the demo</a> · <a href="https://langosta.online">Website</a> · <a href="#install">Install</a> · <a href="https://langosta.online/#coffee">Buy me a coffee</a></p>
 
 <picture>
@@ -9,7 +9,7 @@ Five subs on the same story? One page, with all their comments.</p>
   <img src="https://langosta.online/shots/list.png" alt="The list: two top stories, then a section for each topic">
 </picture>
 
-I was spending too much time on Reddit, and there was always one more post. This has a last one.
+I was spending too much time on Reddit, and there was always one more post. So I made a reader that has a last one.
 
 Try the [demo](https://langosta.online/demo/), with made-up posts, or read [The HN Paper](https://langosta.online/hn/), made
 from Hacker News every morning.
