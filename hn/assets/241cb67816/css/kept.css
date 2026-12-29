@@ -1,0 +1,65 @@
+/* The bookmark that keeps a post, and the page of clippings. */
+
+.keep { color: var(--muted); background: none; border: 0; cursor: pointer; }
+.keep .sign { display: block; transform-origin: 50% 16%; transition: transform .2s cubic-bezier(.3, 1.6, .5, 1); }
+.keep .sign path { transition: fill .15s; }
+.keep[aria-pressed=true] { color: var(--accent); }
+.keep[aria-pressed=true] .sign path, .kept-mark .sign path, .kept-link .sign path, .set-toast .sign-keep path { fill: currentColor; }
+@media (hover: hover) { .keep:hover { color: var(--accent); } .keep:hover .sign { transform: scaleY(1.28); } }
+/* It drops into the page like a ribbon. */
+.keep.just-kept .sign { animation: ribbon .32s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes ribbon { from { transform: translateY(-7px) scaleY(.6); } }
+@media (prefers-reduced-motion: reduce) { .keep .sign { transition: none; } .keep.just-kept .sign { animation: none; } }
+.set-toast a { margin-left: 4px; text-decoration: underline; text-underline-offset: 2px; }
+
+/* On a post's bar */
+.bar .keep { flex: none; display: grid; place-items: center; width: 32px; height: 26px; padding: 0; border: 0; background: none; font-size: 17px; }
+@media (pointer: coarse) { .bar .keep { width: 40px; height: 36px; } }
+
+/* On the list: beside the ✕ while the pointer is on the row, and as long as it is kept. */
+.row > .keep { display: none; }
+.kept-mark { display: none; align-self: center; color: var(--accent); font-size: 11px; line-height: 0; }
+.is-kept .kept-mark, .thin .kept-mark { display: inline-block; }
+.kept-link { font-size: 14px; }
+.kept-link[hidden] { display: none; }
+.cog.kept-link svg { width: 14px; height: 14px; }
+@media (hover: hover) { .cog.kept-link:hover svg { transform: translateY(1px); } }
+@media (min-width: 1060px) and (hover: hover) {
+  .row > .keep { display: block; position: absolute; left: 100%; top: 50%; margin-left: 20px; padding: 8px; font-size: 14px; transform: translateY(-50%); opacity: 0; transition: opacity .15s; }
+  .row:has(> .keep)::before { content: ""; position: absolute; left: 100%; top: 0; bottom: 0; width: 50px; } /* the way from the row to it, or it goes before the pointer is there */
+  .row:hover > .keep, .row > .keep:focus-visible, .row.is-kept > .keep { opacity: 1; }
+  .row.is-kept > .row-link .kept-mark { display: none; }
+}
+
+/* The page: clippings pinned in columns, by kept.js */
+.kept-page .head-right { gap: var(--sp-4); }
+.find-kept { width: 210px; height: 30px; padding: 0 10px; border: 1px solid var(--hair); border-radius: var(--r); background: var(--card); color: var(--ink); font: inherit; font-size: var(--fs-ui); }
+.kept-month .sec-label { margin-bottom: var(--sp-3); }
+.kept-month:first-of-type .sec-label { margin-top: var(--sp-4); padding-top: 0; border-top: 0; }
+.cuttings { position: relative; margin-top: var(--sp-4); }
+.sec-label + .cuttings { margin-top: 0; }
+.cutting { position: absolute; display: flex; flex-direction: column; min-width: 0; padding: 14px 16px 8px; border: 1px solid var(--hair); border-radius: var(--r-box); background: var(--card); transition: border-color .18s, opacity .2s; }
+.cut-pic { position: relative; height: 150px; margin: -14px -16px 12px; border-radius: calc(var(--r-box) - 1px) calc(var(--r-box) - 1px) 0 0; overflow: hidden; background: var(--soft2); }
+.cut-pic img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; }
+.cut-title { font-family: var(--serif); font-size: 1.22rem; font-weight: 650; line-height: 1.2; letter-spacing: -.008em; overflow-wrap: anywhere; text-wrap: pretty; text-decoration: underline 1px transparent; text-underline-offset: .16em; transition: text-decoration-color .18s; }
+.cut-title::after { content: ""; position: absolute; inset: 0; border-radius: var(--r-box); }  /* the whole clipping opens it */
+.cut-words { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin: 7px 0 0; font-size: .875rem; line-height: 1.45; color: var(--ink2); }
+.no-pic .cut-title { font-size: 1.4rem; }
+.long .cut-title { display: -webkit-box; -webkit-line-clamp: 7; -webkit-box-orient: vertical; overflow: hidden; font-size: 1.12rem; line-height: 1.25; }
+.no-pic .cut-words { -webkit-line-clamp: 8; }
+.cutting footer { display: flex; align-items: center; gap: 10px; padding-top: 10px; font-size: var(--fs-meta); color: var(--muted); white-space: nowrap; }
+.cutting footer .chip { flex: none; font-size: inherit; }
+.cutting footer .chip + span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.cutting[hidden] { display: none; }
+.cutting .keep { position: relative; z-index: 1; margin: 0 -8px 0 auto; padding: 8px; font-size: 15px; }
+@media (hover: hover) { .cutting:hover { border-color: color-mix(in srgb, var(--ink) 25%, transparent); } .cutting:hover .cut-title { text-decoration-color: var(--accent); } }
+.cutting.dropped { background: none; border-style: dashed; }
+.cutting.dropped > :not(footer) { opacity: .4; filter: grayscale(1); }
+.keep-sample { color: var(--accent); }
+.none-found { margin: var(--sp-6) 0; text-align: center; }
+@media (max-width: 700px) {
+  .kept-page .home-head { flex-wrap: wrap; }
+  .find-kept { order: 1; width: 100%; height: 36px; }
+  .kept-page .head-right:has(.find-kept) { display: contents; }
+  .kept-page .head-right .th-back { margin-bottom: 8px; }
+}
