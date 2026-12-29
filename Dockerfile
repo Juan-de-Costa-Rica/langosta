@@ -1,6 +1,7 @@
 FROM python:3.13-alpine
 RUN adduser -D -u 1000 langosta && install -d -o langosta /data /reddit
 COPY langosta /app/langosta
+COPY LICENSE NOTICE.md /app/
 WORKDIR /app
 USER langosta
 VOLUME /data /reddit

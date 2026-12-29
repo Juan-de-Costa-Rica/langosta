@@ -72,7 +72,9 @@ this on my own. If you like it, you can [buy me a coffee](https://langosta.onlin
 
 ## License
 
-Free for personal and any other noncommercial use, under the [PolyForm Strict License 1.0.0](LICENSE.md).
+Langosta is open source, under the [GNU AGPL v3](LICENSE). Use it, change it, share it. If you pass on a changed version, or let
+other people use one over a network, share your changes under the same license.
+
 [NOTICE.md](NOTICE.md) lists the parts other people made.
 
 Langosta has nothing to do with Reddit the company.

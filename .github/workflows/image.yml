@@ -67,4 +67,4 @@ jobs:
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
             org.opencontainers.image.description=A self-hosted Reddit reader that ends
-            org.opencontainers.image.licenses=PolyForm-Strict-1.0.0
+            org.opencontainers.image.licenses=AGPL-3.0-only
