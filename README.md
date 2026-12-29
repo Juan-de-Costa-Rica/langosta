@@ -1,6 +1,6 @@
 <h1 align="center"><img src="langosta/static/img/icon.svg" width="64" alt=""><br>Langosta</h1>
 <p align="center"><b>Reddit posts it five times. Read it once.</b></p>
-<p align="center">A Reddit reader you run yourself, with one list that ends.</p>
+<p align="center">A Reddit reader you run yourself. When your subs post the same news, you get one page with all their comments.</p>
 <p align="center"><a href="https://langosta.online/demo/posts/bridge1/">Try the demo</a> · <a href="https://langosta.online">Website</a> · <a href="#install">Install</a> · <a href="https://langosta.online/#coffee">Buy me a coffee</a></p>
 
 <picture>
@@ -8,14 +8,11 @@
   <img src="https://langosta.online/shots/list.png" alt="The list: two top stories, then a section for each topic">
 </picture>
 
-I was spending too much time on Reddit, so I made this. It reads the subs I follow and puts the posts that stand out on one
-list. When I get to the bottom, I'm done.
+I was spending too much time on Reddit, so I made this. If five of my subs post the same news, I get one page with the
+article and the comments from all five. Once I've read it, the other posts about it are gone from my list too.
 
-If five of your subs post the same news, you get one page with the article and the comments from all five. Once you've read
-it, the other posts about it are gone from your list too.
-
-A post ranks by how many comments it has compared to what its sub usually gets, so a small sub can beat a huge one. Every
-topic has a few spots, and on a slow day some of them stay empty.
+The posts that stand out go on that one list, and the list ends. A post ranks by how many comments it has compared to what its
+sub usually gets, so a small sub can beat a huge one. Every topic has a few spots, and on a slow day some of them stay empty.
 
 You can keep a post with its comments, and your copy stays when Reddit removes the post. It all runs on your own machine. You
 pick the topics, the subs and how picky it is, and you don't need an account.
