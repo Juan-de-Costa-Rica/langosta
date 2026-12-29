@@ -1,6 +1,6 @@
 <h1 align="center"><img src="langosta/static/img/icon.svg" width="64" alt=""><br>Langosta</h1>
 <p align="center"><b>You've reached the end of Reddit.</b></p>
-<p align="center">Nobody ever does. So I made a Reddit reader that has an end: what your subs talk about most, on one list.<br>
+<p align="center">Nobody ever does. So I made a Reddit reader that has an end: what your subs talk about most, on one list.
 Five subs on the same story? One page, with all their comments.</p>
 <p align="center"><a href="https://langosta.online/demo/">Try the demo</a> · <a href="https://langosta.online">Website</a> · <a href="#install">Install</a> · <a href="https://langosta.online/#coffee">Buy me a coffee</a></p>
 
